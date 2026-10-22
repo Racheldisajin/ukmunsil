@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+@source "../views/**/*.blade.php";
+@source "../../app/**/*.php";
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --color-unsil-green: #056839;
+    --color-unsil-green-light: #10b981;
+    --color-unsil-dark: #033c20;
+    --color-unsil-forest: #022614;
+    --color-unsil-gold: #f59e0b;
+    --color-unsil-gold-dark: #d97706;
+    --color-unsil-gold-light: #fef3c7;
+    --color-unsil-teal: #0f766e;
+}
+
+/* Glassmorphism effects with emerald / dark tints */
+.glass {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.glass-emerald {
+    background: rgba(6, 78, 59, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.glass-dark {
+    background: rgba(5, 31, 22, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.glass-gold {
+    background: rgba(245, 158, 11, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+/* Ambient glow & shadow utilities */
+.glow-emerald {
+    box-shadow: 0 10px 30px -5px rgba(5, 150, 105, 0.35);
+}
+
+.glow-gold {
+    box-shadow: 0 10px 30px -5px rgba(245, 158, 11, 0.35);
+}
+
+.glow-dark {
+    box-shadow: 0 15px 35px -5px rgba(2, 44, 25, 0.45);
+}
+
+/* Gradients */
+.gradient-unsil-hero {
+    background: linear-gradient(135deg, #022614 0%, #033c20 40%, #056839 80%, #047857 100%);
+}
+
+.gradient-unsil-accent {
+    background: linear-gradient(135deg, #056839 0%, #047857 60%, #065f46 100%);
+}
+
+.gradient-gold-accent {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 60%, #b45309 100%);
+}
+
+/* Interactive Card Hover */
+.card-lift {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+}
+
+.card-lift:hover {
+    transform: translateY(-4px);
+}
+
+/* Continuous Marquee Ticker for 33 UKMs */
+@keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee 45s linear infinite;
+}
+
+.animate-marquee:hover {
+    animation-play-state: paused;
+}
+
+/* Hero Slider Transitions */
+.hero-slide {
+    transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Custom Scrollbar styled for UNSIL */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #059669 0%, #047857 100%);
+    border-radius: 9999px;
+    border: 2px solid #f1f5f9;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #033c20;
+}
+

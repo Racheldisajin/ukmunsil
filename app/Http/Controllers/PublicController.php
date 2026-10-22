@@ -1,0 +1,219 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Activity;
+use App\Models\AppNotification;
+use App\Models\Category;
+use App\Models\OrganizationMember;
+use App\Models\Period;
+use App\Models\Ukm;
+use App\Models\UkmApplicant;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+
+class PublicController extends Controller
+{
+    /**
+     * Show public landing page.
+     */
+    public function index(): View
+    {
+        $categories = Category::withCount(['ukms' => function ($q) {
+            $q->where('status', Ukm::STATUS_PUBLISHED);
+        }])->get();
+
+        $featuredUkms = Ukm::with(['category', 'leader', 'advisor'])
+            ->withCount(['members', 'activities'])
+            ->where('status', Ukm::STATUS_PUBLISHED)
+            ->latest('published_at')
+            ->take(3)
+            ->get();
+
+        $allUkms = Ukm::where('status', Ukm::STATUS_PUBLISHED)
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug', 'category_id', 'slogan', 'logo']);
+
+        $upcomingActivities = Activity::with('ukm')
+            ->whereHas('ukm', function ($q) {
+                $q->where('status', Ukm::STATUS_PUBLISHED);
+            })
+            ->where('event_date', '>=', now()->toDateString())
+            ->orderBy('event_date')
+            ->take(4)
+            ->get();
+
+        $stats = [
+            'total_ukms' => Ukm::where('status', Ukm::STATUS_PUBLISHED)->count(),
+            'total_categories' => Category::count(),
+            'total_activities' => Activity::whereHas('ukm', fn ($q) => $q->where('status', Ukm::STATUS_PUBLISHED))->count(),
+            'total_members' => OrganizationMember::whereHas('ukm', fn ($q) => $q->where('status', Ukm::STATUS_PUBLISHED))->count(),
+        ];
+
+        return view('public.index', compact('categories', 'featuredUkms', 'allUkms', 'upcomingActivities', 'stats'));
+    }
+
+    /**
+     * Browse UKMs catalog with search & filter.
+     */
+    public function ukmList(Request $request): View
+    {
+        $query = Ukm::with(['category', 'leader'])
+            ->withCount('members')
+            ->where('status', Ukm::STATUS_PUBLISHED);
+
+        if ($request->filled('category')) {
+            $query->whereHas('category', function ($q) use ($request) {
+                $q->where('slug', $request->query('category'));
+            });
+        }
+
+        if ($request->filled('q')) {
+            $search = $request->query('q');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('slogan', 'like', "%{$search}%")
+                    ->orWhere('short_description', 'like', "%{$search}%");
+            });
+        }
+
+        $ukms = $query->latest('published_at')->paginate(9)->withQueryString();
+        $categories = Category::withCount(['ukms' => fn ($q) => $q->where('status', Ukm::STATUS_PUBLISHED)])->get();
+
+        return view('public.ukm-list', compact('ukms', 'categories'));
+    }
+
+    /**
+     * Show UKM profile & structure detail.
+     */
+    public function ukmDetail(string $slug): View
+    {
+        // Allow author, advisor, or admin to preview non-published UKM
+        $ukmQuery = Ukm::with(['category', 'leader', 'advisor', 'advisors']);
+
+        if (! Auth::check() || ! (Auth::user()->isAdmin() || Auth::user()->isLecturer())) {
+            $ukmQuery->where(function ($q) {
+                $q->where('status', Ukm::STATUS_PUBLISHED);
+                if (Auth::check()) {
+                    $q->orWhere('leader_id', Auth::id());
+                }
+            });
+        }
+
+        $ukm = $ukmQuery->where('slug', $slug)->firstOrFail();
+
+        // Get active period
+        $activePeriod = Period::where('is_active', true)->first() ?? Period::latest()->first();
+
+        // Load members for active period, or fallback to all members
+        $membersQuery = $ukm->members();
+        if ($activePeriod) {
+            $membersQuery->where('period_id', $activePeriod->id);
+        }
+        $members = $membersQuery->orderBy('level')->orderBy('order')->get();
+
+        // Group members by hierarchical tier
+        $structure = [
+            'pimpinan' => $members->whereIn('level', [1, 2]),
+            'divisi' => $members->where('level', '>=', 3)->groupBy('department_division'),
+        ];
+
+        // Load activities
+        $activities = $ukm->activities()->latest('event_date')->take(6)->get();
+
+        return view('public.ukm-detail', compact('ukm', 'activePeriod', 'structure', 'members', 'activities'));
+    }
+
+    /**
+     * Public activities & events list with pricing category filter (gratis / berbayar).
+     */
+    public function activities(Request $request): View
+    {
+        $baseQuery = Activity::with(['ukm.category'])
+            ->whereHas('ukm', fn ($q) => $q->where('status', Ukm::STATUS_PUBLISHED));
+
+        // Event pricing category: 'all', 'gratis', 'berbayar'
+        $pricing = $request->query('pricing', $request->query('type', $request->query('category', 'all')));
+        if (! in_array($pricing, ['gratis', 'berbayar', 'all'], true)) {
+            $pricing = 'all';
+        }
+
+        $query = clone $baseQuery;
+
+        if ($pricing === 'gratis') {
+            $query->where('is_paid', false);
+        } elseif ($pricing === 'berbayar') {
+            $query->where('is_paid', true);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->query('status'));
+        }
+
+        if ($request->filled('q')) {
+            $search = $request->query('q');
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('location', 'like', "%{$search}%");
+            });
+        }
+
+        // Event counters
+        $totalEventsCount = (clone $baseQuery)->count();
+        $freeEventsCount = (clone $baseQuery)->where('is_paid', false)->count();
+        $paidEventsCount = (clone $baseQuery)->where('is_paid', true)->count();
+
+        $activities = $query->orderByDesc('event_date')->paginate(12)->withQueryString();
+
+        return view('public.activities', compact(
+            'activities',
+            'pricing',
+            'totalEventsCount',
+            'freeEventsCount',
+            'paidEventsCount'
+        ));
+    }
+
+    /**
+     * Submit an open recruitment registration application for an UKM.
+     */
+    public function applyUkm(Request $request, string $slug): RedirectResponse
+    {
+        $ukm = Ukm::where('slug', $slug)->where('status', Ukm::STATUS_PUBLISHED)->firstOrFail();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'nim' => ['required', 'string', 'max:50'],
+            'email' => ['required', 'email', 'max:150'],
+            'phone' => ['required', 'string', 'max:30'],
+            'faculty' => ['nullable', 'string', 'max:100'],
+            'department' => ['nullable', 'string', 'max:100'],
+            'semester' => ['nullable', 'integer', 'min:1', 'max:14'],
+            'division_preference' => ['nullable', 'string', 'max:100'],
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $activePeriod = Period::where('is_active', true)->first();
+        $validated['ukm_id'] = $ukm->id;
+        $validated['period_id'] = $activePeriod?->id;
+        $validated['status'] = UkmApplicant::STATUS_PENDING;
+
+        $applicant = UkmApplicant::create($validated);
+
+        // Send in-app notification to the UKM leader/representative if exists
+        if ($ukm->leader_id) {
+            AppNotification::send(
+                $ukm->leader_id,
+                'Pendaftar Baru UKM',
+                "Mahasiswa {$applicant->name} ({$applicant->nim}) telah mendaftar menjadi calon anggota {$ukm->name}.",
+                'applicant',
+                route('mahasiswa.applicants.index')
+            );
+        }
+
+        return back()->with('success', "Pendaftaran Anda ke {$ukm->name} berhasil dikirim! Pengurus UKM akan segera meninjau dan menghubungi Anda.");
+    }
+}

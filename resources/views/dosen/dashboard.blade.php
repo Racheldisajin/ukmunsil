@@ -1,0 +1,156 @@
+@extends('layouts.dashboard')
+
+@section('title', 'Dashboard Dosen Pembimbing')
+@section('header_title', 'Dashboard Pembimbing UKM')
+
+@section('content')
+<div class="space-y-8">
+    <!-- Dosen Welcome Banner -->
+    <div class="bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg shadow-emerald-900/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden border border-emerald-600/40">
+        <!-- Ambient subtle emerald glow -->
+        <div class="absolute -right-20 -top-20 w-80 h-80 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10">
+            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-300/40 inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                Portal Dosen Pembimbing
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-2.5 text-white">Selamat Datang, {{ auth()->user()->name }}</h2>
+            <p class="text-xs sm:text-sm text-emerald-100/90 mt-1 max-w-xl leading-relaxed">
+                Pantau perkembangan UKM binaan Anda, periksa dokumen visi-misi dan struktur kepengurusan, serta berikan persetujuan atau catatan revisi.
+            </p>
+        </div>
+
+        <div class="relative z-10 shrink-0 w-full sm:w-auto">
+            <div class="p-4 sm:p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-center min-w-[170px] shadow-sm">
+                <span class="text-3xl font-extrabold text-amber-300">{{ $stats['pending_review'] }}</span>
+                <span class="text-xs text-emerald-100 block font-semibold mt-0.5">Pengajuan Perlu Review</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats 4 Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total UKM Binaan</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">{{ $stats['total_guided'] }}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Ditugaskan oleh Kampus</div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
+            <div class="text-xs font-bold text-amber-600 uppercase tracking-wider">Menunggu Review</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-2">{{ $stats['pending_review'] }}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Diajukan oleh Mahasiswa</div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
+            <div class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Lolos / Tayang</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-2">{{ $stats['approved_published'] }}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Disetujui / Validasi Admin</div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
+            <div class="text-xs font-bold text-rose-600 uppercase tracking-wider">Perlu Revisi</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-2">{{ $stats['revision_required'] }}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Dikembalikan ke Pengurus</div>
+        </div>
+    </div>
+
+    <!-- Section: Antrean Pengajuan Menunggu Review Dosen (High Priority) -->
+    @if($pendingReviews->isNotEmpty())
+        <div class="bg-amber-50/60 rounded-3xl border border-amber-200 p-6 sm:p-8 shadow-xs">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-200 text-amber-900 uppercase tracking-wider">
+                        Tindakan Diperlukan ({{ $pendingReviews->count() }})
+                    </span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1">Pengajuan Masuk Memerlukan Peninjauan Anda</h3>
+                    <p class="text-xs text-slate-600 mt-0.5">Silakan buka detail untuk memeriksa kelayakan profil dan struktur sebelum menyetujui atau meminta revisi.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @foreach($pendingReviews as $ukm)
+                    <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-3.5 mb-3">
+                                <img src="{{ $ukm->logo_url }}" alt="{{ $ukm->name }}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0">
+                                <div>
+                                    <span class="text-[11px] font-semibold text-amber-700">{{ $ukm->category->name }}</span>
+                                    <h4 class="font-bold text-slate-900 text-base leading-tight">{{ $ukm->name }}</h4>
+                                    <p class="text-[11px] text-slate-400">Diajukan oleh: {{ $ukm->leader?->name ?? 'Ketua Mahasiswa' }} ({{ $ukm->submitted_at?->diffForHumans() }})</p>
+                                </div>
+                            </div>
+
+                            @if($ukm->submission_notes)
+                                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 text-xs text-slate-600 mb-4">
+                                    <span class="font-bold text-slate-700 block mb-0.5">Catatan Pengantar Mahasiswa:</span>
+                                    "{{ $ukm->submission_notes }}"
+                                </div>
+                            @endif
+
+                            <div class="flex items-center gap-4 text-xs text-slate-500 mb-4 font-medium">
+                                <span>&bull; {{ $ukm->members_count }} Anggota Struktur</span>
+                                <span>&bull; {{ $ukm->activities_count }} Kegiatan</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <x-status-badge :status="$ukm->status" />
+                            <a href="{{ route('dosen.ukm.show', $ukm->id) }}"
+                               class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-800 hover:to-teal-900 text-white font-bold text-xs shadow-sm shadow-emerald-700/20 transition flex items-center gap-1.5">
+                                <span>Buka & Tinjau</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
+    <!-- Section: Seluruh UKM Bimbingan -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <h3 class="text-base font-bold text-slate-900 mb-6 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            <span>Daftar Seluruh UKM yang Anda Bimbing</span>
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @forelse($ukms as $ukm)
+                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-emerald-400/80 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold text-emerald-700">{{ $ukm->category->name }}</span>
+                            <x-status-badge :status="$ukm->status" />
+                        </div>
+
+                        <div class="flex items-center gap-3 mb-3">
+                            <img src="{{ $ukm->logo_url }}" alt="{{ $ukm->name }}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm leading-tight">{{ $ukm->name }}</h4>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Ketua: {{ $ukm->leader?->name ?? '-' }}</p>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed mb-4">
+                            {{ $ukm->short_description ?? 'Unit kegiatan mahasiswa di bawah binaan Anda.' }}
+                        </p>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                        <span class="text-slate-500 font-medium">{{ $ukm->members_count }} Pengurus</span>
+                        <a href="{{ route('dosen.ukm.show', $ukm->id) }}" class="font-bold text-emerald-700 hover:text-emerald-900 transition">
+                            Lihat Detail &rarr;
+                        </a>
+                    </div>
+                </div>
+            @empty
+                <div class="col-span-3 text-center py-12 text-slate-400 italic">
+                    Belum ada UKM yang ditugaskan di bawah bimbingan Anda.
+                </div>
+            @endforelse
+        </div>
+    </div>
+</div>
+@endsection
