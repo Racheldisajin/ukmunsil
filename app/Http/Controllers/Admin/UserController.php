@@ -23,8 +23,22 @@ class UserController extends Controller
         $role = $request->query('role');
         $query = User::with(['ukmAsLeader', 'ukmsAsAdvisor', 'advisedUkms']);
 
-        if ($role && in_array($role, [User::ROLE_ADMIN, User::ROLE_DOSEN, User::ROLE_MAHASISWA], true)) {
-            $query->where('role', $role);
+        $validRoles = array_keys(User::availableRoles());
+
+        if ($role) {
+            if ($role === 'staff') {
+                $query->whereIn('role', [
+                    User::ROLE_ADMIN,
+                    User::ROLE_OPERATOR,
+                    User::ROLE_BENDAHARA,
+                    User::ROLE_KATIM,
+                    User::ROLE_WR3,
+                ]);
+            } elseif ($role === 'dosen') {
+                $query->whereIn('role', [User::ROLE_DOSEN, User::ROLE_PEMBINA]);
+            } elseif (in_array($role, $validRoles, true)) {
+                $query->where('role', $role);
+            }
         }
 
         if ($request->filled('q')) {
@@ -41,9 +55,20 @@ class UserController extends Controller
 
         $counts = [
             'total' => User::count(),
-            'admin' => User::where('role', User::ROLE_ADMIN)->count(),
-            'dosen' => User::where('role', User::ROLE_DOSEN)->count(),
             'mahasiswa' => User::where('role', User::ROLE_MAHASISWA)->count(),
+            'dosen' => User::whereIn('role', [User::ROLE_DOSEN, User::ROLE_PEMBINA])->count(),
+            'staff' => User::whereIn('role', [
+                User::ROLE_ADMIN,
+                User::ROLE_OPERATOR,
+                User::ROLE_BENDAHARA,
+                User::ROLE_KATIM,
+                User::ROLE_WR3,
+            ])->count(),
+            'admin' => User::where('role', User::ROLE_ADMIN)->count(),
+            'operator' => User::where('role', User::ROLE_OPERATOR)->count(),
+            'katim' => User::where('role', User::ROLE_KATIM)->count(),
+            'bendahara' => User::where('role', User::ROLE_BENDAHARA)->count(),
+            'wr3' => User::where('role', User::ROLE_WR3)->count(),
         ];
 
         return view('admin.users.index', compact('users', 'counts', 'role', 'ukms'));
@@ -58,7 +83,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
-            'role' => ['required', 'in:admin,dosen,mahasiswa'],
+            'role' => ['required', 'string', 'in:'.implode(',', array_keys(User::availableRoles()))],
             'nip_nim' => ['nullable', 'string', 'max:50'],
             'department' => ['nullable', 'string', 'max:100'],
             'phone' => ['nullable', 'string', 'max:30'],
@@ -119,7 +144,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email,'.$user->id],
             'password' => ['nullable', 'string', 'min:6'],
-            'role' => ['required', 'in:admin,dosen,mahasiswa'],
+            'role' => ['required', 'string', 'in:'.implode(',', array_keys(User::availableRoles()))],
             'nip_nim' => ['nullable', 'string', 'max:50'],
             'department' => ['nullable', 'string', 'max:100'],
             'phone' => ['nullable', 'string', 'max:30'],

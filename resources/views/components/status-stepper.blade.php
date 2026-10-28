@@ -20,26 +20,30 @@
         [
             'num' => 1,
             'tag' => 'Tahap 1',
-            'title' => 'Pengisian Mahasiswa',
-            'desc' => 'Profil, Struktur, & Kegiatan',
+            'title' => 'Pengisian Profil & Pengajuan',
+            'desc' => 'Perwakilan Mahasiswa (Ketua UKM)',
+            'role_label' => 'Perwakilan Mahasiswa',
         ],
         [
             'num' => 2,
             'tag' => 'Tahap 2',
             'title' => 'Review Dosen',
             'desc' => 'Pemeriksaan Pembimbing',
+            'role_label' => 'Dosen Pembimbing',
         ],
         [
             'num' => 3,
             'tag' => 'Tahap 3',
             'title' => 'Validasi Admin',
-            'desc' => 'Pengecekan Akhir Biro',
+            'desc' => 'Pengecekan Biro Kemahasiswaan',
+            'role_label' => 'Admin Kemahasiswaan',
         ],
         [
             'num' => 4,
             'tag' => 'Tahap 4',
             'title' => 'Tayang Publik',
             'desc' => 'Tampil di Direktori Kampus',
+            'role_label' => 'Portal Publik',
         ],
     ];
 @endphp
@@ -53,7 +57,7 @@
                 <h4 class="text-base font-extrabold text-slate-900 tracking-tight">Alur Progres Pengajuan & Persetujuan</h4>
             </div>
             <p class="text-xs text-slate-500 mt-1">
-                Siklus verifikasi bertingkat: <span class="font-medium text-slate-700">Mahasiswa</span> &rarr; <span class="font-medium text-slate-700">Dosen Pembimbing</span> &rarr; <span class="font-medium text-slate-700">Admin Kemahasiswaan</span> &rarr; <span class="font-semibold text-emerald-700">Publik</span>
+                Siklus verifikasi bertingkat: <span class="font-bold text-teal-800">Perwakilan Mahasiswa (Ketua UKM)</span> &rarr; <span class="font-bold text-amber-800">Dosen Pembimbing</span> &rarr; <span class="font-bold text-emerald-800">Admin Kemahasiswaan</span> &rarr; <span class="font-semibold text-emerald-700">Publik</span>
             </p>
         </div>
         <div class="self-start sm:self-auto shrink-0">

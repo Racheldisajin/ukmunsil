@@ -24,16 +24,35 @@ class UkmDocument extends Model
     use HasFactory;
 
     /**
+     * Category constants
+     */
+    public const CATEGORY_SK_KEPENGURUSAN = 'sk_kepengurusan';
+
+    public const CATEGORY_SK_STRUKTUR = 'sk_kepengurusan';
+
+    public const CATEGORY_AD_ART = 'ad_art';
+
+    public const CATEGORY_PROPOSAL = 'proposal';
+
+    public const CATEGORY_LEMBAR_PENGESAHAN = 'lembar_pengesahan';
+
+    public const CATEGORY_SURAT_PENGANTAR = 'surat_pengantar';
+
+    public const CATEGORY_LAPORAN_KEGIATAN = 'laporan_kegiatan';
+
+    public const CATEGORY_LAINNYA = 'lainnya';
+
+    /**
      * Category labels
      */
     public const CATEGORIES = [
-        'sk_kepengurusan' => 'SK Kepengurusan Sah',
-        'ad_art' => 'AD / ART Organisasi',
-        'proposal' => 'Proposal Kegiatan / Acara',
-        'lembar_pengesahan' => 'Lembar Pengesahan Dosen/Admin',
-        'surat_pengantar' => 'Surat Pengantar & Rekomendasi',
-        'laporan_kegiatan' => 'Laporan Pertanggungjawaban (LPJ)',
-        'lainnya' => 'Dokumen Pendukung Lainnya',
+        self::CATEGORY_SK_KEPENGURUSAN => 'SK Kepengurusan Sah',
+        self::CATEGORY_AD_ART => 'AD / ART Organisasi',
+        self::CATEGORY_PROPOSAL => 'Proposal Kegiatan / Acara',
+        self::CATEGORY_LEMBAR_PENGESAHAN => 'Lembar Pengesahan Dosen/Admin',
+        self::CATEGORY_SURAT_PENGANTAR => 'Surat Pengantar & Rekomendasi',
+        self::CATEGORY_LAPORAN_KEGIATAN => 'Laporan Pertanggungjawaban (LPJ)',
+        self::CATEGORY_LAINNYA => 'Dokumen Pendukung Lainnya',
     ];
 
     /**

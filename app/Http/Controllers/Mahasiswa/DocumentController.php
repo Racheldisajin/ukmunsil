@@ -21,16 +21,17 @@ class DocumentController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $ukm = $user->ukmAsLeader;
+        $ukm = $user->accessibleUkm();
 
         if (! $ukm) {
-            return redirect()->route('mahasiswa.dashboard')->with('error', 'Anda belum terdaftar sebagai perwakilan UKM.');
+            return redirect()->route('mahasiswa.dashboard')->with('error', 'Anda belum terdaftar sebagai perwakilan atau pemegang akses UKM.');
         }
 
+        $canUploadDocument = $user->canUploadDocument($ukm);
         $documents = $ukm->documents()->with('user')->paginate(15);
         $categories = UkmDocument::CATEGORIES;
 
-        return view('mahasiswa.documents.index', compact('ukm', 'documents', 'categories'));
+        return view('mahasiswa.documents.index', compact('ukm', 'documents', 'categories', 'canUploadDocument'));
     }
 
     /**
@@ -40,7 +41,11 @@ class DocumentController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $ukm = $user->ukmAsLeader()->firstOrFail();
+        $ukm = $user->accessibleUkm();
+
+        if (! $ukm || ! $user->canUploadDocument($ukm)) {
+            abort(403, 'Akses ditolak. Anda tidak memiliki izin unggah dokumen untuk UKM ini.');
+        }
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:200'],
@@ -71,15 +76,20 @@ class DocumentController extends Controller
     }
 
     /**
-     * Delete an uploaded document (only if uploaded by this student).
+     * Delete an uploaded document (only if uploaded by this student or by main representative).
      */
     public function destroy(UkmDocument $document): RedirectResponse
     {
         /** @var User $user */
         $user = Auth::user();
+        $ukm = $user->accessibleUkm();
 
-        if ($document->user_id !== $user->id) {
-            return back()->with('error', 'Anda hanya dapat menghapus dokumen yang Anda unggah sendiri.');
+        if (! $ukm || $document->ukm_id !== $ukm->id || ! $user->canUploadDocument($ukm)) {
+            abort(403, 'Akses ditolak. Anda tidak memiliki izin kelola dokumen untuk UKM ini.');
+        }
+
+        if ($document->user_id !== $user->id && ! $user->isCurrentPeriodRepresentative()) {
+            return back()->with('error', 'Anda hanya dapat menghapus dokumen yang Anda unggah sendiri kecuali perwakilan resmi UKM.');
         }
 
         if (Storage::disk('public')->exists($document->file_path)) {

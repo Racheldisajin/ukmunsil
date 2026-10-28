@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Activity;
 use App\Models\AppNotification;
 use App\Models\Category;
+use App\Models\Facility;
+use App\Models\FacilityBooking;
 use App\Models\OrganizationMember;
 use App\Models\Period;
 use App\Models\Ukm;
@@ -121,7 +123,7 @@ class PublicController extends Controller
         ];
 
         // Load activities
-        $activities = $ukm->activities()->latest('event_date')->take(6)->get();
+        $activities = $ukm->activities()->with('photos')->latest('event_date')->take(6)->get();
 
         return view('public.ukm-detail', compact('ukm', 'activePeriod', 'structure', 'members', 'activities'));
     }
@@ -215,5 +217,32 @@ class PublicController extends Controller
         }
 
         return back()->with('success', "Pendaftaran Anda ke {$ukm->name} berhasil dikirim! Pengurus UKM akan segera meninjau dan menghubungi Anda.");
+    }
+
+    /**
+     * View campus facilities & public booking schedule.
+     */
+    public function facilitiesSchedule(Request $request): View
+    {
+        $type = $request->query('type');
+        $facilityId = $request->query('facility_id');
+
+        $facilitiesQuery = Facility::where('is_active', true);
+        if ($type && in_array($type, [Facility::TYPE_ROOM, Facility::TYPE_EQUIPMENT], true)) {
+            $facilitiesQuery->where('type', $type);
+        }
+        $facilities = $facilitiesQuery->orderBy('type')->orderBy('name')->get();
+
+        $bookingsQuery = FacilityBooking::with(['facility', 'ukm'])
+            ->where('status', FacilityBooking::STATUS_APPROVED)
+            ->where('end_time', '>=', now()->startOfDay());
+
+        if ($facilityId) {
+            $bookingsQuery->where('facility_id', $facilityId);
+        }
+
+        $approvedBookings = $bookingsQuery->orderBy('start_time')->paginate(12)->withQueryString();
+
+        return view('public.facilities', compact('facilities', 'approvedBookings', 'type', 'facilityId'));
     }
 }

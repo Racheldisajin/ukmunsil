@@ -21,9 +21,9 @@
                class="px-3.5 py-2 rounded-xl transition shrink-0 {{ $role === 'dosen' ? 'bg-amber-600 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
                 Dosen ({{ $counts['dosen'] }})
             </a>
-            <a href="{{ route('admin.users.index', ['role' => 'admin']) }}"
-               class="px-3.5 py-2 rounded-xl transition shrink-0 {{ $role === 'admin' ? 'bg-emerald-800 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
-                Admin ({{ $counts['admin'] }})
+            <a href="{{ route('admin.users.index', ['role' => 'staff']) }}"
+               class="px-3.5 py-2 rounded-xl transition shrink-0 {{ in_array($role, ['staff', 'admin', 'operator', 'katim_kemahasiswaan', 'bendahara_univ', 'wr_3']) ? 'bg-emerald-800 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
+                Staf & Pimpinan ({{ $counts['staff'] }})
             </a>
         </div>
 
@@ -41,11 +41,11 @@
                 <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200/80">
                     <tr>
                         <th class="py-3.5 px-6">Nama Pengguna</th>
-                        <th class="py-3.5 px-4">Role</th>
-                        <th class="py-3.5 px-4">NIM / NIP</th>
+                        <th class="py-3.5 px-4 whitespace-nowrap">Peran / Role</th>
+                        <th class="py-3.5 px-4 whitespace-nowrap">NIM / NIP</th>
                         <th class="py-3.5 px-4">Jurusan / Unit</th>
                         <th class="py-3.5 px-4">UKM Ditugaskan</th>
-                        <th class="py-3.5 px-6 text-right">Aksi</th>
+                        <th class="py-3.5 px-6 text-right whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700 font-medium">
@@ -61,16 +61,40 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-4 px-4">
+                            <td class="py-4 px-4 whitespace-nowrap">
                                 @php
-                                    $roleBadge = match($u->role) {
-                                        'admin' => ['label' => 'Admin Kemahasiswaan', 'color' => 'bg-emerald-100 text-emerald-800 border border-emerald-300'],
-                                        'dosen' => ['label' => 'Dosen Pembimbing', 'color' => 'bg-amber-100 text-amber-800 border border-amber-300'],
-                                        default => ['label' => 'Mahasiswa Pengurus', 'color' => 'bg-teal-100 text-teal-800 border border-teal-300'],
-                                    };
+                                    if ($u->isStudent()) {
+                                        $uRole = $u->getStudentRoleDetails();
+                                        $subLabel = match($uRole['type']) {
+                                            'representative' => 'Perwakilan Resmi (Ketua)',
+                                            'uploader' => 'Mandat Upload',
+                                            'member' => 'Anggota Terdaftar',
+                                            'demisioner' => 'Demisioner',
+                                            default => 'Mahasiswa Umum',
+                                        };
+                                        $roleBadge = [
+                                            'label' => 'Mahasiswa Pengurus • ' . $subLabel,
+                                            'bg' => $uRole['badge_classes'],
+                                            'dot' => $uRole['dot_class'],
+                                        ];
+                                    } elseif ($u->isLecturer()) {
+                                        $roleBadge = [
+                                            'label' => 'Dosen Pembimbing',
+                                            'bg' => 'bg-amber-50 text-amber-800 border-amber-200',
+                                            'dot' => 'bg-amber-600',
+                                        ];
+                                    } else {
+                                        $badgeConfig = $u->getRoleBadge();
+                                        $roleBadge = [
+                                            'label' => $badgeConfig['label'],
+                                            'bg' => $badgeConfig['bg'],
+                                            'dot' => $badgeConfig['dot'],
+                                        ];
+                                    }
                                 @endphp
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $roleBadge['color'] }}">
-                                    {{ $roleBadge['label'] }}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border {{ $roleBadge['bg'] }} shadow-2xs">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $roleBadge['dot'] }} shrink-0"></span>
+                                    <span>{{ $roleBadge['label'] }}</span>
                                 </span>
                             </td>
                             <td class="py-4 px-4 text-slate-700 font-mono text-[11px]">
@@ -81,14 +105,30 @@
                             </td>
                             <td class="py-4 px-4 text-slate-800">
                                 @if($u->isStudent())
-                                    @if($u->ukmAsLeader)
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                            Perwakilan Aktif: {{ $u->ukmAsLeader->name }}
+                                    @php
+                                        $uRole = $u->getStudentRoleDetails();
+                                    @endphp
+                                    @if($uRole['type'] === 'representative')
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-300 shadow-2xs">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+                                            Perwakilan Aktif: {{ $uRole['ukm_name'] }}
+                                        </span>
+                                    @elseif($uRole['type'] === 'uploader')
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 shadow-2xs">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+                                            Mandat Upload: {{ $uRole['ukm_name'] }} ({{ $uRole['position'] }})
+                                        </span>
+                                    @elseif($uRole['type'] === 'demisioner')
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                                            Demisioner: {{ $uRole['ukm_name'] }}
+                                        </span>
+                                    @elseif($uRole['type'] === 'member')
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-medium bg-sky-50 text-sky-800 border border-sky-200">
+                                            Pengurus Terdaftar: {{ $uRole['ukm_name'] }}
                                         </span>
                                     @else
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-500 italic">
-                                            Bukan Perwakilan Aktif (Arsip/Alumni)
+                                            Mahasiswa Umum (Belum Ditugaskan)
                                         </span>
                                     @endif
                                 @elseif($u->isLecturer())
@@ -103,6 +143,8 @@
                                             </p>
                                         @endif
                                     </div>
+                                @elseif($u->isUniversityStaff())
+                                    <span class="text-xs font-semibold text-slate-600">{{ $u->department ?? 'Biro Kemahasiswaan' }}</span>
                                 @else
                                     <span class="text-slate-400">Pengelola Sistem</span>
                                 @endif
@@ -144,110 +186,136 @@
 </div>
 
 <!-- Modal Add User -->
-<div id="modal-add-user" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 hidden overflow-y-auto">
-    <div class="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 sm:p-8 shadow-2xl relative my-8">
-        <h3 class="text-lg font-bold text-slate-900 mb-1">Tambah Akun Pengguna</h3>
-        <p class="text-xs text-slate-500 mb-6">Buat akun untuk Mahasiswa perwakilan UKM, Dosen pembimbing, atau Administrator.</p>
+<div id="modal-add-user" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 hidden" onclick="if(event.target === this) this.classList.add('hidden')">
+    <div class="bg-white rounded-3xl border border-slate-200 max-w-lg w-full shadow-2xl relative flex flex-col overflow-hidden my-auto" style="max-height: calc(100vh - 2.5rem);">
+        <!-- Fixed Header -->
+        <div class="p-5 sm:p-6 pb-4 border-b border-slate-100 flex items-start justify-between shrink-0">
+            <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">Tambah Akun Pengguna</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Buat akun untuk Mahasiswa perwakilan UKM, Dosen pembimbing, atau Administrator.</p>
+            </div>
+            <button type="button" onclick="document.getElementById('modal-add-user').classList.add('hidden')"
+                    class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0 ml-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
 
-        <form action="{{ route('admin.users.store') }}" method="POST" class="space-y-4">
+        <form action="{{ route('admin.users.store') }}" method="POST" class="flex flex-col flex-1 overflow-hidden m-0">
             @csrf
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Lengkap</label>
-                    <input type="text" name="name" required placeholder="Nama Lengkap"
-                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <!-- Scrollable Body -->
+            <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1" style="overflow-y: auto;">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Lengkap</label>
+                        <input type="text" name="name" required placeholder="Nama Lengkap"
+                               class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Role Akun</label>
+                        <select name="role" id="add-user-role" required onchange="toggleRoleUkm('add')"
+                                class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                            @foreach(\App\Models\User::availableRoles() as $roleKey => $roleLabel)
+                                <option value="{{ $roleKey }}" {{ $roleKey === 'mahasiswa' ? 'selected' : '' }}>
+                                    {{ $roleLabel }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Role Akun</label>
-                    <select name="role" id="add-user-role" required onchange="toggleRoleUkm('add')"
-                            class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                        <option value="mahasiswa" selected>Mahasiswa (Perwakilan UKM)</option>
-                        <option value="dosen">Dosen (Pembimbing UKM)</option>
-                        <option value="admin">Administrator Kemahasiswaan</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- UKM Assignment for Mahasiswa -->
-            <div id="wrapper-add-ukm" class="p-3 bg-teal-50/60 rounded-2xl border border-teal-200">
-                <div class="flex items-center justify-between mb-1">
-                    <label class="block text-xs font-bold text-teal-900 uppercase tracking-wider">
-                        Tugaskan Sebagai Perwakilan UKM
-                    </label>
-                    <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">1 Mahasiswa / UKM</span>
-                </div>
-                <select name="ukm_id" class="w-full text-xs p-2.5 rounded-xl border border-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
-                    <option value="">-- Pilih UKM (Bisa ditugaskan nanti) --</option>
-                    @foreach($ukms as $ukmItem)
-                        <option value="{{ $ukmItem->id }}">
-                            {{ $ukmItem->name }} (Saat ini: {{ $ukmItem->leader?->name ?? 'Belum ada perwakilan' }})
-                        </option>
-                    @endforeach
-                </select>
-                <p class="text-[11px] text-teal-700 mt-1">
-                    Ketentuan: Hanya 1 orang perwakilan resmi per UKM yang dapat mengakses sistem. Memilih UKM yang sudah memiliki perwakilan akan otomatis memindahkan hak akses ke akun ini.
-                </p>
-            </div>
-
-            <!-- UKM Assignment for Dosen (Bisa Lebih Dari 1 UKM) -->
-            <div id="wrapper-add-dosen-ukm" class="p-3 bg-amber-50/60 rounded-2xl border border-amber-200 hidden">
-                <div class="flex items-center justify-between mb-1">
-                    <label class="block text-xs font-bold text-amber-950 uppercase tracking-wider">
-                        Tugaskan Membina UKM (Bisa Lebih Dari 1)
-                    </label>
-                    <span class="text-[10px] font-bold text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded-full">Multi-UKM Dosen</span>
-                </div>
-                <p class="text-[11px] text-amber-800 mb-2">
-                    Dosen pembina dapat membina lebih dari 1 UKM sekaligus. Centang seluruh UKM yang dibina:
-                </p>
-                <div class="max-h-40 overflow-y-auto space-y-1.5 p-2.5 bg-white rounded-xl border border-amber-200">
-                    @foreach($ukms as $ukmItem)
-                        <label class="flex items-center gap-2.5 p-1.5 rounded hover:bg-amber-50/60 cursor-pointer text-xs">
-                            <input type="checkbox" name="guided_ukm_ids[]" value="{{ $ukmItem->id }}"
-                                   class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
-                            <span class="font-medium text-slate-800 truncate">{{ $ukmItem->name }}</span>
+                <!-- UKM Assignment for Mahasiswa -->
+                <div id="wrapper-add-ukm" class="p-3 bg-teal-50/60 rounded-2xl border border-teal-200">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-teal-900 uppercase tracking-wider">
+                            Tugaskan Sebagai Perwakilan UKM
                         </label>
-                    @endforeach
+                        <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">1 Mahasiswa / UKM</span>
+                    </div>
+                    <select name="ukm_id" class="w-full text-xs p-2.5 rounded-xl border border-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
+                        <option value="">-- Pilih UKM (Bisa ditugaskan nanti) --</option>
+                        @foreach($ukms as $ukmItem)
+                            <option value="{{ $ukmItem->id }}">
+                                {{ $ukmItem->name }} (Saat ini: {{ $ukmItem->leader?->name ?? 'Belum ada perwakilan' }})
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="text-[11px] text-teal-700 mt-1">
+                        Ketentuan: Hanya 1 orang perwakilan resmi per UKM yang dapat mengakses sistem. Memilih UKM yang sudah memiliki perwakilan akan otomatis memindahkan hak akses ke akun ini.
+                    </p>
+                </div>
+
+                <!-- UKM Assignment for Dosen (Bisa Lebih Dari 1 UKM) -->
+                <div id="wrapper-add-dosen-ukm" class="p-3 bg-amber-50/60 rounded-2xl border border-amber-200 hidden">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold text-amber-950 uppercase tracking-wider">
+                            Tugaskan Membina UKM (Bisa Lebih Dari 1)
+                        </label>
+                        <span id="add-dosen-selected-badge" class="text-[10px] font-bold text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded-full">
+                            0 UKM Dipilih
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-amber-800 mb-2">
+                        Dosen pembina dapat membina lebih dari 1 UKM sekaligus. Centang seluruh UKM yang dibina:
+                    </p>
+
+                    <!-- Instant Search Bar -->
+                    <div class="relative mb-2">
+                        <input type="text" id="add-ukm-search-input" oninput="filterUkmChecklist(this, 'add')" placeholder="Cari nama UKM..."
+                               class="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-amber-300 bg-white focus:outline-none focus:ring-1 focus:ring-amber-500 placeholder-slate-400">
+                        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
+
+                    <!-- Scrollable Checklist with strict max-height -->
+                    <div class="space-y-1 p-2 bg-white rounded-xl border border-amber-200" style="max-height: 180px; overflow-y: auto;">
+                        @foreach($ukms as $ukmItem)
+                            <label class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-amber-50/60 cursor-pointer text-xs ukm-row-add transition">
+                                <input type="checkbox" name="guided_ukm_ids[]" value="{{ $ukmItem->id }}" onchange="updateSelectedDosenBadge('add')"
+                                       class="add-dosen-ukm-checkbox w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                                <span class="font-medium text-slate-800 truncate ukm-row-name">{{ $ukmItem->name }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email Kampus</label>
+                        <input type="email" name="email" required placeholder="nama@ukm.ac.id"
+                               class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Kata Sandi</label>
+                        <input type="password" name="password" required minlength="6" placeholder="Minimal 6 karakter"
+                               class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">NIM / NIP</label>
+                        <input type="text" name="nip_nim" placeholder="Nomor Induk"
+                               class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Jurusan / Program Studi</label>
+                        <input type="text" name="department" placeholder="Contoh: Pendidikan Jasmani"
+                               class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">No. Handphone / WhatsApp</label>
+                    <input type="text" name="phone" placeholder="081234567890"
+                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email Kampus</label>
-                    <input type="email" name="email" required placeholder="nama@ukm.ac.id"
-                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Kata Sandi</label>
-                    <input type="password" name="password" required minlength="6" placeholder="Minimal 6 karakter"
-                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">NIM / NIP</label>
-                    <input type="text" name="nip_nim" placeholder="Nomor Induk"
-                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Jurusan / Program Studi</label>
-                    <input type="text" name="department" placeholder="Contoh: Pendidikan Jasmani"
-                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">No. Handphone / WhatsApp</label>
-                <input type="text" name="phone" placeholder="081234567890"
-                       class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            </div>
-
-            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+            <!-- Fixed Footer -->
+            <div class="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/70 rounded-b-3xl flex items-center justify-end gap-3 shrink-0">
                 <button type="button" onclick="document.getElementById('modal-add-user').classList.add('hidden')"
                         class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
                     Batal
@@ -261,111 +329,137 @@
 </div>
 
 <!-- Modal Edit User -->
-<div id="modal-edit-user" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 hidden overflow-y-auto">
-    <div class="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 sm:p-8 shadow-2xl relative my-8">
-        <h3 class="text-lg font-bold text-slate-900 mb-1">Edit Akun Pengguna</h3>
-        <p class="text-xs text-slate-500 mb-6">Perbarui profil dan wewenang pengguna.</p>
+<div id="modal-edit-user" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 hidden" onclick="if(event.target === this) this.classList.add('hidden')">
+    <div class="bg-white rounded-3xl border border-slate-200 max-w-lg w-full shadow-2xl relative flex flex-col overflow-hidden my-auto" style="max-height: calc(100vh - 2.5rem);">
+        <!-- Fixed Header -->
+        <div class="p-5 sm:p-6 pb-4 border-b border-slate-100 flex items-start justify-between shrink-0">
+            <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">Edit Akun Pengguna</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Perbarui profil dan wewenang pengguna.</p>
+            </div>
+            <button type="button" onclick="document.getElementById('modal-edit-user').classList.add('hidden')"
+                    class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0 ml-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
 
-        <form id="form-edit-user" method="POST" class="space-y-4">
+        <form id="form-edit-user" method="POST" class="flex flex-col flex-1 overflow-hidden m-0">
             @csrf
             @method('PUT')
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Lengkap</label>
-                    <input type="text" name="name" id="edit-user-name" required
-                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <!-- Scrollable Body -->
+            <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1" style="overflow-y: auto;">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Lengkap</label>
+                        <input type="text" name="name" id="edit-user-name" required
+                               class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Role Akun</label>
+                        <select name="role" id="edit-user-role" required onchange="toggleRoleUkm('edit')"
+                                class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                            @foreach(\App\Models\User::availableRoles() as $roleKey => $roleLabel)
+                                <option value="{{ $roleKey }}">
+                                    {{ $roleLabel }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Role Akun</label>
-                    <select name="role" id="edit-user-role" required onchange="toggleRoleUkm('edit')"
-                            class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                        <option value="mahasiswa">Mahasiswa (Perwakilan UKM)</option>
-                        <option value="dosen">Dosen (Pembimbing UKM)</option>
-                        <option value="admin">Administrator Kemahasiswaan</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- UKM Assignment for Mahasiswa (Edit) -->
-            <div id="wrapper-edit-ukm" class="p-3 bg-teal-50/60 rounded-2xl border border-teal-200">
-                <div class="flex items-center justify-between mb-1">
-                    <label class="block text-xs font-bold text-teal-900 uppercase tracking-wider">
-                        Perwakilan / Penanggung Jawab UKM
-                    </label>
-                    <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">1 Mahasiswa / UKM</span>
-                </div>
-                <select name="ukm_id" id="edit-user-ukm" class="w-full text-xs p-2.5 rounded-xl border border-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
-                    <option value="">-- Tidak Ditugaskan ke UKM Manapun --</option>
-                    @foreach($ukms as $ukmItem)
-                        <option value="{{ $ukmItem->id }}">
-                            {{ $ukmItem->name }} (Saat ini: {{ $ukmItem->leader?->name ?? 'Belum ada' }})
-                        </option>
-                    @endforeach
-                </select>
-                <p class="text-[11px] text-teal-700 mt-1">
-                    Sistem membatasi 1 orang perwakilan per UKM. Mengubah pilihan ini akan mengalihkan hak akses UKM kepada akun ini.
-                </p>
-            </div>
-
-            <!-- UKM Assignment for Dosen (Edit - Bisa Lebih Dari 1 UKM) -->
-            <div id="wrapper-edit-dosen-ukm" class="p-3 bg-amber-50/60 rounded-2xl border border-amber-200 hidden">
-                <div class="flex items-center justify-between mb-1">
-                    <label class="block text-xs font-bold text-amber-950 uppercase tracking-wider">
-                        Tugaskan Membina UKM (Bisa Lebih Dari 1)
-                    </label>
-                    <span class="text-[10px] font-bold text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded-full">Multi-UKM Dosen</span>
-                </div>
-                <p class="text-[11px] text-amber-800 mb-2">
-                    Dosen pembina dapat membina lebih dari 1 UKM sekaligus. Centang seluruh UKM yang dibina:
-                </p>
-                <div class="max-h-40 overflow-y-auto space-y-1.5 p-2.5 bg-white rounded-xl border border-amber-200">
-                    @foreach($ukms as $ukmItem)
-                        <label class="flex items-center gap-2.5 p-1.5 rounded hover:bg-amber-50/60 cursor-pointer text-xs">
-                            <input type="checkbox" name="guided_ukm_ids[]" value="{{ $ukmItem->id }}"
-                                   class="edit-dosen-ukm-checkbox w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
-                            <span class="font-medium text-slate-800 truncate">{{ $ukmItem->name }}</span>
+                <!-- UKM Assignment for Mahasiswa (Edit) -->
+                <div id="wrapper-edit-ukm" class="p-3 bg-teal-50/60 rounded-2xl border border-teal-200">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-teal-900 uppercase tracking-wider">
+                            Perwakilan / Penanggung Jawab UKM
                         </label>
-                    @endforeach
+                        <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">1 Mahasiswa / UKM</span>
+                    </div>
+                    <select name="ukm_id" id="edit-user-ukm" class="w-full text-xs p-2.5 rounded-xl border border-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
+                        <option value="">-- Tidak Ditugaskan ke UKM Manapun --</option>
+                        @foreach($ukms as $ukmItem)
+                            <option value="{{ $ukmItem->id }}">
+                                {{ $ukmItem->name }} (Saat ini: {{ $ukmItem->leader?->name ?? 'Belum ada' }})
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="text-[11px] text-teal-700 mt-1">
+                        Sistem membatasi 1 orang perwakilan per UKM. Mengubah pilihan ini akan mengalihkan hak akses UKM kepada akun ini.
+                    </p>
+                </div>
+
+                <!-- UKM Assignment for Dosen (Edit - Bisa Lebih Dari 1 UKM) -->
+                <div id="wrapper-edit-dosen-ukm" class="p-3 bg-amber-50/60 rounded-2xl border border-amber-200 hidden">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold text-amber-950 uppercase tracking-wider">
+                            Tugaskan Membina UKM (Bisa Lebih Dari 1)
+                        </label>
+                        <span id="edit-dosen-selected-badge" class="text-[10px] font-bold text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded-full">
+                            0 UKM Dipilih
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-amber-800 mb-2">
+                        Dosen pembina dapat membina lebih dari 1 UKM sekaligus. Centang seluruh UKM yang dibina:
+                    </p>
+
+                    <!-- Instant Search Bar -->
+                    <div class="relative mb-2">
+                        <input type="text" id="edit-ukm-search-input" oninput="filterUkmChecklist(this, 'edit')" placeholder="Cari nama UKM..."
+                               class="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-amber-300 bg-white focus:outline-none focus:ring-1 focus:ring-amber-500 placeholder-slate-400">
+                        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
+
+                    <!-- Scrollable Checklist with strict max-height -->
+                    <div class="space-y-1 p-2 bg-white rounded-xl border border-amber-200" style="max-height: 180px; overflow-y: auto;">
+                        @foreach($ukms as $ukmItem)
+                            <label class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-amber-50/60 cursor-pointer text-xs ukm-row-edit transition">
+                                <input type="checkbox" name="guided_ukm_ids[]" value="{{ $ukmItem->id }}" onchange="updateSelectedDosenBadge('edit')"
+                                       class="edit-dosen-ukm-checkbox w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                                <span class="font-medium text-slate-800 truncate ukm-row-name">{{ $ukmItem->name }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email Kampus</label>
+                        <input type="email" name="email" id="edit-user-email" required
+                               class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Ganti Password (Opsional)</label>
+                        <input type="password" name="password" minlength="6" placeholder="Kosongkan jika tidak diubah"
+                               class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">NIM / NIP</label>
+                        <input type="text" name="nip_nim" id="edit-user-nip"
+                               class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Jurusan / Program Studi</label>
+                        <input type="text" name="department" id="edit-user-dept"
+                               class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">No. Handphone / WhatsApp</label>
+                    <input type="text" name="phone" id="edit-user-phone"
+                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email Kampus</label>
-                    <input type="email" name="email" id="edit-user-email" required
-                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Ganti Password (Opsional)</label>
-                    <input type="password" name="password" minlength="6" placeholder="Kosongkan jika tidak diubah"
-                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">NIM / NIP</label>
-                    <input type="text" name="nip_nim" id="edit-user-nip"
-                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Jurusan / Program Studi</label>
-                    <input type="text" name="department" id="edit-user-dept"
-                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">No. Handphone / WhatsApp</label>
-                <input type="text" name="phone" id="edit-user-phone"
-                       class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            </div>
-
-            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+            <!-- Fixed Footer -->
+            <div class="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/70 rounded-b-3xl flex items-center justify-end gap-3 shrink-0">
                 <button type="button" onclick="document.getElementById('modal-edit-user').classList.add('hidden')"
                         class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
                     Batal
@@ -387,7 +481,7 @@
             if (role === 'mahasiswa') {
                 mhsWrapper.classList.remove('hidden');
                 dosenWrapper.classList.add('hidden');
-            } else if (role === 'dosen') {
+            } else if (role === 'dosen' || role === 'pembina') {
                 mhsWrapper.classList.add('hidden');
                 dosenWrapper.classList.remove('hidden');
             } else {
@@ -401,13 +495,37 @@
             if (role === 'mahasiswa') {
                 mhsWrapper.classList.remove('hidden');
                 dosenWrapper.classList.add('hidden');
-            } else if (role === 'dosen') {
+            } else if (role === 'dosen' || role === 'pembina') {
                 mhsWrapper.classList.add('hidden');
                 dosenWrapper.classList.remove('hidden');
             } else {
                 mhsWrapper.classList.add('hidden');
                 dosenWrapper.classList.add('hidden');
             }
+        }
+    }
+
+    function filterUkmChecklist(input, mode) {
+        const query = (input.value || '').toLowerCase().trim();
+        const selector = mode === 'add' ? '.ukm-row-add' : '.ukm-row-edit';
+        document.querySelectorAll(selector).forEach(row => {
+            const nameEl = row.querySelector('.ukm-row-name');
+            const name = (nameEl ? nameEl.textContent : '').toLowerCase();
+            if (name.includes(query)) {
+                row.style.display = 'flex';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    function updateSelectedDosenBadge(mode) {
+        const selector = mode === 'add' ? '.add-dosen-ukm-checkbox:checked' : '.edit-dosen-ukm-checkbox:checked';
+        const badgeId = mode === 'add' ? 'add-dosen-selected-badge' : 'edit-dosen-selected-badge';
+        const count = document.querySelectorAll(selector).length;
+        const badgeEl = document.getElementById(badgeId);
+        if (badgeEl) {
+            badgeEl.textContent = `${count} UKM Dipilih`;
         }
     }
 
@@ -425,9 +543,16 @@
             ukmSelect.value = (user.ukm_as_leader && user.ukm_as_leader.id) ? user.ukm_as_leader.id : '';
         }
 
+        // Reset search input
+        const searchInput = document.getElementById('edit-ukm-search-input');
+        if (searchInput) {
+            searchInput.value = '';
+            filterUkmChecklist(searchInput, 'edit');
+        }
+
         // Reset and check Dosen checkboxes
         document.querySelectorAll('.edit-dosen-ukm-checkbox').forEach(cb => cb.checked = false);
-        if (user.role === 'dosen') {
+        if (user.role === 'dosen' || user.role === 'pembina') {
             const advised = user.advised_ukms || user.ukms_as_advisor || [];
             const advisedIds = advised.map(u => typeof u === 'object' ? u.id : u);
             document.querySelectorAll('.edit-dosen-ukm-checkbox').forEach(cb => {
@@ -437,6 +562,7 @@
             });
         }
 
+        updateSelectedDosenBadge('edit');
         toggleRoleUkm('edit');
         document.getElementById('modal-edit-user').classList.remove('hidden');
     }

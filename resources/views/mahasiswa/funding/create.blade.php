@@ -40,23 +40,44 @@
         <form method="POST" action="{{ route('mahasiswa.funding.store') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf
 
-            <!-- Info Box -->
+            <!-- Info Box: Alur Persetujuan Bertingkat -->
             <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-950 flex items-start gap-3">
                 <div class="w-6 h-6 rounded-lg bg-emerald-200 text-emerald-900 flex items-center justify-center shrink-0 font-bold">i</div>
-                <div>
-                    <p class="font-bold">Ketentuan Pengajuan Dana Bantuan Kemahasiswaan:</p>
-                    <p class="text-[11px] text-emerald-900 mt-0.5">
-                        Proposal yang diajukan akan diverifikasi oleh Dosen Pembimbing dan Admin Kemahasiswaan. Setelah disetujui, dana akan dicairkan dan pengurus UKM berkewajiban mengunggah bukti kuitansi pertanggungjawaban (LPJ).
-                    </p>
+                <div class="space-y-1">
+                    <p class="font-bold">Alur Pengajuan & Penetapan Anggaran (RAB):</p>
+                    <ol class="list-decimal list-inside text-[11px] text-emerald-900 space-y-0.5">
+                        <li><strong>Tahap 1 (Pembina UKM):</strong> Proposal dan RAB harus diperiksa dan disetujui terlebih dahulu oleh Dosen Pembina UKM.</li>
+                        <li><strong>Tahap 2 (Operator Kemahasiswaan):</strong> Operator kemahasiswaan menelaah dan menetapkan nominal disetujui (dapat disetujui penuh, disesuaikan lebih kecil/lebih besar sesuai pagu, atau ditolak).</li>
+                        <li><strong>Tahap 3 (Pencairan & LPJ):</strong> Dana dicairkan oleh Bendahara Univ dan UKM wajib mengunggah LPJ realisasi beserta kuitansi sah untuk rekap akhir tahun.</li>
+                    </ol>
                 </div>
+            </div>
+
+            <!-- Pilih Program Kerja (Proker) Terkait -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">
+                    Hubungkan dengan Program Kerja (Proker) <span class="text-slate-400 font-normal">(Disarankan)</span>
+                </label>
+                <select name="activity_id" id="activity_id"
+                        class="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 bg-white">
+                    <option value="">-- Usulan Umum / Tidak Terkait Proker Tertentu --</option>
+                    @foreach($activities as $act)
+                        <option value="{{ $act->id }}"
+                                data-title="{{ $act->title }}"
+                                {{ (old('activity_id') == $act->id || request('activity_id') == $act->id) ? 'selected' : '' }}>
+                            [{{ $act->category_badge['label'] }}] {{ $act->title }} ({{ $act->start_date ? $act->start_date->format('d M Y') : 'Jadwal belum ditentukan' }})
+                        </option>
+                    @endforeach
+                </select>
+                <p class="text-[10px] text-slate-500 mt-1">Mengaitkan usulan dengan proker (Lomba, Pelatihan, Pelaksanaan Lomba) akan memudahkan verifikasi rekap akhir tahun.</p>
             </div>
 
             <!-- Judul -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">
-                    Nama Kegiatan / Judul Proposal <span class="text-rose-500">*</span>
+                    Nama Kegiatan / Judul Proposal Usulan <span class="text-rose-500">*</span>
                 </label>
-                <input type="text" name="title" value="{{ old('title') }}" required
+                <input type="text" name="title" id="title_input" value="{{ old('title') }}" required
                        placeholder="Contoh: Pengajuan Bantuan Dana Pelatihan & Kejuaraan UKM 2026"
                        class="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
             </div>
@@ -64,16 +85,16 @@
             <!-- Nominal -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">
-                    Nominal Anggaran yang Diajukan (Rupiah) <span class="text-rose-500">*</span>
+                    Nominal Anggaran yang Diajukan (RAB) <span class="text-rose-500">*</span>
                 </label>
                 <div class="relative">
                     <span class="absolute left-3 top-2.5 text-xs font-bold text-slate-500">Rp</span>
                     <input type="number" name="amount_requested" value="{{ old('amount_requested') }}"
-                           min="100000" max="100000000" required
+                           min="100000" max="500000000" required
                            placeholder="Contoh: 5000000"
                            class="w-full pl-9 pr-3 py-2.5 text-xs font-bold rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
                 </div>
-                <p class="text-[10px] text-slate-500 mt-1">Masukkan nominal angka murni tanpa titik atau koma.</p>
+                <p class="text-[10px] text-slate-500 mt-1">Total kebutuhan biaya sesuai rincian RAB yang diajukan ke Pembina dan Operator Kemahasiswaan.</p>
             </div>
 
             <!-- Uraian / RAB -->
@@ -82,18 +103,31 @@
                     Uraian Kegiatan & Rincian Rencana Anggaran (RAB) <span class="text-rose-500">*</span>
                 </label>
                 <textarea name="description" rows="5" required
-                          placeholder="Jelaskan tujuan kegiatan, waktu & tempat pelaksanaan, estimasi peserta, serta poin-poin alokasi anggaran belanja secara transparan..."
+                          placeholder="Jelaskan tujuan kegiatan, waktu & tempat pelaksanaan, target luaran, serta rincian pos belanja (honorarium, akomodasi, konsumsi, perlengkapan, pendaftaran lomba, dll)..."
                           class="w-full p-3 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">{{ old('description') }}</textarea>
             </div>
 
-            <!-- Unggah Berkas Proposal -->
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">
-                    Unggah Berkas Proposal Resmi (PDF)
-                </label>
-                <input type="file" name="proposal_file" accept=".pdf"
-                       class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100 cursor-pointer border border-slate-200 rounded-xl p-1.5">
-                <p class="text-[10px] text-slate-500 mt-1">Format PDF, ukuran maksimal 10 MB. Dilengkapi lembar pengesahan ketua dan pembina.</p>
+            <!-- Upload Grid: Proposal & RAB File -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Unggah Berkas RAB -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                        Unggah Rincian RAB (PDF / Excel)
+                    </label>
+                    <input type="file" name="rab_file" accept=".pdf,.xlsx,.xls,.docx,.doc"
+                           class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100 cursor-pointer border border-slate-200 rounded-xl p-1 bg-white">
+                    <p class="text-[10px] text-slate-500 mt-1">Format PDF atau Excel (.xlsx/.xls), maks 10 MB. Rincian tabel biaya RAB detail.</p>
+                </div>
+
+                <!-- Unggah Berkas Proposal Resmi -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                        Unggah Berkas Proposal Resmi (PDF)
+                    </label>
+                    <input type="file" name="proposal_file" accept=".pdf"
+                           class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100 cursor-pointer border border-slate-200 rounded-xl p-1 bg-white">
+                    <p class="text-[10px] text-slate-500 mt-1">Format PDF, maks 10 MB. Memuat lembar pengesahan dan proposal lengkap.</p>
+                </div>
             </div>
 
             <!-- Submit -->
@@ -102,11 +136,21 @@
                     Batal
                 </a>
                 <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition shadow-sm">
-                    Kirim Proposal ke Kemahasiswaan
+                    Ajukan ke Pembina UKM
                 </button>
             </div>
         </form>
     </div>
 
 </div>
+
+<script>
+    document.getElementById('activity_id')?.addEventListener('change', function() {
+        const titleInput = document.getElementById('title_input');
+        const selected = this.options[this.selectedIndex];
+        if (selected && selected.value && !titleInput.value) {
+            titleInput.value = 'Pengajuan RAB: ' + selected.getAttribute('data-title');
+        }
+    });
+</script>
 @endsection

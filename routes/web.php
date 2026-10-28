@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\FacilityManagementController as AdminFacilityController;
 use App\Http\Controllers\Admin\FundingController as AdminFundingController;
 use App\Http\Controllers\Admin\PeriodController as AdminPeriodController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -12,6 +13,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dosen\ReviewController as DosenReviewController;
 use App\Http\Controllers\Mahasiswa\ActivityController as MahasiswaActivityController;
 use App\Http\Controllers\Mahasiswa\ApplicantController as MahasiswaApplicantController;
+use App\Http\Controllers\Mahasiswa\DocumentController as MahasiswaDocumentController;
+use App\Http\Controllers\Mahasiswa\FacilityBookingController as MahasiswaFacilityController;
 use App\Http\Controllers\Mahasiswa\FundingController as MahasiswaFundingController;
 use App\Http\Controllers\Mahasiswa\StructureController as MahasiswaStructureController;
 use App\Http\Controllers\Mahasiswa\UkmController as MahasiswaUkmController;
@@ -30,6 +33,7 @@ Route::get('/ukm/{slug}', [PublicController::class, 'ukmDetail'])->name('ukm.sho
 Route::post('/ukm/{slug}/apply', [PublicController::class, 'applyUkm'])->name('ukm.apply');
 Route::get('/event', [PublicController::class, 'activities'])->name('events.index');
 Route::get('/kegiatan', [PublicController::class, 'activities'])->name('activities.index');
+Route::get('/fasilitas', [PublicController::class, 'facilitiesSchedule'])->name('facilities.index');
 
 /*
 |--------------------------------------------------------------------------
@@ -67,10 +71,11 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::put('/profile', [MahasiswaUkmController::class, 'updateProfile'])->name('profile.update');
         Route::post('/submit', [MahasiswaUkmController::class, 'submitForReview'])->name('submit');
 
-        // Struktur Organisasi
+        // Struktur Organisasi & Pengaturan Role Anggota
         Route::get('/structure', [MahasiswaStructureController::class, 'index'])->name('structure.index');
         Route::post('/structure', [MahasiswaStructureController::class, 'store'])->name('structure.store');
         Route::put('/structure/{member}', [MahasiswaStructureController::class, 'update'])->name('structure.update');
+        Route::match(['post', 'patch'], '/structure/{member}/toggle-upload-access', [MahasiswaStructureController::class, 'toggleUploadAccess'])->name('structure.toggle-upload');
         Route::delete('/structure/{member}', [MahasiswaStructureController::class, 'destroy'])->name('structure.destroy');
 
         // Pendaftar Calon Anggota Baru (Open Recruitment)
@@ -79,11 +84,19 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::put('/applicants/{applicant}/status', [MahasiswaApplicantController::class, 'updateStatus'])->name('applicants.update-status');
         Route::delete('/applicants/{applicant}', [MahasiswaApplicantController::class, 'destroy'])->name('applicants.destroy');
 
-        // Kegiatan / Program Kerja
+        // Kegiatan / Program Kerja (Upload Event & Dokumentasi)
         Route::get('/activities', [MahasiswaActivityController::class, 'index'])->name('activities.index');
         Route::post('/activities', [MahasiswaActivityController::class, 'store'])->name('activities.store');
         Route::put('/activities/{activity}', [MahasiswaActivityController::class, 'update'])->name('activities.update');
         Route::delete('/activities/{activity}', [MahasiswaActivityController::class, 'destroy'])->name('activities.destroy');
+        Route::post('/activities/{activity}/photos', [MahasiswaActivityController::class, 'storePhotos'])->name('activities.photos.store');
+        Route::delete('/activities/{activity}/photos/{photo}', [MahasiswaActivityController::class, 'destroyPhoto'])->name('activities.photos.destroy');
+
+        // Dokumen Resmi UKM (Upload Dokumen, SK, AD/ART, Proposal, LPJ)
+        Route::get('/documents', [MahasiswaDocumentController::class, 'index'])->name('documents.index');
+        Route::post('/documents', [MahasiswaDocumentController::class, 'store'])->name('documents.store');
+        Route::delete('/documents/{document}', [MahasiswaDocumentController::class, 'destroy'])->name('documents.destroy');
+        Route::get('/documents/{document}/download', [MahasiswaDocumentController::class, 'download'])->name('documents.download');
 
         // Pengajuan Dana Bantuan & LPJ Kuitansi
         Route::get('/funding', [MahasiswaFundingController::class, 'index'])->name('funding.index');
@@ -91,6 +104,15 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::post('/funding', [MahasiswaFundingController::class, 'store'])->name('funding.store');
         Route::get('/funding/{proposal}', [MahasiswaFundingController::class, 'show'])->name('funding.show');
         Route::post('/funding/{proposal}/receipts', [MahasiswaFundingController::class, 'storeReceipt'])->name('funding.receipts.store');
+        Route::post('/funding/{proposal}/lpj', [MahasiswaFundingController::class, 'submitLpj'])->name('funding.lpj');
+
+        // Peminjaman Sarana & Prasarana Kampus (Anti-Bentrok)
+        Route::get('/facilities', [MahasiswaFacilityController::class, 'index'])->name('facilities.index');
+        Route::get('/facilities/create', [MahasiswaFacilityController::class, 'create'])->name('facilities.create');
+        Route::post('/facilities', [MahasiswaFacilityController::class, 'store'])->name('facilities.store');
+        Route::get('/facilities/{booking}', [MahasiswaFacilityController::class, 'show'])->name('facilities.show');
+        Route::post('/facilities/{booking}/cancel', [MahasiswaFacilityController::class, 'cancel'])->name('facilities.cancel');
+        Route::get('/facilities/{booking}/print', [MahasiswaFacilityController::class, 'printSlip'])->name('facilities.print');
     });
 
 /*
@@ -106,6 +128,11 @@ Route::middleware(['auth', 'role:dosen'])
         Route::get('/ukm/{ukm}', [DosenReviewController::class, 'show'])->name('ukm.show');
         Route::post('/ukm/{ukm}/approve', [DosenReviewController::class, 'approve'])->name('ukm.approve');
         Route::post('/ukm/{ukm}/reject', [DosenReviewController::class, 'requestRevision'])->name('ukm.reject');
+
+        // Review Usulan RAB & Bantuan Dana UKM
+        Route::get('/funding/{proposal}', [DosenReviewController::class, 'showProposal'])->name('funding.show');
+        Route::post('/funding/{proposal}/approve', [DosenReviewController::class, 'approveProposal'])->name('funding.approve');
+        Route::post('/funding/{proposal}/reject', [DosenReviewController::class, 'rejectProposal'])->name('funding.reject');
     });
 
 /*
@@ -151,13 +178,29 @@ Route::middleware(['auth', 'role:admin'])
         // Pengelolaan Dana Bantuan & LPJ Kuitansi UKM
         Route::get('/funding', [AdminFundingController::class, 'index'])->name('funding.index');
         Route::get('/funding/{proposal}', [AdminFundingController::class, 'show'])->name('funding.show');
+        Route::post('/funding/{proposal}/approve-katim', [AdminFundingController::class, 'approveByKatim'])->name('funding.katim.approve');
+        Route::post('/funding/{proposal}/approve-wr3', [AdminFundingController::class, 'approveByWr3'])->name('funding.wr3.approve');
         Route::post('/funding/{proposal}/approve', [AdminFundingController::class, 'approve'])->name('funding.approve');
         Route::post('/funding/{proposal}/reject', [AdminFundingController::class, 'reject'])->name('funding.reject');
         Route::post('/funding/{proposal}/complete', [AdminFundingController::class, 'complete'])->name('funding.complete');
         Route::get('/funding/{proposal}/print', [AdminFundingController::class, 'print'])->name('funding.print');
         Route::post('/funding/receipts/{receipt}/verify', [AdminFundingController::class, 'verifyReceipt'])->name('funding.receipts.verify');
+        Route::post('/funding/{proposal}/verify-lpj', [AdminFundingController::class, 'verifyLpj'])->name('funding.lpj.verify');
 
         // Rekapitulasi & Laporan Eksekutif Kemahasiswaan
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/print', [AdminReportController::class, 'print'])->name('reports.print');
+        Route::get('/reports/realization', [AdminReportController::class, 'realizationRecap'])->name('reports.realization');
+        Route::get('/reports/realization/print', [AdminReportController::class, 'printRealizationRecap'])->name('reports.realization.print');
+
+        // Pengelolaan Fasilitas & Verifikasi Peminjaman Sarpras Kampus
+        Route::get('/facilities/bookings', [AdminFacilityController::class, 'bookings'])->name('facilities.bookings');
+        Route::post('/facilities/bookings/{booking}/approve', [AdminFacilityController::class, 'approve'])->name('facilities.approve');
+        Route::post('/facilities/bookings/{booking}/reject', [AdminFacilityController::class, 'reject'])->name('facilities.reject');
+        Route::post('/facilities/bookings/{booking}/complete', [AdminFacilityController::class, 'complete'])->name('facilities.complete');
+        Route::get('/facilities', [AdminFacilityController::class, 'index'])->name('facilities.index');
+        Route::post('/facilities', [AdminFacilityController::class, 'storeFacility'])->name('facilities.store');
+        Route::put('/facilities/{facility}', [AdminFacilityController::class, 'updateFacility'])->name('facilities.update');
+        Route::post('/facilities/{facility}/toggle', [AdminFacilityController::class, 'toggleFacilityStatus'])->name('facilities.toggle');
+        Route::delete('/facilities/{facility}', [AdminFacilityController::class, 'destroyFacility'])->name('facilities.destroy');
     });

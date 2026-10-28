@@ -102,7 +102,7 @@
                     </span>
                 </div>
 
-                <div class="max-h-52 overflow-y-auto space-y-2 pr-1 border border-amber-200/80 bg-white rounded-xl p-3">
+                <div class="max-h-52 overflow-y-auto space-y-2 pr-1 border border-amber-200/80 bg-white rounded-xl p-3" style="max-height: 13rem; overflow-y: auto;">
                     @forelse($lecturers as $lec)
                         @php
                             $isChecked = in_array($lec->id, (array) $assignedAdvisorIds, false);

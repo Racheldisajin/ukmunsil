@@ -26,17 +26,19 @@ class UkmController extends Controller
         $user = Auth::user();
         $activePeriod = Period::where('is_active', true)->first() ?? Period::latest()->first();
 
-        $ukm = $user->activeRepresentedUkm();
+        $ukm = $user->accessibleUkm();
         if ($ukm) {
             $ukm->load(['category', 'advisor', 'members', 'activities']);
         }
 
         $isCurrentActiveRep = $user->isCurrentPeriodRepresentative();
+        $hasUploadAccess = $user->hasUploadAccess();
+        $activeMember = $user->activeOrganizationMember();
         $pastRep = $user->pastPeriodRepresentative();
 
         $logs = $ukm ? $ukm->approvalLogs()->with('user')->take(5)->get() : collect();
 
-        return view('mahasiswa.dashboard', compact('ukm', 'activePeriod', 'logs', 'isCurrentActiveRep', 'pastRep'));
+        return view('mahasiswa.dashboard', compact('ukm', 'activePeriod', 'logs', 'isCurrentActiveRep', 'hasUploadAccess', 'activeMember', 'pastRep'));
     }
 
     /**

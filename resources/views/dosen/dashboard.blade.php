@@ -50,11 +50,69 @@
         </div>
 
         <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
-            <div class="text-xs font-bold text-rose-600 uppercase tracking-wider">Perlu Revisi</div>
-            <div class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-2">{{ $stats['revision_required'] }}</div>
-            <div class="text-[11px] text-slate-500 mt-1">Dikembalikan ke Pengurus</div>
+            <div class="text-xs font-bold text-teal-600 uppercase tracking-wider">Antrean Review RAB</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-teal-700 mt-2">{{ $stats['pending_proposals'] }}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Usulan Anggaran UKM</div>
         </div>
     </div>
+
+    <!-- Section: Antrean Pengajuan Usulan RAB / Anggaran Kegiatan (Pembina Approval Stage 1) -->
+    @if($pendingProposals->isNotEmpty())
+        <div class="bg-teal-50/60 rounded-3xl border border-teal-200 p-6 sm:p-8 shadow-xs">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-200 text-teal-900 uppercase tracking-wider">
+                        Persetujuan Anggaran Diperlukan ({{ $pendingProposals->count() }})
+                    </span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1">Pengajuan Rencana Anggaran (RAB) Menunggu Persetujuan Pembina</h3>
+                    <p class="text-xs text-slate-600 mt-0.5">Sesuai ketentuan, rincian biaya proker (Lomba, Pelatihan, Pelaksanaan Lomba) wajib disetujui Pembina sebelum diteruskan ke Operator Kemahasiswaan.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @foreach($pendingProposals as $prop)
+                    <div class="bg-white rounded-2xl border border-teal-200 p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-2">
+                                <span class="text-xs font-bold text-teal-800">{{ $prop->ukm->name }}</span>
+                                @if($prop->activity)
+                                    @php $catBadge = $prop->activity->category_badge; @endphp
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border {{ $catBadge['bg'] }} {{ $catBadge['text'] }} {{ $catBadge['border'] }}">
+                                        {{ $catBadge['label'] }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            <h4 class="font-extrabold text-slate-900 text-base leading-snug">{{ $prop->title }}</h4>
+                            <p class="text-xs text-slate-400 mt-0.5">Diajukan oleh: {{ $prop->user->name ?? 'Mahasiswa' }} • {{ $prop->created_at->diffForHumans() }}</p>
+
+                            <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Nominal RAB Diajukan:</span>
+                                <span class="text-lg font-black text-slate-900">Rp {{ number_format($prop->amount_requested, 0, ',', '.') }}</span>
+                            </div>
+
+                            @if($prop->activity)
+                                <p class="text-[11px] text-slate-600 mt-2">
+                                    <strong>Proker:</strong> {{ $prop->activity->title }} ({{ $prop->activity->start_date ? $prop->activity->start_date->format('d M Y') : 'Tentatif' }})
+                                </p>
+                            @endif
+                        </div>
+
+                        <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border bg-amber-50 text-amber-800 border-amber-200">
+                                Menunggu Persetujuan Pembina
+                            </span>
+                            <a href="{{ route('dosen.funding.show', $prop->id) }}"
+                               class="px-4 py-2 rounded-xl bg-teal-800 hover:bg-teal-900 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+                                <span>Tinjau & Setujui RAB</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     <!-- Section: Antrean Pengajuan Menunggu Review Dosen (High Priority) -->
     @if($pendingReviews->isNotEmpty())

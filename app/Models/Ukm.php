@@ -186,6 +186,14 @@ class Ukm extends Model
     }
 
     /**
+     * Get facility and room bookings
+     */
+    public function facilityBookings(): HasMany
+    {
+        return $this->hasMany(FacilityBooking::class)->latest();
+    }
+
+    /**
      * Scope for published UKMs (publicly visible)
      */
     public function scopePublished(Builder $query): void

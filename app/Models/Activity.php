@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
@@ -15,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
     'period_id',
     'title',
     'slug',
+    'category',
     'description',
     'location',
     'event_date',
@@ -28,6 +31,17 @@ class Activity extends Model
 {
     /** @use HasFactory<ActivityFactory> */
     use HasFactory;
+
+    /**
+     * Proker Category Constants
+     */
+    public const CATEGORY_LOMBA = 'lomba';
+
+    public const CATEGORY_PELATIHAN = 'pelatihan';
+
+    public const CATEGORY_PELAKSANAAN_LOMBA = 'pelaksanaan_lomba';
+
+    public const CATEGORY_LAINNYA = 'lainnya';
 
     /**
      * Cast attributes
@@ -57,6 +71,77 @@ class Activity extends Model
     public function period(): BelongsTo
     {
         return $this->belongsTo(Period::class);
+    }
+
+    /**
+     * Activity documentation and event photos
+     */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ActivityPhoto::class)->orderBy('order')->orderBy('id');
+    }
+
+    /**
+     * Funding proposals linked to this activity / proker.
+     */
+    public function fundingProposals(): HasMany
+    {
+        return $this->hasMany(FundingProposal::class);
+    }
+
+    /**
+     * Latest funding proposal for this activity.
+     */
+    public function latestFundingProposal(): HasOne
+    {
+        return $this->hasOne(FundingProposal::class)->latestOfMany();
+    }
+
+    /**
+     * Category badge metadata
+     *
+     * @return array{label: string, short_label: string, bg: string, text: string, border: string, dot: string, icon: string}
+     */
+    public function getCategoryBadgeAttribute(): array
+    {
+        return match ($this->category) {
+            self::CATEGORY_LOMBA => [
+                'label' => 'Lomba (Partisipasi Kompetisi)',
+                'short_label' => 'Lomba',
+                'bg' => 'bg-amber-50',
+                'text' => 'text-amber-800',
+                'border' => 'border-amber-200',
+                'dot' => 'bg-amber-500',
+                'icon' => 'trophy',
+            ],
+            self::CATEGORY_PELATIHAN => [
+                'label' => 'Pelatihan / Workshop / Seminar',
+                'short_label' => 'Pelatihan',
+                'bg' => 'bg-sky-50',
+                'text' => 'text-sky-800',
+                'border' => 'border-sky-200',
+                'dot' => 'bg-sky-500',
+                'icon' => 'academic-cap',
+            ],
+            self::CATEGORY_PELAKSANAAN_LOMBA => [
+                'label' => 'Pelaksanaan Lomba (Penyelenggara Turnamen)',
+                'short_label' => 'Pelaksanaan Lomba',
+                'bg' => 'bg-emerald-50',
+                'text' => 'text-emerald-800',
+                'border' => 'border-emerald-200',
+                'dot' => 'bg-emerald-600',
+                'icon' => 'sparkles',
+            ],
+            default => [
+                'label' => 'Kegiatan Umum / Rutin',
+                'short_label' => 'Umum',
+                'bg' => 'bg-slate-50',
+                'text' => 'text-slate-700',
+                'border' => 'border-slate-200',
+                'dot' => 'bg-slate-500',
+                'icon' => 'calendar',
+            ],
+        };
     }
 
     /**

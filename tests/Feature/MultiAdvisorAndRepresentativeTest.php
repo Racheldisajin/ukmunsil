@@ -193,4 +193,61 @@ class MultiAdvisorAndRepresentativeTest extends TestCase
         $this->assertTrue($ukm1->fresh()->hasAdvisor($dosen));
         $this->assertTrue($ukm2->fresh()->hasAdvisor($dosen));
     }
+
+    public function test_admin_users_index_renders_clean_role_badges(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'name' => 'Admin Utama']);
+        $dosen = User::factory()->create(['role' => User::ROLE_DOSEN, 'name' => 'Dosen Utama']);
+        $mhs = User::factory()->create(['role' => User::ROLE_MAHASISWA, 'name' => 'Mahasiswa Utama']);
+
+        $response = $this->actingAs($admin)->get(route('admin.users.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Admin Kemahasiswaan');
+        $response->assertSee('Dosen Pembimbing');
+        $response->assertSee('Mahasiswa Pengurus');
+        $response->assertSee('whitespace-nowrap');
+        $response->assertSee('inline-flex');
+    }
+
+    public function test_admin_can_create_and_update_users_with_expanded_institutional_roles(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        // 1. Create a Katim Kemahasiswaan
+        $response = $this->actingAs($admin)->post(route('admin.users.store'), [
+            'name' => 'Drs. H. Maman Suherman',
+            'email' => 'katim.baru@ukm.ac.id',
+            'password' => 'password123',
+            'role' => User::ROLE_KATIM,
+            'nip_nim' => '196904101994031002',
+            'department' => 'Biro Kemahasiswaan',
+            'phone' => '081122334455',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('users', [
+            'email' => 'katim.baru@ukm.ac.id',
+            'role' => User::ROLE_KATIM,
+        ]);
+
+        $createdUser = User::where('email', 'katim.baru@ukm.ac.id')->first();
+
+        // 2. Update to WR 3
+        $this->actingAs($admin)->put(route('admin.users.update', $createdUser), [
+            'name' => 'Prof. Dr. Ir. H. Maman Suherman',
+            'email' => 'katim.baru@ukm.ac.id',
+            'role' => User::ROLE_WR3,
+            'nip_nim' => '196904101994031002',
+            'department' => 'Rektorat',
+            'phone' => '081122334455',
+        ])->assertRedirect();
+
+        $this->assertEquals(User::ROLE_WR3, $createdUser->fresh()->role);
+
+        // 3. Test filter by staff role
+        $indexResponse = $this->actingAs($admin)->get(route('admin.users.index', ['role' => 'staff']));
+        $indexResponse->assertStatus(200);
+        $indexResponse->assertSee('Wakil Rektor III');
+    }
 }

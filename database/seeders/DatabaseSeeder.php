@@ -5,6 +5,10 @@ namespace Database\Seeders;
 use App\Models\Activity;
 use App\Models\ApprovalLog;
 use App\Models\Category;
+use App\Models\Facility;
+use App\Models\FacilityBooking;
+use App\Models\FundingProposal;
+use App\Models\FundingReceipt;
 use App\Models\OrganizationMember;
 use App\Models\Period;
 use App\Models\Ukm;
@@ -21,7 +25,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Create Core Users
+        // 1. Create Core Users with Full Institutional Hierarchy
         $admin = User::create([
             'name' => 'Administrator Kemahasiswaan',
             'email' => 'admin@ukm.ac.id',
@@ -30,6 +34,50 @@ class DatabaseSeeder extends Seeder
             'nip_nim' => '198501012010121001',
             'phone' => '081234567890',
             'department' => 'Biro Kemahasiswaan & Alumni Universitas Siliwangi',
+            'avatar' => 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80',
+        ]);
+
+        $operator = User::create([
+            'name' => 'Operator Kemahasiswaan',
+            'email' => 'operator@ukm.ac.id',
+            'password' => Hash::make('password'),
+            'role' => User::ROLE_OPERATOR,
+            'nip_nim' => '198705122012041003',
+            'phone' => '081223344556',
+            'department' => 'Staf Pelayanan Biro Kemahasiswaan & Ormawa',
+            'avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
+        ]);
+
+        $bendahara = User::create([
+            'name' => 'Hj. Endah Sulistiyowati, S.E., M.M.',
+            'email' => 'bendahara@ukm.ac.id',
+            'password' => Hash::make('password'),
+            'role' => User::ROLE_BENDAHARA,
+            'nip_nim' => '197508202001122001',
+            'phone' => '081399887766',
+            'department' => 'Biro Keuangan & Akuntansi Universitas Siliwangi',
+            'avatar' => 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=200&q=80',
+        ]);
+
+        $katim = User::create([
+            'name' => 'Drs. H. Maman Suherman, M.Pd.',
+            'email' => 'katim@ukm.ac.id',
+            'password' => Hash::make('password'),
+            'role' => User::ROLE_KATIM,
+            'nip_nim' => '196904101994031002',
+            'phone' => '081122334455',
+            'department' => 'Ketua Tim Pembinaan Minat, Bakat & Ormawa',
+            'avatar' => 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80',
+        ]);
+
+        $wr3 = User::create([
+            'name' => 'Prof. Dr. Ir. H. Asep Hidayat, M.Si.',
+            'email' => 'wr3@ukm.ac.id',
+            'password' => Hash::make('password'),
+            'role' => User::ROLE_WR3,
+            'nip_nim' => '196502181990021001',
+            'phone' => '081233445566',
+            'department' => 'Wakil Rektor Bidang Kemahasiswaan dan Alumni',
             'avatar' => 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80',
         ]);
 
@@ -782,16 +830,17 @@ class DatabaseSeeder extends Seeder
                 ]));
             }
 
-            // Create activities for published and pending UKMs (both Free and Paid events)
+            // Create activities for published and pending UKMs with the requested categories: lomba, pelatihan, pelaksanaan_lomba
             $isPaidEvent = ($idx % 2 === 1);
             $ticketPrice = $isPaidEvent ? (25000 + (($idx % 4) * 15000)) : 0;
 
-            Activity::create([
+            $actPelatihan = Activity::create([
                 'ukm_id' => $createdUkm->id,
                 'period_id' => $periodCurrent->id,
-                'title' => 'Open Recruitment & Pelatihan Akbar '.$createdUkm->name.' 2025',
-                'slug' => Str::slug('open-recruitment-'.$createdUkm->slug.'-2025-'.Str::random(4)),
-                'description' => 'Penerimaan anggota baru, pembekalan materi dasar, pengenalan sejarah, dan orientasi program kerja kepengurusan.',
+                'title' => 'Pelatihan & Pembekalan Keterampilan '.$createdUkm->name.' 2025',
+                'category' => Activity::CATEGORY_PELATIHAN,
+                'slug' => Str::slug('pelatihan-'.$createdUkm->slug.'-2025-'.Str::random(4)),
+                'description' => 'Pembekalan materi dasar, peningkatan kompetensi anggota, lokakarya intensif, dan bimbingan teknis.',
                 'location' => $createdUkm->room_location,
                 'event_date' => now()->addWeeks(2 + ($idx % 5)),
                 'status' => 'upcoming',
@@ -801,22 +850,139 @@ class DatabaseSeeder extends Seeder
                 'image' => $createdUkm->cover_image,
             ]);
 
-            Activity::create([
+            $actLomba = Activity::create([
                 'ukm_id' => $createdUkm->id,
                 'period_id' => $periodCurrent->id,
-                'title' => ($isPaidEvent ? 'Seminar & Workshop Nasional ' : 'Kejuaraan & Perhelatan Akbar ').$createdUkm->name,
+                'title' => 'Partisipasi Kejuaraan Nasional & Lomba Prestasi '.$createdUkm->name,
+                'category' => Activity::CATEGORY_LOMBA,
+                'slug' => Str::slug('delegasi-lomba-'.$createdUkm->slug.'-'.Str::random(4)),
+                'description' => 'Pengiriman kontingen delegasi mahasiswa dalam kompetisi bergengsi tingkat wilayah dan nasional.',
+                'location' => 'Pusat Gelanggang Mahasiswa Jawa Barat',
+                'event_date' => now()->subWeeks(3 + ($idx % 4)),
+                'status' => 'completed',
+                'is_paid' => false,
+                'ticket_price' => 0,
+                'ticket_url' => null,
+                'image' => $createdUkm->cover_image,
+            ]);
+
+            $actPelaksanaan = Activity::create([
+                'ukm_id' => $createdUkm->id,
+                'period_id' => $periodCurrent->id,
+                'title' => 'Penyelenggaraan Turnamen & Festival Siliwangi '.$createdUkm->name,
+                'category' => Activity::CATEGORY_PELAKSANAAN_LOMBA,
                 'slug' => Str::slug('event-akbar-'.$createdUkm->slug.'-'.Str::random(4)),
-                'description' => $isPaidEvent
-                    ? 'Seminar eksklusif menghadirkan praktisi profesional, sertifikat ber-SKPI, modul materi lengkap, serta konsumsi.'
-                    : 'Ajang unjuk kebolehan, kompetisi antarmahasiswa, dan pagelaran prestasi tahunan tingkat universitas.',
+                'description' => 'Ajang unjuk kebolehan, kompetisi terbuka antarmahasiswa dan pelajar se-Jawa Barat bertaraf resmi.',
                 'location' => 'Auditorium & Sport Center Siliwangi',
                 'event_date' => now()->addDays(5 + ($idx % 7)),
-                'status' => 'upcoming',
+                'status' => 'ongoing',
                 'is_paid' => $isPaidEvent,
                 'ticket_price' => $ticketPrice,
                 'ticket_url' => null,
                 'image' => $createdUkm->cover_image,
             ]);
+
+            // Seed realistic Funding Proposals with RAB and LPJ workflow
+            if ($idx === 0) {
+                // Proposal 1: Selesai dengan LPJ terverifikasi (Nominal disetujui lebih kecil dari usulan)
+                $prop1 = FundingProposal::create([
+                    'ukm_id' => $createdUkm->id,
+                    'user_id' => $createdUkm->leader_id,
+                    'period_id' => $periodCurrent->id,
+                    'activity_id' => $actLomba->id,
+                    'title' => 'Bantuan Dana Partisipasi Kejurnas Taekwondo POMNAS 2025',
+                    'description' => "Pengajuan Rencana Anggaran Biaya (RAB) akomodasi, transportasi kontingen atlet, pendaftaran atlet, dan asuransi tanding POMNAS.\nEstimasi awal: Rp 12.500.000",
+                    'amount_requested' => 12500000,
+                    'amount_approved' => 10000000, // Disesuaikan operator lebih kecil sesuai pagu
+                    'status' => FundingProposal::STATUS_COMPLETED,
+                    'lecturer_notes' => 'RAB telah diverifikasi dan disetujui oleh Pembina UKM. Rekomendasi prioritas prestasi POMNAS.',
+                    'admin_notes' => 'Disetujui Operator Kemahasiswaan dengan rasionalisasi biaya transportasi darat Rp 10.000.000.',
+                    'reviewed_by_lecturer_at' => now()->subDays(25),
+                    'approved_by_admin_at' => now()->subDays(20),
+                    'disbursed_at' => now()->subDays(18),
+                    'realized_amount' => 9750000, // Realisasi LPJ aktual
+                    'lpj_status' => FundingProposal::LPJ_STATUS_VERIFIED,
+                    'lpj_submitted_at' => now()->subDays(5),
+                    'lpj_notes' => 'Laporan Pertanggungjawaban (LPJ) pelaksanaan lomba kejuaraan POMNAS. Total pengeluaran riil Rp 9.750.000 (sisa efisiensi Rp 250.000).',
+                    'lpj_verified_at' => now()->subDays(2),
+                    'lpj_verified_by' => $operator->id,
+                    'lpj_verification_notes' => 'LPJ dan kuitansi kuitansi sah lengkap, telah diverifikasi dan dinyatakan rampung.',
+                ]);
+
+                FundingReceipt::create([
+                    'funding_proposal_id' => $prop1->id,
+                    'ukm_id' => $createdUkm->id,
+                    'user_id' => $createdUkm->leader_id,
+                    'title' => 'Tiket & Transportasi Kontingen Atlet',
+                    'amount' => 5000000,
+                    'receipt_date' => now()->subDays(15),
+                    'receipt_file' => 'funding_receipts/sample_receipt.png',
+                    'status' => FundingReceipt::STATUS_VERIFIED,
+                    'verified_by' => $operator->id,
+                    'verified_at' => now()->subDays(2),
+                ]);
+
+                FundingReceipt::create([
+                    'funding_proposal_id' => $prop1->id,
+                    'ukm_id' => $createdUkm->id,
+                    'user_id' => $createdUkm->leader_id,
+                    'title' => 'Biaya Pendaftaran Atlet & Penginapan',
+                    'amount' => 4750000,
+                    'receipt_date' => now()->subDays(14),
+                    'receipt_file' => 'funding_receipts/sample_receipt2.png',
+                    'status' => FundingReceipt::STATUS_VERIFIED,
+                    'verified_by' => $operator->id,
+                    'verified_at' => now()->subDays(2),
+                ]);
+            } elseif ($idx === 1) {
+                // Proposal 2: Disetujui Operator Kemahasiswaan Lebih Besar dari usulan (subsidi turnamen)
+                FundingProposal::create([
+                    'ukm_id' => $createdUkm->id,
+                    'user_id' => $createdUkm->leader_id,
+                    'period_id' => $periodCurrent->id,
+                    'activity_id' => $actPelaksanaan->id,
+                    'title' => 'Pengajuan Anggaran Siliwangi Badminton Open Cup 2025',
+                    'description' => "Rencana Anggaran Biaya (RAB) sewa shuttlecock standar PBSI, piala/medali juara, serta honorarium wasit bersertifikat.\nUsulan anggaran: Rp 8.000.000",
+                    'amount_requested' => 8000000,
+                    'amount_approved' => 9500000, // Disesuaikan operator lebih besar karena cakupan open Se-Jabar
+                    'status' => FundingProposal::STATUS_APPROVED_BY_ADMIN,
+                    'lecturer_notes' => 'Proposal turnamen sangat prospektif dan layak didukung penuh oleh universitas.',
+                    'admin_notes' => 'Operator Kemahasiswaan menyetujui penambahan subsidi medali & hadiah pembinaan menjadi Rp 9.500.000.',
+                    'reviewed_by_lecturer_at' => now()->subDays(10),
+                    'approved_by_admin_at' => now()->subDays(4),
+                    'disbursed_at' => now()->subDays(2),
+                    'lpj_status' => FundingProposal::LPJ_STATUS_PENDING,
+                    'realized_amount' => 9400000,
+                    'lpj_submitted_at' => now()->subDay(),
+                    'lpj_notes' => 'Turnamen telah selesai, kuitansi dan berkas LPJ siap diaudit oleh Bendahara dan Operator.',
+                ]);
+            } elseif ($idx === 2) {
+                // Proposal 3: Masih dalam antrean verifikasi Pembina (tahap 1)
+                FundingProposal::create([
+                    'ukm_id' => $createdUkm->id,
+                    'user_id' => $createdUkm->leader_id,
+                    'period_id' => $periodCurrent->id,
+                    'activity_id' => $actPelatihan->id,
+                    'title' => 'Pengajuan RAB Pelatihan Karawitan Sunda Mahasiswa',
+                    'description' => 'Usulan dana honor narasumber maestro karawitan Sunda dan pemeliharaan alat gamelan.',
+                    'amount_requested' => 4500000,
+                    'status' => FundingProposal::STATUS_SUBMITTED,
+                ]);
+            } elseif ($idx === 3) {
+                // Proposal 4: Sudah disetujui Pembina, menunggu telaah Operator Kemahasiswaan (tahap 2)
+                FundingProposal::create([
+                    'ukm_id' => $createdUkm->id,
+                    'user_id' => $createdUkm->leader_id,
+                    'period_id' => $periodCurrent->id,
+                    'activity_id' => $actLomba->id,
+                    'title' => 'Usulan Bantuan Dana Delegasi Kejurda Petanque',
+                    'description' => 'RAB pembelian set bola besi petanque standar FIPJP dan seragam tanding kontingen.',
+                    'amount_requested' => 6000000,
+                    'status' => FundingProposal::STATUS_REVIEWED_BY_LECTURER,
+                    'lecturer_notes' => 'Disetujui Pembina UKM untuk diteruskan ke Operator Kemahasiswaan Universitas.',
+                    'reviewed_by_lecturer_at' => now()->subDays(2),
+                ]);
+            }
 
             // Create Approval Logs
             if ($createdUkm->status === Ukm::STATUS_PUBLISHED) {
@@ -850,6 +1016,133 @@ class DatabaseSeeder extends Seeder
                     'created_at' => now()->subDays(5),
                 ]);
             }
+        }
+
+        // 7. Seed Campus Facilities (Rooms & Equipment)
+        $mandala = Facility::create([
+            'name' => 'Gedung Mandala (Auditorium Utama)',
+            'slug' => 'gedung-mandala-auditorium-utama',
+            'type' => Facility::TYPE_ROOM,
+            'category' => 'Aula & Auditorium',
+            'location' => 'Kampus 1 Mugarsari',
+            'capacity' => 1000,
+            'description' => 'Auditorium utama Universitas Siliwangi dengan panggung megah, sound system terintegrasi, ruang transit VIP, dan kapasitas hingga 1.000 kursi.',
+            'image' => 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80',
+            'is_active' => true,
+            'terms' => 'Wajib melampirkan surat permohonan resmi H-7 sebelum kegiatan. Wajib menjaga kebersihan dan dilarang merokok di dalam gedung.',
+        ]);
+
+        $pkm = Facility::create([
+            'name' => 'Gedung PKM Lt. 2 (Pusat Kegiatan Mahasiswa)',
+            'slug' => 'gedung-pkm-lt-2',
+            'type' => Facility::TYPE_ROOM,
+            'category' => 'Aula & Auditorium',
+            'location' => 'Gedung PKM Lt. 2',
+            'capacity' => 200,
+            'description' => 'Aula serbaguna organisasi kemahasiswaan. Cocok untuk seminar mini, latihan kesenian, workshop, dan rapat akbar UKM.',
+            'image' => 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=80',
+            'is_active' => true,
+            'terms' => 'Penggunaan maksimal hingga pukul 22:00 WIB. Kunci ruangan diambil di pos satpam PKM dengan meninggalkan KTM.',
+        ]);
+
+        $ruangRapat = Facility::create([
+            'name' => 'Ruang Rapat Senat Gedung Rektorat Lt. 2',
+            'slug' => 'ruang-rapat-senat-rektorat-lt-2',
+            'type' => Facility::TYPE_ROOM,
+            'category' => 'Ruang Rapat',
+            'location' => 'Gedung Rektorat Lt. 2',
+            'capacity' => 60,
+            'description' => 'Ruang rapat representatif dengan meja bundar, AC central, mikrofon per meja rapat, dan proyektor presentasi.',
+            'image' => 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
+            'is_active' => true,
+            'terms' => 'Khusus untuk agenda resmi audiensi, pelantikan pengurus, atau rapat koordinasi bersama pimpinan kampus.',
+        ]);
+
+        $lapangan = Facility::create([
+            'name' => 'Lapangan Olahraga Terbuka (Basket & Futsal)',
+            'slug' => 'lapangan-olahraga-terbuka',
+            'type' => Facility::TYPE_ROOM,
+            'category' => 'Lapangan Olahraga',
+            'location' => 'Kompleks Olahraga Kampus 1',
+            'capacity' => 400,
+            'description' => 'Lapangan outdoor dengan lantai sintetis berkualitas dan penerangan malam hari untuk turnamen atau latihan rutin.',
+            'image' => 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80',
+            'is_active' => true,
+            'terms' => 'Penggunaan malam hari harap konfirmasi teknisi kelistrikan. Wajib menjaga ketertiban umum.',
+        ]);
+
+        $sound = Facility::create([
+            'name' => 'Sound System Portable 1000W + 2 Wireless Mic',
+            'slug' => 'sound-system-portable-1000w',
+            'type' => Facility::TYPE_EQUIPMENT,
+            'category' => 'Audio Visual & Multimedia',
+            'location' => 'Gudang Sarpras Kemahasiswaan',
+            'capacity' => null,
+            'description' => 'Paket sound system aktif portabel lengkap dengan 2 unit wireless microphone, stand speaker, kabel jack, dan bluetooth receiver.',
+            'image' => 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=800&q=80',
+            'is_active' => true,
+            'terms' => 'Wajib diperiksa bersama petugas saat pengambilan dan pengembalian. Kerusakan menjadi tanggung jawab peminjam.',
+        ]);
+
+        $proyektor = Facility::create([
+            'name' => 'Proyektor Epson HD 4000 Lumens + Portable Screen',
+            'slug' => 'proyektor-epson-hd-4000-lumens',
+            'type' => Facility::TYPE_EQUIPMENT,
+            'category' => 'Audio Visual & Multimedia',
+            'location' => 'Biro Sarana & Prasarana',
+            'capacity' => null,
+            'description' => 'Proyektor tingkat kecerahan tinggi cocok untuk ruangan besar atau outdoor, dilengkapi layar proyektor lipat 100 inci dan kabel HDMI 15m.',
+            'image' => 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=800&q=80',
+            'is_active' => true,
+            'terms' => 'Pengembalian maksimal 1x24 jam setelah acara berakhir.',
+        ]);
+
+        $tenda = Facility::create([
+            'name' => 'Tenda Kerucut 3x3 Meter (Set 4 Unit)',
+            'slug' => 'tenda-kerucut-3x3-meter',
+            'type' => Facility::TYPE_EQUIPMENT,
+            'category' => 'Perlengkapan Lapangan',
+            'location' => 'Gudang Logistik Kemahasiswaan',
+            'capacity' => null,
+            'description' => 'Tenda kerucut putih tahan hujan dan panas untuk stand bazar UKM, posko pendaftaran, atau kepanitiaan outdoor.',
+            'image' => 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80',
+            'is_active' => true,
+            'terms' => 'Pemasangan dan pembongkaran mandiri oleh panitia. Wajib dikeringkan sebelum dilipat.',
+        ]);
+
+        // Sample approved booking for Mandala (demonstrating conflict & calendar view)
+        $firstUkm = Ukm::first();
+        $leaderUser = $firstUkm?->leader ?? User::where('role', User::ROLE_MAHASISWA)->first();
+
+        if ($firstUkm && $leaderUser) {
+            FacilityBooking::create([
+                'facility_id' => $mandala->id,
+                'ukm_id' => $firstUkm->id,
+                'user_id' => $leaderUser->id,
+                'booking_code' => 'BK-'.now()->format('Ymd').'-SAMPLE',
+                'purpose' => 'Seminar Akbar & Pelantikan Anggota Baru',
+                'start_time' => now()->addDays(3)->setTime(8, 0),
+                'end_time' => now()->addDays(3)->setTime(16, 0),
+                'status' => FacilityBooking::STATUS_APPROVED,
+                'borrower_name' => $leaderUser->name,
+                'borrower_phone' => $leaderUser->phone ?? '081234567890',
+                'admin_notes' => 'Disetujui. Harap berkoordinasi dengan petugas sound system Gedung Mandala.',
+                'approved_by' => $admin->id,
+                'approved_at' => now()->subDay(),
+            ]);
+
+            FacilityBooking::create([
+                'facility_id' => $pkm->id,
+                'ukm_id' => $firstUkm->id,
+                'user_id' => $leaderUser->id,
+                'booking_code' => 'BK-'.now()->format('Ymd').'-PEND1',
+                'purpose' => 'Latihan Rutin Gabungan Divisi',
+                'start_time' => now()->addDays(5)->setTime(13, 0),
+                'end_time' => now()->addDays(5)->setTime(18, 0),
+                'status' => FacilityBooking::STATUS_PENDING,
+                'borrower_name' => $leaderUser->name,
+                'borrower_phone' => $leaderUser->phone ?? '081234567890',
+            ]);
         }
     }
 }

@@ -18,11 +18,18 @@
         </div>
 
         <div>
-            <a href="{{ route('mahasiswa.funding.create') }}"
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition shadow-sm">
-                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                <span>Ajukan Proposal Dana Baru</span>
-            </a>
+            @if(auth()->user()->isCurrentPeriodRepresentative())
+                <a href="{{ route('mahasiswa.funding.create') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition shadow-sm">
+                    <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <span>Ajukan Proposal Dana Baru</span>
+                </a>
+            @else
+                <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Mode Arsip Realisasi: Pengajuan baru oleh Ketua UKM</span>
+                </div>
+            @endif
         </div>
     </div>
 
@@ -86,11 +93,11 @@
                 <table class="w-full text-left text-xs text-slate-600">
                     <thead class="bg-slate-50/75 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         <tr>
-                            <th class="px-5 py-3.5">Judul Kegiatan / Usulan</th>
+                            <th class="px-5 py-3.5">Judul Kegiatan / Usulan & Proker</th>
                             <th class="px-4 py-3.5">Nominal Diajukan</th>
                             <th class="px-4 py-3.5">Nominal Disetujui</th>
-                            <th class="px-4 py-3.5">Status Pengajuan</th>
-                            <th class="px-4 py-3.5">Serapan LPJ</th>
+                            <th class="px-4 py-3.5">Status Persetujuan</th>
+                            <th class="px-4 py-3.5">Status LPJ</th>
                             <th class="px-5 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -98,14 +105,24 @@
                         @foreach($proposals as $prop)
                             @php
                                 $badge = $prop->status_badge;
-                                $verified = $prop->total_receipts_amount;
+                                $compBadge = $prop->comparison_badge;
+                                $lpjBadge = $prop->lpj_badge;
+                                $verified = $prop->effective_realized_amount;
                                 $approved = $prop->amount_approved ?? 0;
                                 $absorption = $approved > 0 ? min(100, round(($verified / $approved) * 100)) : 0;
                             @endphp
                             <tr class="hover:bg-slate-50/80 transition">
                                 <td class="px-5 py-4">
-                                    <p class="font-extrabold text-slate-900 line-clamp-1">{{ $prop->title }}</p>
-                                    <p class="text-[11px] text-slate-400 mt-0.5">
+                                    <div class="flex items-center gap-2">
+                                        @if($prop->activity)
+                                            @php $catBadge = $prop->activity->category_badge; @endphp
+                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border {{ $catBadge['bg'] }} {{ $catBadge['text'] }} {{ $catBadge['border'] }}">
+                                                {{ $catBadge['label'] }}
+                                            </span>
+                                        @endif
+                                        <p class="font-extrabold text-slate-900 line-clamp-1">{{ $prop->title }}</p>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 mt-1">
                                         Diajukan pada {{ $prop->created_at->format('d M Y') }} • Periode {{ $prop->period->name ?? '-' }}
                                     </p>
                                 </td>
@@ -114,7 +131,12 @@
                                 </td>
                                 <td class="px-4 py-4 whitespace-nowrap">
                                     @if($prop->amount_approved)
-                                        <span class="font-black text-emerald-900">Rp {{ number_format($prop->amount_approved, 0, ',', '.') }}</span>
+                                        <span class="font-black text-emerald-900 block">Rp {{ number_format($prop->amount_approved, 0, ',', '.') }}</span>
+                                        @if($compBadge)
+                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold border mt-0.5 {{ $compBadge['bg'] }} {{ $compBadge['text'] }} {{ $compBadge['border'] }}">
+                                                {{ $compBadge['label'] }}
+                                            </span>
+                                        @endif
                                     @else
                                         <span class="text-slate-400 italic text-[11px]">Menunggu keputusan</span>
                                     @endif
@@ -124,22 +146,14 @@
                                         {{ $badge['label'] }}
                                     </span>
                                 </td>
-                                <td class="px-4 py-4 min-w-[140px]">
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $lpjBadge['bg'] }} {{ $lpjBadge['text'] }} {{ $lpjBadge['border'] }}">
+                                        {{ $lpjBadge['label'] }}
+                                    </span>
                                     @if($prop->amount_approved)
-                                        <div class="space-y-1">
-                                            <div class="flex items-center justify-between text-[11px]">
-                                                <span class="text-slate-500">Serapan:</span>
-                                                <span class="font-bold text-slate-800">{{ $absorption }}%</span>
-                                            </div>
-                                            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                                                <div class="bg-emerald-600 h-1.5 rounded-full" style="width: {{ $absorption }}%"></div>
-                                            </div>
-                                            <p class="text-[10px] text-slate-400">
-                                                {{ $prop->receipts->count() }} nota diunggah
-                                            </p>
-                                        </div>
-                                    @else
-                                        <span class="text-slate-400 text-[11px]">-</span>
+                                        <p class="text-[10px] text-slate-500 mt-1">
+                                            Realisasi: Rp {{ number_format($prop->effective_realized_amount, 0, ',', '.') }} ({{ $absorption }}%)
+                                        </p>
                                     @endif
                                 </td>
                                 <td class="px-5 py-4 text-right whitespace-nowrap">

@@ -90,7 +90,7 @@
                     </span>
                 </div>
 
-                <div class="max-h-48 overflow-y-auto space-y-2 pr-1 border border-amber-200/80 bg-white rounded-xl p-3">
+                <div class="max-h-48 overflow-y-auto space-y-2 pr-1 border border-amber-200/80 bg-white rounded-xl p-3" style="max-height: 12rem; overflow-y: auto;">
                     @forelse($lecturers as $lec)
                         <label class="flex items-center gap-3 p-2 rounded-lg hover:bg-amber-50/60 cursor-pointer transition text-xs">
                             <input type="checkbox" name="advisor_ids[]" value="{{ $lec->id }}"

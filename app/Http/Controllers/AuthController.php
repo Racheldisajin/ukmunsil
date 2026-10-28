@@ -67,7 +67,11 @@ class AuthController extends Controller
         } else {
             $targetEmail = match ($role) {
                 'admin' => 'admin@ukm.ac.id',
-                'dosen' => 'dosen@ukm.ac.id',
+                'operator' => 'operator@ukm.ac.id',
+                'bendahara' => 'bendahara@ukm.ac.id',
+                'katim' => 'katim@ukm.ac.id',
+                'wr3' => 'wr3@ukm.ac.id',
+                'dosen', 'pembina' => 'dosen@ukm.ac.id',
                 'mahasiswa' => 'mahasiswa@ukm.ac.id',
                 default => null,
             };
@@ -111,8 +115,9 @@ class AuthController extends Controller
     protected function redirectBasedOnRole(User $user): RedirectResponse
     {
         return match ($user->role) {
-            User::ROLE_ADMIN => redirect()->intended(route('admin.dashboard')),
-            User::ROLE_DOSEN => redirect()->intended(route('dosen.dashboard')),
+            User::ROLE_ADMIN, User::ROLE_OPERATOR => redirect()->intended(route('admin.dashboard')),
+            User::ROLE_BENDAHARA, User::ROLE_KATIM, User::ROLE_WR3 => redirect()->intended(route('admin.reports.index')),
+            User::ROLE_DOSEN, User::ROLE_PEMBINA => redirect()->intended(route('dosen.dashboard')),
             default => redirect()->intended(route('mahasiswa.dashboard')),
         };
     }

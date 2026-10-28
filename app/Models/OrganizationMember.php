@@ -12,12 +12,17 @@ use Illuminate\Support\Facades\Storage;
 #[Fillable([
     'ukm_id',
     'period_id',
+    'user_id',
     'name',
     'nim',
     'position',
     'department_division',
     'level',
     'order',
+    'can_upload',
+    'can_upload_activity',
+    'can_upload_document',
+    'upload_role_notes',
     'photo',
     'phone',
     'email',
@@ -39,6 +44,9 @@ class OrganizationMember extends Model
         return [
             'level' => 'integer',
             'order' => 'integer',
+            'can_upload' => 'boolean',
+            'can_upload_activity' => 'boolean',
+            'can_upload_document' => 'boolean',
         ];
     }
 
@@ -56,6 +64,38 @@ class OrganizationMember extends Model
     public function period(): BelongsTo
     {
         return $this->belongsTo(Period::class);
+    }
+
+    /**
+     * Associated Student User Account (if linked)
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Check if this member has general or activity upload permissions.
+     */
+    public function hasActivityUploadAccess(): bool
+    {
+        return (bool) ($this->can_upload || $this->can_upload_activity);
+    }
+
+    /**
+     * Check if this member has general or document upload permissions.
+     */
+    public function hasDocumentUploadAccess(): bool
+    {
+        return (bool) ($this->can_upload || $this->can_upload_document);
+    }
+
+    /**
+     * Check if this member has any upload permissions.
+     */
+    public function hasUploadAccess(): bool
+    {
+        return (bool) ($this->can_upload || $this->can_upload_activity || $this->can_upload_document);
     }
 
     /**

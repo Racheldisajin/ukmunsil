@@ -199,6 +199,15 @@
                             {{ $act->title }}
                         </h3>
 
+                        <!-- Proker Category Badge -->
+                        @php $catBadge = $act->category_badge; @endphp
+                        <div class="mt-1.5 flex items-center gap-1.5">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $catBadge['bg'] }} {{ $catBadge['text'] }} {{ $catBadge['border'] }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $catBadge['dot'] }}"></span>
+                                <span>{{ $catBadge['label'] }}</span>
+                            </span>
+                        </div>
+
                         <!-- Description -->
                         <p class="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">
                             {{ $act->description ?? 'Kegiatan resmi mahasiswa universitas.' }}

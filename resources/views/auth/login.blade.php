@@ -117,27 +117,36 @@
                     <label class="block text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 sm:mb-2">
                         Pilih Peran Pengguna:
                     </label>
-                    <div class="grid grid-cols-3 gap-1.5 sm:gap-2 p-1 bg-slate-100 rounded-xl sm:rounded-2xl border border-slate-200">
-                        <button type="button"
-                                id="tab-mahasiswa"
-                                onclick="selectRole('mahasiswa', 'mahasiswa@ukm.ac.id')"
-                                class="role-tab active py-1.5 sm:py-2 px-1 sm:px-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 bg-white text-emerald-900 shadow-sm border border-emerald-500/20">
-                            <span>🎓</span>
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-1 p-1 bg-slate-100 rounded-xl sm:rounded-2xl border border-slate-200">
+                        <button type="button" id="tab-mahasiswa" onclick="selectRole('mahasiswa', 'mahasiswa@ukm.ac.id')"
+                                class="role-tab active py-1.5 px-1 rounded-lg text-[10px] font-bold transition flex flex-col items-center justify-center bg-white text-emerald-900 shadow-xs border border-emerald-500/20">
+                            <span></span>
                             <span class="truncate">Mahasiswa</span>
                         </button>
-                        <button type="button"
-                                id="tab-dosen"
-                                onclick="selectRole('dosen', 'dosen@ukm.ac.id')"
-                                class="role-tab py-1.5 sm:py-2 px-1 sm:px-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1 sm:gap-1.5 text-slate-600 hover:text-slate-900">
-                            <span>👨‍🏫</span>
-                            <span class="truncate">Dosen</span>
+                        <button type="button" id="tab-pembina" onclick="selectRole('pembina', 'dosen@ukm.ac.id')"
+                                class="role-tab py-1.5 px-1 rounded-lg text-[10px] font-semibold transition flex flex-col items-center justify-center text-slate-600 hover:text-slate-900">
+                            <span></span>
+                            <span class="truncate">Pembina</span>
                         </button>
-                        <button type="button"
-                                id="tab-admin"
-                                onclick="selectRole('admin', 'admin@ukm.ac.id')"
-                                class="role-tab py-1.5 sm:py-2 px-1 sm:px-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1 sm:gap-1.5 text-slate-600 hover:text-slate-900">
-                            <span>🛡️</span>
-                            <span class="truncate">Admin</span>
+                        <button type="button" id="tab-operator" onclick="selectRole('operator', 'operator@ukm.ac.id')"
+                                class="role-tab py-1.5 px-1 rounded-lg text-[10px] font-semibold transition flex flex-col items-center justify-center text-slate-600 hover:text-slate-900">
+                            <span></span>
+                            <span class="truncate">Operator</span>
+                        </button>
+                        <button type="button" id="tab-bendahara" onclick="selectRole('bendahara', 'bendahara@ukm.ac.id')"
+                                class="role-tab py-1.5 px-1 rounded-lg text-[10px] font-semibold transition flex flex-col items-center justify-center text-slate-600 hover:text-slate-900">
+                            <span></span>
+                            <span class="truncate">Bendahara</span>
+                        </button>
+                        <button type="button" id="tab-katim" onclick="selectRole('katim', 'katim@ukm.ac.id')"
+                                class="role-tab py-1.5 px-1 rounded-lg text-[10px] font-semibold transition flex flex-col items-center justify-center text-slate-600 hover:text-slate-900">
+                            <span></span>
+                            <span class="truncate">Ketua Tim Mahasiswa</span>
+                        </button>
+                        <button type="button" id="tab-wr3" onclick="selectRole('wr3', 'wr3@ukm.ac.id')"
+                                class="role-tab py-1.5 px-1 rounded-lg text-[10px] font-semibold transition flex flex-col items-center justify-center text-slate-600 hover:text-slate-900">
+                            <span></span>
+                            <span class="truncate">Warek 3</span>
                         </button>
                     </div>
                 </div>
@@ -208,36 +217,57 @@
                     </div>
                 </form>
 
-                <!-- 1-Click Fast Direct Sandbox Access -->
+                <!-- 1-Click Fast Direct Sandbox Access (All 6 Roles) -->
                 <div class="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-slate-200">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                            Akses Cepat Pengujian (1-Klik Langsung):
+                            Akses Cepat Pengujian Sandbox (1-Klik Langsung):
                         </span>
-                        <span class="text-[9px] sm:text-[10px] text-slate-400 font-mono">Sandbox</span>
+                        <span class="text-[9px] sm:text-[10px] text-slate-400 font-mono">Demo 6 Peran</span>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
-                        <!-- Quick Admin -->
-                        <a href="{{ route('quick-login', 'admin') }}"
-                           class="p-1.5 sm:p-2 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 transition text-center group">
-                            <span class="block text-[11px] sm:text-xs font-bold text-slate-800 group-hover:text-emerald-900">Admin</span>
-                            <span class="text-[9px] sm:text-[10px] text-slate-500 group-hover:text-emerald-700 truncate block">Kemahasiswaan</span>
-                        </a>
-
-                        <!-- Quick Dosen -->
-                        <a href="{{ route('quick-login', 'dosen') }}"
-                           class="p-1.5 sm:p-2 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 transition text-center group">
-                            <span class="block text-[11px] sm:text-xs font-bold text-slate-800 group-hover:text-amber-900">Dosen</span>
-                            <span class="text-[9px] sm:text-[10px] text-slate-500 group-hover:text-amber-700 truncate block">Pembimbing</span>
-                        </a>
-
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                         <!-- Quick Mahasiswa -->
                         <a href="{{ route('quick-login', 'mahasiswa') }}"
-                           class="p-1.5 sm:p-2 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 transition text-center group">
-                            <span class="block text-[11px] sm:text-xs font-bold text-slate-800 group-hover:text-blue-900">Mahasiswa</span>
-                            <span class="text-[9px] sm:text-[10px] text-slate-500 group-hover:text-blue-700 truncate block">Pengurus UKM</span>
+                           class="p-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 transition text-center group">
+                            <span class="block text-[11px] font-bold text-slate-800 group-hover:text-emerald-900">Mahasiswa</span>
+                            <span class="text-[9px] text-slate-500 group-hover:text-emerald-700 truncate block">Pengurus UKM (RAB/LPJ)</span>
+                        </a>
+
+                        <!-- Quick Pembina -->
+                        <a href="{{ route('quick-login', 'dosen') }}"
+                           class="p-1.5 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 transition text-center group">
+                            <span class="block text-[11px] font-bold text-slate-800 group-hover:text-amber-900">Pembina UKM</span>
+                            <span class="text-[9px] text-slate-500 group-hover:text-amber-700 truncate block">Persetujuan Tahap 1</span>
+                        </a>
+
+                        <!-- Quick Operator -->
+                        <a href="{{ route('quick-login', 'operator') }}"
+                           class="p-1.5 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 transition text-center group">
+                            <span class="block text-[11px] font-bold text-slate-800 group-hover:text-teal-900">Operator Kemhs</span>
+                            <span class="text-[9px] text-slate-500 group-hover:text-teal-700 truncate block">Persetujuan & Realisasi</span>
+                        </a>
+
+                        <!-- Quick Bendahara Univ -->
+                        <a href="{{ route('quick-login', 'bendahara') }}"
+                           class="p-1.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition text-center group">
+                            <span class="block text-[11px] font-bold text-slate-800 group-hover:text-indigo-900">Bendahara Univ</span>
+                            <span class="text-[9px] text-slate-500 group-hover:text-indigo-700 truncate block">Audit Dana & LPJ</span>
+                        </a>
+
+                        <!-- Quick Katim -->
+                        <a href="{{ route('quick-login', 'katim') }}"
+                           class="p-1.5 rounded-xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition text-center group">
+                            <span class="block text-[11px] font-bold text-slate-800 group-hover:text-purple-900">Ketua Tim Kemahasiswaan</span>
+                            <span class="text-[9px] text-slate-500 group-hover:text-purple-700 truncate block">Monitoring Eksekutif</span>
+                        </a>
+
+                        <!-- Quick WR 3 -->
+                        <a href="{{ route('quick-login', 'wr3') }}"
+                           class="p-1.5 rounded-xl bg-slate-50 hover:bg-rose-50 border border-slate-200 hover:border-rose-300 transition text-center group">
+                            <span class="block text-[11px] font-bold text-slate-800 group-hover:text-rose-900">Wakil Rektor 3</span>
+                            <span class="text-[9px] text-slate-500 group-hover:text-rose-700 truncate block">Pengesahan Akhir Tahun</span>
                         </a>
                     </div>
                 </div>
@@ -270,13 +300,15 @@
         document.getElementById('email').value = email;
         document.getElementById('password').value = 'password';
 
-        const tabs = ['mahasiswa', 'dosen', 'admin'];
+        const tabs = ['mahasiswa', 'pembina', 'operator', 'bendahara', 'katim', 'wr3'];
         tabs.forEach(function(r) {
             const tabBtn = document.getElementById('tab-' + r);
-            if (r === role) {
-                tabBtn.className = 'role-tab active py-1.5 sm:py-2 px-1 sm:px-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 bg-white text-emerald-900 shadow-sm border border-emerald-500/20';
-            } else {
-                tabBtn.className = 'role-tab py-1.5 sm:py-2 px-1 sm:px-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1 sm:gap-1.5 text-slate-600 hover:text-slate-900';
+            if (tabBtn) {
+                if (r === role) {
+                    tabBtn.className = 'role-tab active py-1.5 px-1 rounded-lg text-[10px] font-bold transition flex flex-col items-center justify-center bg-white text-emerald-900 shadow-xs border border-emerald-500/20';
+                } else {
+                    tabBtn.className = 'role-tab py-1.5 px-1 rounded-lg text-[10px] font-semibold transition flex flex-col items-center justify-center text-slate-600 hover:text-slate-900';
+                }
             }
         });
     }

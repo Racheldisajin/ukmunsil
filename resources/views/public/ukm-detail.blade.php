@@ -368,6 +368,12 @@
                 <div class="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col group">
                     <div class="h-44 max-h-44 shrink-0 relative overflow-hidden bg-slate-800" style="height: 11rem;">
                         <img src="{{ $act->image_url }}" alt="{{ $act->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        @if($act->photos->count() > 0)
+                            <span class="absolute top-3 left-3 px-2 py-0.5 rounded-lg bg-slate-950/80 backdrop-blur-md text-[10px] font-bold text-white flex items-center gap-1 shadow-xs border border-white/20">
+                                <svg class="w-3 h-3 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                <span>{{ $act->photos->count() }} Foto Dokumentasi</span>
+                            </span>
+                        @endif
                         <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-bold {{ $act->status_badge['bg'] }} {{ $act->status_badge['text'] }} shadow-xs">
                             {{ $act->status_badge['label'] }}
                         </span>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Mahasiswa;
 
 use App\Http\Controllers\Controller;
+use App\Models\AppNotification;
 use App\Models\OrganizationMember;
 use App\Models\Period;
 use App\Models\UkmApplicant;
@@ -87,16 +88,40 @@ class ApplicantController extends Controller
         if ($validated['status'] === UkmApplicant::STATUS_ACCEPTED && $request->boolean('add_to_structure')) {
             $activePeriod = Period::where('is_active', true)->first();
 
+            $matchedUser = null;
+            if ($applicant->email) {
+                $matchedUser = User::where('email', $applicant->email)->first();
+            }
+            if (! $matchedUser && $applicant->nim) {
+                $matchedUser = User::where('nip_nim', $applicant->nim)->first();
+            }
+
             OrganizationMember::create([
                 'ukm_id' => $ukm->id,
                 'period_id' => $activePeriod?->id,
+                'user_id' => $matchedUser?->id,
                 'name' => $applicant->name,
                 'nim' => $applicant->nim,
+                'phone' => $applicant->phone,
+                'email' => $applicant->email,
                 'position' => $validated['position'] ?: ($applicant->division_preference ? "Anggota {$applicant->division_preference}" : 'Anggota Pengurus'),
                 'department_division' => $applicant->division_preference ?: 'Divisi Umum',
                 'level' => 3,
+                'can_upload' => false,
+                'can_upload_activity' => false,
+                'can_upload_document' => false,
                 'order' => OrganizationMember::where('ukm_id', $ukm->id)->max('order') + 1,
             ]);
+
+            if ($matchedUser) {
+                AppNotification::send(
+                    $matchedUser->id,
+                    'Pendaftaran Anggota Diterima',
+                    "Selamat! Pendaftaran Anda di {$ukm->name} telah diterima dan Anda resmi terdaftar dalam struktur kepengurusan.",
+                    'applicant_accepted',
+                    route('mahasiswa.dashboard')
+                );
+            }
         }
 
         $statusLabel = $validated['status'] === UkmApplicant::STATUS_ACCEPTED ? 'diterima' : 'ditolak';

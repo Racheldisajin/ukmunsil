@@ -25,7 +25,17 @@ class User extends Authenticatable
      */
     public const ROLE_ADMIN = 'admin';
 
+    public const ROLE_OPERATOR = 'operator';
+
+    public const ROLE_BENDAHARA = 'bendahara_univ';
+
+    public const ROLE_KATIM = 'katim_kemahasiswaan';
+
+    public const ROLE_WR3 = 'wr_3';
+
     public const ROLE_DOSEN = 'dosen';
+
+    public const ROLE_PEMBINA = 'pembina';
 
     public const ROLE_MAHASISWA = 'mahasiswa';
 
@@ -43,19 +53,194 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user is admin
+     * Check if user is admin or operator kemahasiswaan
      */
     public function isAdmin(): bool
     {
-        return $this->role === self::ROLE_ADMIN;
+        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_OPERATOR], true);
     }
 
     /**
-     * Check if user is lecturer/advisor
+     * Check if user is operator kemahasiswaan
+     */
+    public function isOperator(): bool
+    {
+        return in_array($this->role, [self::ROLE_OPERATOR, self::ROLE_ADMIN], true);
+    }
+
+    /**
+     * Check if user is bendahara universitas
+     */
+    public function isBendahara(): bool
+    {
+        return $this->role === self::ROLE_BENDAHARA;
+    }
+
+    /**
+     * Check if user is Katim Kemahasiswaan
+     */
+    public function isKatim(): bool
+    {
+        return $this->role === self::ROLE_KATIM;
+    }
+
+    /**
+     * Check if user is Wakil Rektor 3
+     */
+    public function isWr3(): bool
+    {
+        return $this->role === self::ROLE_WR3;
+    }
+
+    /**
+     * Check if user is lecturer/advisor (Pembina)
      */
     public function isLecturer(): bool
     {
-        return $this->role === self::ROLE_DOSEN;
+        return in_array($this->role, [self::ROLE_DOSEN, self::ROLE_PEMBINA], true);
+    }
+
+    /**
+     * Alias for isLecturer
+     */
+    public function isPembina(): bool
+    {
+        return $this->isLecturer();
+    }
+
+    /**
+     * Get all valid system roles with their descriptive labels.
+     *
+     * @return array<string, string>
+     */
+    public static function availableRoles(): array
+    {
+        return [
+            self::ROLE_MAHASISWA => 'Mahasiswa (Perwakilan Resmi / Pengurus UKM)',
+            self::ROLE_DOSEN => 'Dosen Pembimbing UKM',
+            self::ROLE_PEMBINA => 'Dosen Pembina UKM',
+            self::ROLE_OPERATOR => 'Operator Kemahasiswaan',
+            self::ROLE_ADMIN => 'Administrator Kemahasiswaan',
+            self::ROLE_KATIM => 'Ketua Tim Kemahasiswaan',
+            self::ROLE_BENDAHARA => 'Bendahara Universitas',
+            self::ROLE_WR3 => 'Wakil Rektor III (Bidang Kemahasiswaan)',
+        ];
+    }
+
+    /**
+     * Get badge configuration for role display.
+     *
+     * @return array{label: string, bg: string, dot: string}
+     */
+    public function getRoleBadge(): array
+    {
+        return match ($this->role) {
+            self::ROLE_WR3 => [
+                'label' => 'Wakil Rektor III',
+                'bg' => 'bg-purple-50 text-purple-800 border-purple-200',
+                'dot' => 'bg-purple-600',
+            ],
+            self::ROLE_KATIM => [
+                'label' => 'Katim Kemahasiswaan',
+                'bg' => 'bg-indigo-50 text-indigo-800 border-indigo-200',
+                'dot' => 'bg-indigo-600',
+            ],
+            self::ROLE_BENDAHARA => [
+                'label' => 'Bendahara Universitas',
+                'bg' => 'bg-blue-50 text-blue-800 border-blue-200',
+                'dot' => 'bg-blue-600',
+            ],
+            self::ROLE_OPERATOR => [
+                'label' => 'Operator Kemahasiswaan',
+                'bg' => 'bg-cyan-50 text-cyan-800 border-cyan-200',
+                'dot' => 'bg-cyan-600',
+            ],
+            self::ROLE_ADMIN => [
+                'label' => 'Admin Kemahasiswaan',
+                'bg' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                'dot' => 'bg-emerald-600',
+            ],
+            self::ROLE_DOSEN, self::ROLE_PEMBINA => [
+                'label' => 'Dosen Pembimbing',
+                'bg' => 'bg-amber-50 text-amber-800 border-amber-200',
+                'dot' => 'bg-amber-600',
+            ],
+            default => [
+                'label' => 'Mahasiswa',
+                'bg' => 'bg-teal-50 text-teal-800 border-teal-200',
+                'dot' => 'bg-teal-600',
+            ],
+        };
+    }
+
+    /**
+     * Check if user has university-level leadership or staff oversight
+     */
+    public function isUniversityStaff(): bool
+    {
+        return in_array($this->role, [
+            self::ROLE_ADMIN,
+            self::ROLE_OPERATOR,
+            self::ROLE_BENDAHARA,
+            self::ROLE_KATIM,
+            self::ROLE_WR3,
+        ], true);
+    }
+
+    /**
+     * Check if user can manage master data (categories, periods, UKMs).
+     */
+    public function canManageMasterData(): bool
+    {
+        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_OPERATOR], true);
+    }
+
+    /**
+     * Check if user can manage users and system accounts.
+     */
+    public function canManageUsers(): bool
+    {
+        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_OPERATOR], true);
+    }
+
+    /**
+     * Check if user can approve or adjust funding disbursement.
+     */
+    public function canApproveFunding(): bool
+    {
+        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_OPERATOR], true);
+    }
+
+    /**
+     * Check if user can evaluate and approve RAB at Katim Kemahasiswaan stage.
+     */
+    public function canApproveKatim(): bool
+    {
+        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_OPERATOR, self::ROLE_KATIM], true);
+    }
+
+    /**
+     * Check if user can review and grant final approval at WR 3 stage.
+     */
+    public function canApproveWr3(): bool
+    {
+        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_OPERATOR, self::ROLE_WR3], true);
+    }
+
+    /**
+     * Check if user can audit and verify LPJ documents and financial receipts.
+     */
+    public function canVerifyLpj(): bool
+    {
+        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_OPERATOR, self::ROLE_BENDAHARA], true);
+    }
+
+    /**
+     * Check if user has executive oversight/view-only privileges on operational actions.
+     */
+    public function isExecutiveViewer(): bool
+    {
+        return in_array($this->role, [self::ROLE_KATIM, self::ROLE_WR3], true);
     }
 
     /**
@@ -125,6 +310,14 @@ class User extends Authenticatable
     public function periodRepresentatives(): HasMany
     {
         return $this->hasMany(UkmPeriodRepresentative::class);
+    }
+
+    /**
+     * Get facility and room bookings submitted by this user
+     */
+    public function facilityBookings(): HasMany
+    {
+        return $this->hasMany(FacilityBooking::class);
     }
 
     /**
@@ -252,5 +445,408 @@ class User extends Authenticatable
             ->whereHas('period', fn ($q) => $q->where('is_active', false))
             ->latest()
             ->first();
+    }
+
+    /**
+     * Get organization memberships for this student.
+     */
+    public function organizationMemberships(): HasMany
+    {
+        return $this->hasMany(OrganizationMember::class);
+    }
+
+    /**
+     * Get the active organization member record for this student in the active period.
+     */
+    public function activeOrganizationMember(): ?OrganizationMember
+    {
+        if (! $this->isStudent()) {
+            return null;
+        }
+
+        $activePeriod = Period::where('is_active', true)->first();
+        if (! $activePeriod) {
+            return null;
+        }
+
+        return OrganizationMember::with(['ukm.category', 'period'])
+            ->where('period_id', $activePeriod->id)
+            ->where(function ($query) {
+                $query->where('user_id', $this->id);
+                if ($this->email) {
+                    $query->orWhere('email', $this->email);
+                }
+                if ($this->nip_nim) {
+                    $query->orWhere('nim', $this->nip_nim);
+                }
+            })
+            ->first();
+    }
+
+    /**
+     * Check if this student has general upload access for an UKM (as representative or designated uploader member).
+     */
+    public function hasUploadAccess(?Ukm $ukm = null): bool
+    {
+        if (! $this->isStudent()) {
+            return false;
+        }
+
+        // 1. If student is current representative, they have full upload access
+        if ($this->isCurrentPeriodRepresentative()) {
+            if ($ukm === null) {
+                return true;
+            }
+            $represented = $this->activeRepresentedUkm();
+
+            return $represented && (int) $represented->id === (int) $ukm->id;
+        }
+
+        // 2. Check if student has been assigned an active upload role as an organization member
+        $member = $this->activeOrganizationMember();
+        if ($member && $member->hasUploadAccess()) {
+            if ($ukm === null) {
+                return true;
+            }
+
+            return (int) $member->ukm_id === (int) $ukm->id;
+        }
+
+        return false;
+    }
+
+    /**
+     * Check if this student has permission to upload / manage activities.
+     */
+    public function canUploadActivity(?Ukm $ukm = null): bool
+    {
+        if (! $this->isStudent()) {
+            return false;
+        }
+
+        if ($this->isCurrentPeriodRepresentative()) {
+            if ($ukm === null) {
+                return true;
+            }
+            $represented = $this->activeRepresentedUkm();
+
+            return $represented && (int) $represented->id === (int) $ukm->id;
+        }
+
+        $member = $this->activeOrganizationMember();
+        if ($member && $member->hasActivityUploadAccess()) {
+            if ($ukm === null) {
+                return true;
+            }
+
+            return (int) $member->ukm_id === (int) $ukm->id;
+        }
+
+        return false;
+    }
+
+    /**
+     * Check if this student has permission to upload / manage official documents.
+     */
+    public function canUploadDocument(?Ukm $ukm = null): bool
+    {
+        if (! $this->isStudent()) {
+            return false;
+        }
+
+        if ($this->isCurrentPeriodRepresentative()) {
+            if ($ukm === null) {
+                return true;
+            }
+            $represented = $this->activeRepresentedUkm();
+
+            return $represented && (int) $represented->id === (int) $ukm->id;
+        }
+
+        $member = $this->activeOrganizationMember();
+        if ($member && $member->hasDocumentUploadAccess()) {
+            if ($ukm === null) {
+                return true;
+            }
+
+            return (int) $member->ukm_id === (int) $ukm->id;
+        }
+
+        return false;
+    }
+
+    /**
+     * Get the UKM where this student has upload access as a member.
+     */
+    public function ukmWithUploadAccess(): ?Ukm
+    {
+        if ($this->isCurrentPeriodRepresentative()) {
+            return $this->activeRepresentedUkm();
+        }
+
+        $member = $this->activeOrganizationMember();
+        if ($member && $member->hasUploadAccess()) {
+            return $member->ukm;
+        }
+
+        return null;
+    }
+
+    /**
+     * Get the UKM accessible by this student (either as active representative or as member of the UKM).
+     */
+    public function accessibleUkm(): ?Ukm
+    {
+        if ($rep = $this->activeRepresentedUkm()) {
+            return $rep;
+        }
+
+        $member = $this->activeOrganizationMember();
+        if ($member && $member->ukm) {
+            return $member->ukm;
+        }
+
+        return null;
+    }
+
+    /**
+     * Get comprehensive role and permission details for a student.
+     *
+     * @return array{
+     *     type: string,
+     *     title: string,
+     *     short_badge: string,
+     *     ukm_name: ?string,
+     *     ukm: ?Ukm,
+     *     position: string,
+     *     badge_classes: string,
+     *     dot_class: string,
+     *     permissions_summary: string,
+     *     allowed_features: array<string>,
+     *     restricted_features: array<string>
+     * }
+     */
+    public function getStudentRoleDetails(): array
+    {
+        if (! $this->isStudent()) {
+            $metadata = match ($this->role) {
+                self::ROLE_WR3 => [
+                    'title' => 'Wakil Rektor 3 (Bidang Kemahasiswaan & Alumni)',
+                    'short_badge' => 'WAKIL REKTOR 3',
+                    'position' => 'Pimpinan Universitas / Pengarah Ormawa',
+                    'badge_classes' => 'bg-purple-100 text-purple-900 border-purple-300',
+                    'dot_class' => 'bg-purple-600',
+                    'permissions_summary' => 'Monitoring Eksekutif, Kebijakan Kemahasiswaan & Laporan Realisasi Anggaran Tahunan',
+                ],
+                self::ROLE_KATIM => [
+                    'title' => 'Ketua Tim Kemahasiswaan Universitas',
+                    'short_badge' => 'KATIM KEMAHASISWAAN',
+                    'position' => 'Koordinator Kemahasiswaan Universitas',
+                    'badge_classes' => 'bg-teal-100 text-teal-900 border-teal-300',
+                    'dot_class' => 'bg-teal-600',
+                    'permissions_summary' => 'Monitoring Program Kerja, Monev Ormawa & Rekap Realisasi Akhir Tahun',
+                ],
+                self::ROLE_BENDAHARA => [
+                    'title' => 'Bendahara Universitas (Pengawas Anggaran)',
+                    'short_badge' => 'BENDAHARA UNIV',
+                    'position' => 'Pengelolaan & Audit Keuangan Universitas',
+                    'badge_classes' => 'bg-amber-100 text-amber-900 border-amber-300',
+                    'dot_class' => 'bg-amber-600',
+                    'permissions_summary' => 'Audit Dana Bantuan UKM, Verifikasi Kuitansi LPJ & Rekapitulasi Realisasi Akhir Tahun',
+                ],
+                self::ROLE_OPERATOR, self::ROLE_ADMIN => [
+                    'title' => 'Operator Kemahasiswaan Universitas',
+                    'short_badge' => 'OPERATOR KEMAHASISWAAN',
+                    'position' => 'Operator Pengelola Sistem & Verifikasi Ormawa',
+                    'badge_classes' => 'bg-emerald-100 text-emerald-900 border-emerald-300',
+                    'dot_class' => 'bg-emerald-600',
+                    'permissions_summary' => 'Verifikasi & Penetapan Nominal Anggaran RAB, Validasi Ormawa, dan Verifikasi LPJ',
+                ],
+                self::ROLE_DOSEN, self::ROLE_PEMBINA => [
+                    'title' => 'Dosen Pembimbing / Pembina UKM',
+                    'short_badge' => 'PEMBINA UKM',
+                    'position' => 'Pembina Unit Kegiatan Mahasiswa',
+                    'badge_classes' => 'bg-blue-100 text-blue-900 border-blue-300',
+                    'dot_class' => 'bg-blue-600',
+                    'permissions_summary' => 'Persetujuan Tahap 1 Usulan RAB, Bimbingan Program Kerja & Pengawasan LPJ',
+                ],
+                default => [
+                    'title' => 'Pengguna Portal Kemahasiswaan',
+                    'short_badge' => strtoupper($this->role),
+                    'position' => 'Civitas Akademika',
+                    'badge_classes' => 'bg-slate-100 text-slate-800 border-slate-300',
+                    'dot_class' => 'bg-slate-600',
+                    'permissions_summary' => 'Akses Terbatas Sistem Kemahasiswaan',
+                ],
+            };
+
+            return [
+                'type' => $this->role,
+                'title' => $metadata['title'],
+                'short_badge' => $metadata['short_badge'],
+                'ukm_name' => null,
+                'ukm' => null,
+                'position' => $metadata['position'],
+                'badge_classes' => $metadata['badge_classes'],
+                'dot_class' => $metadata['dot_class'],
+                'permissions_summary' => $metadata['permissions_summary'],
+                'allowed_features' => [],
+                'restricted_features' => [],
+            ];
+        }
+
+        // 1. Check if user is Current Period Representative (Ketua / Penanggung Jawab Resmi)
+        if ($this->isCurrentPeriodRepresentative()) {
+            $ukm = $this->activeRepresentedUkm();
+
+            return [
+                'type' => 'representative',
+                'title' => 'Perwakilan Resmi UKM (Ketua / Penanggung Jawab)',
+                'short_badge' => 'PERWAKILAN RESMI',
+                'ukm_name' => $ukm?->name,
+                'ukm' => $ukm,
+                'position' => 'Ketua / Penanggung Jawab UKM',
+                'badge_classes' => 'bg-teal-100 text-teal-900 border-teal-300',
+                'dot_class' => 'bg-teal-600',
+                'permissions_summary' => 'Akses Penuh Pengelolaan UKM di Periode Aktif',
+                'allowed_features' => [
+                    'Edit Profil & Visi Misi UKM',
+                    'Ajukan Profil ke Dosen Pembimbing',
+                    'Kelola Struktur Organisasi & Delegasikan Hak Akses Anggota',
+                    'Seleksi Calon Anggota Baru (Open Recruitment)',
+                    'Upload & Kelola Program Kerja / Kegiatan UKM',
+                    'Upload Dokumen Resmi, SK & LPJ',
+                    'Pengajuan Bantuan Dana & LPJ Kuitansi',
+                ],
+                'restricted_features' => [],
+            ];
+        }
+
+        // 2. Check if student has delegated modular upload access as an organization member
+        $member = $this->activeOrganizationMember();
+        if ($member && $member->hasUploadAccess()) {
+            $ukm = $member->ukm;
+            $hasAct = $member->hasActivityUploadAccess();
+            $hasDoc = $member->hasDocumentUploadAccess();
+
+            $allowed = [];
+            $restricted = [
+                'Edit Profil Utama & Kontak UKM (Hanya Perwakilan Resmi)',
+                'Kelola Struktur Organisasi & Hak Akses (Hanya Perwakilan Resmi)',
+                'Seleksi & Terima Pendaftar Oprec (Hanya Perwakilan Resmi)',
+                'Kirimkan Pengajuan ke Dosen (Hanya Perwakilan Resmi)',
+            ];
+
+            if ($hasAct && $hasDoc) {
+                $title = 'Pengurus UKM (Mandat Kegiatan & Dokumen)';
+                $badge = 'PENGURUS (FULL UPLOAD)';
+                $summary = 'Wewenang Pengunggahan Program Kerja, Kegiatan, dan Dokumen Resmi';
+                $allowed[] = 'Upload & Kelola Program Kerja / Kegiatan UKM';
+                $allowed[] = 'Upload Dokumen Resmi Organisasi & SK';
+                $allowed[] = 'Upload Kuitansi & Laporan Penggunaan Dana (LPJ)';
+            } elseif ($hasAct) {
+                $title = 'Pengurus UKM (Mandat Kelola Kegiatan)';
+                $badge = 'PENGURUS (KEGIATAN)';
+                $summary = 'Wewenang Pengelolaan Program Kerja, Acara & Dokumentasi Kegiatan';
+                $allowed[] = 'Upload & Kelola Program Kerja / Kegiatan UKM';
+                $allowed[] = 'Dokumentasi & Publikasi Acara Organisasi';
+                $restricted[] = 'Upload Dokumen Resmi & SK (Memerlukan Mandat Dokumen)';
+            } else {
+                $title = 'Pengurus UKM (Mandat Dokumen Resmi)';
+                $badge = 'PENGURUS (DOKUMEN)';
+                $summary = 'Wewenang Pengunggahan Dokumen Resmi, SK, dan Berkas LPJ';
+                $allowed[] = 'Upload Dokumen Resmi Organisasi & SK Kepengurusan';
+                $allowed[] = 'Upload Kuitansi & Berkas Laporan Pertanggungjawaban (LPJ)';
+                $restricted[] = 'Upload Kegiatan & Acara (Memerlukan Mandat Kegiatan)';
+            }
+
+            return [
+                'type' => 'uploader',
+                'title' => $title,
+                'short_badge' => $badge,
+                'ukm_name' => $ukm?->name,
+                'ukm' => $ukm,
+                'position' => $member->position ?? 'Pengurus UKM',
+                'badge_classes' => 'bg-indigo-100 text-indigo-900 border-indigo-300',
+                'dot_class' => 'bg-indigo-600',
+                'permissions_summary' => $summary,
+                'allowed_features' => $allowed,
+                'restricted_features' => $restricted,
+            ];
+        }
+
+        // 3. Check if student is a recorded organization member (without upload access)
+        if ($member) {
+            $ukm = $member->ukm;
+
+            return [
+                'type' => 'member',
+                'title' => 'Anggota Pengurus UKM Terdaftar (Akses Baca)',
+                'short_badge' => 'ANGGOTA TERDAFTAR',
+                'ukm_name' => $ukm?->name,
+                'ukm' => $ukm,
+                'position' => $member->position ?? 'Anggota',
+                'badge_classes' => 'bg-teal-100 text-teal-900 border-teal-300',
+                'dot_class' => 'bg-teal-600',
+                'permissions_summary' => 'Tercatat Resmi dalam Struktur Kepengurusan Aktif (Hak Akses Baca)',
+                'allowed_features' => [
+                    'Melihat Status & Perkembangan Pengesahan Profil UKM',
+                    'Melihat Profil Organisasi & Agenda Proker',
+                    'Melihat Struktur Kepengurusan & Anggota Resmi',
+                    'Melihat & Mengunduh Dokumen Publik Organisasi',
+                ],
+                'restricted_features' => [
+                    'Upload Kegiatan (Membutuhkan Mandat Kegiatan dari Ketua)',
+                    'Upload Dokumen Resmi (Membutuhkan Mandat Dokumen dari Ketua)',
+                    'Pengelolaan Profil, Struktur & Pendanaan (Hanya Perwakilan Resmi)',
+                ],
+            ];
+        }
+
+        // 4. Check if student was a representative in past periods (Demisioner)
+        $pastRep = $this->pastPeriodRepresentative();
+        if ($pastRep) {
+            $ukm = $pastRep->ukm;
+
+            return [
+                'type' => 'demisioner',
+                'title' => 'Mahasiswa Demisioner (Masa Bakti Selesai)',
+                'short_badge' => 'DEMISIONER',
+                'ukm_name' => $ukm?->name,
+                'ukm' => $ukm,
+                'position' => $pastRep->position ?? 'Mantan Perwakilan UKM',
+                'badge_classes' => 'bg-amber-100 text-amber-900 border-amber-300',
+                'dot_class' => 'bg-amber-600',
+                'permissions_summary' => 'Masa Kepengurusan Telah Berakhir (Arsip / Non-Aktif)',
+                'allowed_features' => [
+                    'Melihat Riwayat Arsip Masa Bakti Terdahulu',
+                    'Akses ke Tautan Profil Publik UKM',
+                ],
+                'restricted_features' => [
+                    'Hak Kelola Telah Dialihkan ke Perwakilan Periode Aktif Berjalan',
+                ],
+            ];
+        }
+
+        // 5. General student (Mahasiswa Umum)
+        return [
+            'type' => 'general',
+            'title' => 'Mahasiswa Umum',
+            'short_badge' => 'MAHASISWA UMUM',
+            'ukm_name' => null,
+            'ukm' => null,
+            'position' => 'Mahasiswa Universitas Siliwangi',
+            'badge_classes' => 'bg-slate-100 text-slate-800 border-slate-300',
+            'dot_class' => 'bg-slate-500',
+            'permissions_summary' => 'Belum Ditugaskan Sebagai Pengurus / Perwakilan UKM',
+            'allowed_features' => [
+                'Menjelajahi Direktori 33 UKM Kampus',
+                'Mendaftar Open Recruitment Calon Anggota Baru',
+                'Mengikuti Event & Kegiatan Terbuka Kampus',
+            ],
+            'restricted_features' => [
+                'Pengelolaan Data UKM (Hubungi Admin Kemahasiswaan jika Anda Ketua UKM)',
+            ],
+        ];
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dosen;
 use App\Http\Controllers\Controller;
 use App\Models\AppNotification;
 use App\Models\ApprovalLog;
+use App\Models\FundingProposal;
 use App\Models\Period;
 use App\Models\Ukm;
 use App\Models\User;
@@ -17,7 +18,7 @@ use Illuminate\View\View;
 class ReviewController extends Controller
 {
     /**
-     * Dosen Dashboard: overview of supervised UKMs and pending submissions.
+     * Dosen Dashboard: overview of supervised UKMs, pending submissions, and pending RAB proposals.
      */
     public function dashboard(): View
     {
@@ -32,16 +33,32 @@ class ReviewController extends Controller
             })
             ->get();
 
+        $supervisedUkmIds = $ukms->pluck('id');
+
         $pendingReviews = $ukms->where('status', Ukm::STATUS_SUBMITTED_TO_LECTURER);
+
+        // Pending RAB proposals awaiting Pembina approval
+        $pendingProposals = FundingProposal::with(['ukm', 'activity', 'user'])
+            ->whereIn('ukm_id', $supervisedUkmIds)
+            ->where('status', FundingProposal::STATUS_SUBMITTED)
+            ->latest()
+            ->get();
+
+        $allProposals = FundingProposal::with(['ukm', 'activity'])
+            ->whereIn('ukm_id', $supervisedUkmIds)
+            ->latest()
+            ->take(8)
+            ->get();
 
         $stats = [
             'total_guided' => $ukms->count(),
             'pending_review' => $pendingReviews->count(),
+            'pending_proposals' => $pendingProposals->count(),
             'approved_published' => $ukms->whereIn('status', [Ukm::STATUS_APPROVED_BY_LECTURER, Ukm::STATUS_PUBLISHED])->count(),
             'revision_required' => $ukms->where('status', Ukm::STATUS_REVISION_REQUIRED)->count(),
         ];
 
-        return view('dosen.dashboard', compact('ukms', 'pendingReviews', 'stats'));
+        return view('dosen.dashboard', compact('ukms', 'pendingReviews', 'pendingProposals', 'allProposals', 'stats'));
     }
 
     /**
@@ -183,5 +200,117 @@ class ReviewController extends Controller
 
         return redirect()->route('dosen.dashboard')
             ->with('warning', "Catatan revisi telah dikirimkan ke mahasiswa pemegang {$ukm->name}.");
+    }
+
+    /**
+     * Tinjau detail proposal bantuan dana / RAB dari UKM binaan.
+     */
+    public function showProposal(FundingProposal $proposal): View|RedirectResponse
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        if (! $proposal->ukm->hasAdvisor($user)) {
+            return redirect()->route('dosen.dashboard')->with('error', 'Anda bukan dosen pembimbing dari UKM ini.');
+        }
+
+        $proposal->load(['ukm', 'activity', 'user', 'receipts']);
+
+        return view('dosen.funding.show', compact('proposal'));
+    }
+
+    /**
+     * Pembina menyetujui proposal RAB dan meneruskannya ke Operator Kemahasiswaan.
+     */
+    public function approveProposal(Request $request, FundingProposal $proposal): RedirectResponse
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        if (! $proposal->ukm->hasAdvisor($user)) {
+            abort(403, 'Akses tidak sah.');
+        }
+
+        if ($proposal->status !== FundingProposal::STATUS_SUBMITTED) {
+            return back()->with('error', 'Status pengajuan saat ini bukan antrean telaah Pembina.');
+        }
+
+        $notes = $request->input('notes') ?? 'Rincian anggaran (RAB) dan proposal kegiatan telah diperiksa dan disetujui oleh Pembina UKM. Diteruskan ke Ketua Kemahasiswaan.';
+
+        DB::transaction(function () use ($proposal, $user, $notes) {
+            $proposal->update([
+                'status' => FundingProposal::STATUS_REVIEWED_BY_LECTURER,
+                'reviewed_by_lecturer_at' => now(),
+                'lecturer_notes' => $notes,
+            ]);
+
+            // Notifikasi ke mahasiswa pengaju
+            if ($proposal->user_id) {
+                AppNotification::send(
+                    $proposal->user_id,
+                    'RAB Disetujui Pembina UKM',
+                    "Pembina ({$user->name}) telah menyetujui usulan RAB '{$proposal->title}'. Pengajuan diteruskan ke Ketua Kemahasiswaan.",
+                    'approval',
+                    route('mahasiswa.funding.show', $proposal->id)
+                );
+            }
+
+            // Notifikasi ke Katim, Operator & Admin Kemahasiswaan
+            $staffUsers = User::whereIn('role', [User::ROLE_ADMIN, User::ROLE_OPERATOR, User::ROLE_KATIM])->get();
+            foreach ($staffUsers as $staff) {
+                AppNotification::send(
+                    $staff->id,
+                    'Usulan RAB Menunggu Evaluasi Ketua Kemahasiswaan',
+                    "UKM {$proposal->ukm->name} mengajukan usulan RAB sebesar Rp ".number_format($proposal->amount_requested, 0, ',', '.').' yang telah disetujui Pembina.',
+                    'submission',
+                    route('admin.funding.show', $proposal->id)
+                );
+            }
+        });
+
+        return redirect()->route('dosen.dashboard')
+            ->with('success', "Usulan RAB '{$proposal->title}' berhasil disetujui Pembina dan diteruskan ke Ketua Kemahasiswaan.");
+    }
+
+    /**
+     * Pembina menolak atau meminta perbaikan usulan RAB.
+     */
+    public function rejectProposal(Request $request, FundingProposal $proposal): RedirectResponse
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        if (! $proposal->ukm->hasAdvisor($user)) {
+            abort(403, 'Akses tidak sah.');
+        }
+
+        $request->validate([
+            'notes' => ['required', 'string', 'min:5', 'max:1000'],
+        ], [
+            'notes.required' => 'Catatan penolakan/revisi RAB wajib diisi agar mahasiswa memahami evaluasi Pembina.',
+        ]);
+
+        $notes = $request->input('notes');
+
+        DB::transaction(function () use ($proposal, $user, $notes) {
+            $proposal->update([
+                'status' => FundingProposal::STATUS_REJECTED_BY_PEMBINA,
+                'reviewed_by_lecturer_at' => now(),
+                'lecturer_notes' => $notes,
+            ]);
+
+            if ($proposal->user_id) {
+                AppNotification::send(
+                    $proposal->user_id,
+                    'Usulan RAB Ditolak Pembina UKM',
+                    "Pembina ({$user->name}) menolak usulan RAB '{$proposal->title}': {$notes}",
+                    'revision',
+                    route('mahasiswa.funding.show', $proposal->id)
+                );
+            }
+        });
+
+        return redirect()->route('dosen.dashboard')
+            ->with('warning', "Usulan RAB '{$proposal->title}' telah ditolak dan dikembalikan ke mahasiswa.");
     }
 }

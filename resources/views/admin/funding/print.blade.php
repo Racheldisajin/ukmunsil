@@ -183,13 +183,13 @@
             </tbody>
         </table>
 
-        <!-- LEMBAR TANDA TANGAN RESMI TIGA PIHAK -->
+        <!-- LEMBAR TANDA TANGAN RESMI EMPAT PIHAK (MAHASISWA, PEMBINA, KATIM, WR 3) -->
         <p style="text-align: right; margin-bottom: 8px; font-size: 11px;">Tasikmalaya, {{ now()->translatedFormat('d F Y') }}</p>
 
-        <div class="signatures">
+        <div class="signatures" style="grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 10px;">
             <div class="sign-box">
                 <div class="role">
-                    Ketua / Perwakilan Pengusul<br>
+                    Ketua / Pengusul<br>
                     <strong>{{ $proposal->ukm->name }}</strong>
                 </div>
                 <div>
@@ -200,8 +200,8 @@
 
             <div class="sign-box">
                 <div class="role">
-                    Mengetahui,<br>
-                    Dosen Pembimbing UKM
+                    Menyetujui,<br>
+                    Dosen Pembina UKM
                 </div>
                 <div>
                     <p class="name">{{ $proposal->ukm->advisor->name ?? '............................................' }}</p>
@@ -211,12 +211,23 @@
 
             <div class="sign-box">
                 <div class="role">
-                    Menyetujui,<br>
-                    Admin Kemahasiswaan & Alumni
+                    Evaluasi Anggaran,<br>
+                    Ketua Kemahasiswaan
                 </div>
                 <div>
-                    <p class="name">Administrator Kemahasiswaan</p>
+                    <p class="name">Ketua Tim Kemahasiswaan</p>
                     <p class="id-num">NIP. 198501012010121001</p>
+                </div>
+            </div>
+
+            <div class="sign-box">
+                <div class="role">
+                    Mengesahkan Disposisi,<br>
+                    Wakil Rektor 3
+                </div>
+                <div>
+                    <p class="name">Dr. H. Wakil Rektor III, M.Si.</p>
+                    <p class="id-num">NIP. 197103151998021001</p>
                 </div>
             </div>
         </div>
