@@ -97,6 +97,55 @@ class AuthController extends Controller
     }
 
     /**
+     * Display dedicated Roles & Accounts Overview Page (Clean White Theme).
+     */
+    public function rolesPage(Request $request): View
+    {
+        $roleFilter = $request->query('role');
+        $query = User::with(['ukmAsLeader', 'ukmsAsAdvisor', 'advisedUkms']);
+
+        if ($roleFilter) {
+            if ($roleFilter === 'staff') {
+                $query->whereIn('role', [
+                    User::ROLE_ADMIN,
+                    User::ROLE_OPERATOR,
+                    User::ROLE_BENDAHARA,
+                    User::ROLE_KATIM,
+                    User::ROLE_WR3,
+                ]);
+            } elseif ($roleFilter === 'dosen') {
+                $query->whereIn('role', [User::ROLE_DOSEN, User::ROLE_PEMBINA]);
+            } else {
+                $query->where('role', $roleFilter);
+            }
+        }
+
+        if ($request->filled('q')) {
+            $search = $request->query('q');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('nip_nim', 'like', "%{$search}%");
+            });
+        }
+
+        $users = $query->orderBy('name')->paginate(12)->withQueryString();
+
+        $stats = [
+            'total' => User::count(),
+            'mahasiswa' => User::where('role', User::ROLE_MAHASISWA)->count(),
+            'dosen' => User::whereIn('role', [User::ROLE_DOSEN, User::ROLE_PEMBINA])->count(),
+            'admin' => User::where('role', User::ROLE_ADMIN)->count(),
+            'operator' => User::where('role', User::ROLE_OPERATOR)->count(),
+            'katim' => User::where('role', User::ROLE_KATIM)->count(),
+            'bendahara' => User::where('role', User::ROLE_BENDAHARA)->count(),
+            'wr3' => User::where('role', User::ROLE_WR3)->count(),
+        ];
+
+        return view('roles.index', compact('users', 'stats', 'roleFilter'));
+    }
+
+    /**
      * Log the user out of the application.
      */
     public function logout(Request $request): RedirectResponse

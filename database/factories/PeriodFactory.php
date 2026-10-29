@@ -17,8 +17,13 @@ class PeriodFactory extends Factory
      */
     public function definition(): array
     {
+        $startYear = fake()->numberBetween(2023, 2030);
+
         return [
-            //
+            'name' => "{$startYear}/".($startYear + 1),
+            'start_year' => $startYear,
+            'end_year' => $startYear + 1,
+            'is_active' => true,
         ];
     }
 }

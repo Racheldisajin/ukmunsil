@@ -48,6 +48,9 @@ class ApprovalLog extends Model
             'lecturer_reject' => 'Diminta Revisi oleh Dosen Pembimbing',
             'admin_publish' => 'Divalidasi & Dipublikasikan oleh Admin',
             'admin_reject' => 'Dikembalikan oleh Admin',
+            'admin_set_status' => 'Status Ditetapkan oleh Admin',
+            'admin_deactivate' => 'Dinonaktifkan oleh Admin',
+            'admin_activate' => 'Diaktifkan Kembali oleh Admin',
             'update_draft' => 'Data Diperbarui oleh Mahasiswa',
             default => ucfirst(str_replace('_', ' ', $this->action)),
         };

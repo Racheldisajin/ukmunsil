@@ -5,30 +5,83 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Top Action & Filter -->
-    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <!-- Role filter pills -->
-        <div class="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0 text-xs font-bold">
+    <!-- Stat Summary Cards (Clean White Theme) -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <a href="{{ route('admin.users.index') }}" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:border-emerald-300 transition group">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Akun</span>
+                <span class="p-2 rounded-xl bg-slate-50 group-hover:bg-emerald-50 text-slate-600 group-hover:text-emerald-700 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                </span>
+            </div>
+            <p class="text-2xl font-black text-slate-900 tracking-tight">{{ $counts['total'] }}</p>
+            <p class="text-xs text-slate-500 mt-0.5">Semua pengguna terdaftar</p>
+        </a>
+
+        <a href="{{ route('admin.users.index', ['role' => 'mahasiswa']) }}" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:border-teal-300 transition group {{ $role === 'mahasiswa' ? 'ring-2 ring-teal-500 border-teal-500' : '' }}">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-teal-800">Mahasiswa</span>
+                <span class="p-2 rounded-xl bg-teal-50 text-teal-700 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                </span>
+            </div>
+            <p class="text-2xl font-black text-teal-700 tracking-tight">{{ $counts['mahasiswa'] }}</p>
+            <p class="text-xs text-teal-800/80 mt-0.5">Pengurus & Anggota UKM</p>
+        </a>
+
+        <a href="{{ route('admin.users.index', ['role' => 'dosen']) }}" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:border-amber-300 transition group {{ $role === 'dosen' ? 'ring-2 ring-amber-500 border-amber-500' : '' }}">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Dosen Pembina</span>
+                <span class="p-2 rounded-xl bg-amber-50 text-amber-700 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                </span>
+            </div>
+            <p class="text-2xl font-black text-amber-700 tracking-tight">{{ $counts['dosen'] }}</p>
+            <p class="text-xs text-amber-800/80 mt-0.5">Pembina Unit UKM</p>
+        </a>
+
+        <a href="{{ route('admin.users.index', ['role' => 'staff']) }}" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:border-emerald-300 transition group {{ in_array($role, ['staff', 'admin', 'operator', 'katim_kemahasiswaan', 'bendahara_univ', 'wr_3']) ? 'ring-2 ring-emerald-500 border-emerald-500' : '' }}">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Staf & Pimpinan</span>
+                <span class="p-2 rounded-xl bg-emerald-50 text-emerald-700 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                </span>
+            </div>
+            <p class="text-2xl font-black text-emerald-700 tracking-tight">{{ $counts['staff'] }}</p>
+            <p class="text-xs text-emerald-800/80 mt-0.5">Admin, Katim, WR 3, Bendahara</p>
+        </a>
+    </div>
+
+    <!-- Top Action & Filter Bar (Clean White Theme) -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <!-- Role filter pills: Clean White & Emerald Borders -->
+        <div class="flex items-center gap-2 flex-wrap text-xs font-bold w-full md:w-auto">
             <a href="{{ route('admin.users.index') }}"
-               class="px-3.5 py-2 rounded-xl transition shrink-0 {{ !$role ? 'bg-gradient-to-r from-emerald-700 to-teal-800 text-white shadow-sm shadow-emerald-700/25' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
+               class="px-3.5 py-2 rounded-xl transition shrink-0 {{ !$role ? 'bg-white text-emerald-800 border-2 border-emerald-600 shadow-2xs' : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200' }}">
                 Semua ({{ $counts['total'] }})
             </a>
             <a href="{{ route('admin.users.index', ['role' => 'mahasiswa']) }}"
-               class="px-3.5 py-2 rounded-xl transition shrink-0 {{ $role === 'mahasiswa' ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
+               class="px-3.5 py-2 rounded-xl transition shrink-0 {{ $role === 'mahasiswa' ? 'bg-white text-teal-800 border-2 border-teal-600 shadow-2xs' : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200' }}">
                 Mahasiswa ({{ $counts['mahasiswa'] }})
             </a>
             <a href="{{ route('admin.users.index', ['role' => 'dosen']) }}"
-               class="px-3.5 py-2 rounded-xl transition shrink-0 {{ $role === 'dosen' ? 'bg-amber-600 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
+               class="px-3.5 py-2 rounded-xl transition shrink-0 {{ $role === 'dosen' ? 'bg-white text-amber-800 border-2 border-amber-600 shadow-2xs' : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200' }}">
                 Dosen ({{ $counts['dosen'] }})
             </a>
             <a href="{{ route('admin.users.index', ['role' => 'staff']) }}"
-               class="px-3.5 py-2 rounded-xl transition shrink-0 {{ in_array($role, ['staff', 'admin', 'operator', 'katim_kemahasiswaan', 'bendahara_univ', 'wr_3']) ? 'bg-emerald-800 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
+               class="px-3.5 py-2 rounded-xl transition shrink-0 {{ in_array($role, ['staff', 'admin', 'operator', 'katim_kemahasiswaan', 'bendahara_univ', 'wr_3']) ? 'bg-white text-emerald-800 border-2 border-emerald-600 shadow-2xs' : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200' }}">
                 Staf & Pimpinan ({{ $counts['staff'] }})
+            </a>
+            <a href="{{ route('roles.index') }}"
+               class="px-3.5 py-2 rounded-xl transition shrink-0 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold flex items-center gap-1.5"
+               title="Buka Halaman Rekapan Seluruh 8 Peran">
+                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                <span>Halaman Rekapan Peran</span>
             </a>
         </div>
 
         <button type="button" onclick="document.getElementById('modal-add-user').classList.remove('hidden')"
-                class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-800 hover:to-teal-900 text-white text-xs font-bold shadow-md shadow-emerald-700/25 transition flex items-center gap-2 shrink-0">
+                class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-md shadow-emerald-700/20 transition flex items-center gap-2 shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
             <span>Tambah Akun Baru</span>
         </button>

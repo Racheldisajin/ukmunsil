@@ -35,7 +35,14 @@
             'bg' => 'bg-emerald-100/80',
             'text' => 'text-emerald-900',
             'border' => 'border-emerald-400',
-            'dot' => 'bg-amber-500',
+            'dot' => 'bg-emerald-600',
+        ],
+        \App\Models\Ukm::STATUS_INACTIVE => [
+            'label' => 'Non-Aktif / Dibekukan',
+            'bg' => 'bg-rose-50',
+            'text' => 'text-rose-800',
+            'border' => 'border-rose-300',
+            'dot' => 'bg-rose-500',
         ],
         default => [
             'label' => ucfirst($status),

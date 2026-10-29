@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Activity;
+use App\Models\ActivityPhoto;
 use App\Models\ApprovalLog;
 use App\Models\Category;
 use App\Models\Facility;
@@ -12,6 +13,10 @@ use App\Models\FundingReceipt;
 use App\Models\OrganizationMember;
 use App\Models\Period;
 use App\Models\Ukm;
+use App\Models\UkmApplicant;
+use App\Models\UkmDocument;
+use App\Models\UkmFinancialTransaction;
+use App\Models\UkmMemberDue;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -493,11 +498,13 @@ class DatabaseSeeder extends Seeder
                 'room_location' => 'Gedung PKM Lt. 1, Ruang Teater Eksperimental',
                 'email' => 'teater@unsil.ac.id',
                 'instagram' => '@teater28_unsil',
-                'status' => Ukm::STATUS_SUBMITTED_TO_LECTURER, // Siap ditinjau Dosen Dr. Budi!
+                'status' => Ukm::STATUS_APPROVED_BY_LECTURER, // Siap divalidasi Admin Kemahasiswaan!
                 'cover_image' => 'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=1200&q=80',
                 'logo' => 'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=300&q=80',
                 'submission_notes' => 'Halo Bapak Dr. Budi Santoso, mohon izin meninjau rancangan naskah lakon tahunan dan proposal kepengurusan periode 2025/2026.',
-                'submitted_at' => now()->subDay(),
+                'lecturer_notes' => 'Pengajuan telah diperiksa dan disetujui oleh Dosen Pembimbing. Berkas AD/ART dan SK pengurus lengkap. Diteruskan ke Admin Kemahasiswaan.',
+                'submitted_at' => now()->subDays(2),
+                'reviewed_by_lecturer_at' => now()->subDay(),
             ],
             [
                 'name' => 'UKM Tinju (Boxing Club Siliwangi)',
@@ -882,6 +889,41 @@ class DatabaseSeeder extends Seeder
                 'image' => $createdUkm->cover_image,
             ]);
 
+            // Seed realistic documentation photos for activities so monitoring reflects active data
+            if ($idx < 22) {
+                $docPhotosPool = [
+                    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80',
+                    'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80',
+                    'https://images.unsplash.com/photo-1517649763962-0c623266ddc0?auto=format&fit=crop&w=1000&q=80',
+                    'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1000&q=80',
+                ];
+
+                $photoCount = 2 + ($idx % 3);
+                for ($p = 0; $p < $photoCount; $p++) {
+                    ActivityPhoto::create([
+                        'activity_id' => $actLomba->id,
+                        'photo_path' => $docPhotosPool[$p % count($docPhotosPool)],
+                        'caption' => 'Dokumentasi resmi kontingen delegasi '.$createdUkm->name.' (Foto ke-'.($p + 1).')',
+                        'order' => $p,
+                    ]);
+                }
+            }
+
+            if ($idx % 2 === 0 && $idx < 18) {
+                ActivityPhoto::create([
+                    'activity_id' => $actPelaksanaan->id,
+                    'photo_path' => 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=80',
+                    'caption' => 'Pelaksanaan pembukaan acara dan registrasi peserta festival '.$createdUkm->name,
+                    'order' => 0,
+                ]);
+                ActivityPhoto::create([
+                    'activity_id' => $actPelaksanaan->id,
+                    'photo_path' => 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1000&q=80',
+                    'caption' => 'Suasana panggung utama dan antusiasme audiens '.$createdUkm->name,
+                    'order' => 1,
+                ]);
+            }
+
             // Seed realistic Funding Proposals with RAB and LPJ workflow
             if ($idx === 0) {
                 // Proposal 1: Selesai dengan LPJ terverifikasi (Nominal disetujui lebih kecil dari usulan)
@@ -984,8 +1026,86 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
 
+            // Sync advisors into pivot for Multi-Pembina support
+            if ($createdUkm->advisor_id) {
+                $createdUkm->advisors()->syncWithoutDetaching([$createdUkm->advisor_id]);
+                $secondaryAdvisorId = ($createdUkm->advisor_id === $dosen1->id) ? $dosen2->id : $dosen1->id;
+                $createdUkm->advisors()->syncWithoutDetaching([$secondaryAdvisorId]);
+            }
+
+            // Seed sample legal documents for all UKMs
+            if ($createdUkm->leader_id) {
+                UkmDocument::create([
+                    'ukm_id' => $createdUkm->id,
+                    'user_id' => $createdUkm->leader_id,
+                    'title' => 'SK Kepengurusan '.$createdUkm->name.' Periode '.$periodCurrent->name,
+                    'category' => UkmDocument::CATEGORY_SK_KEPENGURUSAN,
+                    'file_path' => 'documents/'.$createdUkm->slug.'/sk_kepengurusan.pdf',
+                    'file_name' => 'SK_Pengurus_'.Str::slug($createdUkm->name).'.pdf',
+                    'file_size' => 1024 * 512,
+                    'file_type' => 'pdf',
+                    'description' => 'Salinan resmi SK Pengesahan Ormawa dari Rektorat Universitas Siliwangi.',
+                ]);
+
+                UkmDocument::create([
+                    'ukm_id' => $createdUkm->id,
+                    'user_id' => $createdUkm->leader_id,
+                    'title' => 'AD/ART '.$createdUkm->name.' Hasil Mubes Ormawa',
+                    'category' => UkmDocument::CATEGORY_AD_ART,
+                    'file_path' => 'documents/'.$createdUkm->slug.'/ad_art.pdf',
+                    'file_name' => 'AD_ART_'.Str::slug($createdUkm->name).'.pdf',
+                    'file_size' => 1024 * 720,
+                    'file_type' => 'pdf',
+                    'description' => 'Anggaran Dasar dan Anggaran Rumah Tangga organisasi hasil musyawarah anggota.',
+                ]);
+
+                UkmDocument::create([
+                    'ukm_id' => $createdUkm->id,
+                    'user_id' => $createdUkm->leader_id,
+                    'title' => 'Rencana Program Kerja Tahunan '.$createdUkm->name.' '.$periodCurrent->name,
+                    'category' => UkmDocument::CATEGORY_PROPOSAL,
+                    'file_path' => 'documents/'.$createdUkm->slug.'/proker_tahunan.pdf',
+                    'file_name' => 'Proker_'.Str::slug($createdUkm->name).'.pdf',
+                    'file_size' => 1024 * 640,
+                    'file_type' => 'pdf',
+                    'description' => 'Kalender kegiatan dan estimasi anggaran program kerja tahunan.',
+                ]);
+
+                UkmDocument::create([
+                    'ukm_id' => $createdUkm->id,
+                    'user_id' => $createdUkm->leader_id,
+                    'title' => 'Surat Pengantar & Lembar Rekomendasi Dosen Pembina',
+                    'category' => UkmDocument::CATEGORY_SURAT_PENGANTAR,
+                    'file_path' => 'documents/'.$createdUkm->slug.'/rekomendasi_pembina.pdf',
+                    'file_name' => 'Rekomendasi_Pembina_'.Str::slug($createdUkm->name).'.pdf',
+                    'file_size' => 1024 * 280,
+                    'file_type' => 'pdf',
+                    'description' => 'Lembar kesediaan tertulis dan rekomendasi dosen pembimbing ormawa.',
+                ]);
+            }
+
             // Create Approval Logs
-            if ($createdUkm->status === Ukm::STATUS_PUBLISHED) {
+            if ($createdUkm->status === Ukm::STATUS_APPROVED_BY_LECTURER) {
+                ApprovalLog::create([
+                    'ukm_id' => $createdUkm->id,
+                    'user_id' => $createdUkm->leader_id,
+                    'from_status' => Ukm::STATUS_DRAFT,
+                    'to_status' => Ukm::STATUS_SUBMITTED_TO_LECTURER,
+                    'action' => 'submit',
+                    'notes' => 'Pengajuan berkas SK Kepengurusan, AD/ART, dan susunan pengurus ke dosen pembimbing.',
+                    'created_at' => now()->subDays(3),
+                ]);
+
+                ApprovalLog::create([
+                    'ukm_id' => $createdUkm->id,
+                    'user_id' => $createdUkm->advisor_id,
+                    'from_status' => Ukm::STATUS_SUBMITTED_TO_LECTURER,
+                    'to_status' => Ukm::STATUS_APPROVED_BY_LECTURER,
+                    'action' => 'lecturer_approve',
+                    'notes' => 'Telah diperiksa berkas AD/ART dan susunan kepengurusan, direkomendasikan untuk divalidasi Kemahasiswaan.',
+                    'created_at' => now()->subDay(),
+                ]);
+            } elseif ($createdUkm->status === Ukm::STATUS_PUBLISHED) {
                 ApprovalLog::create([
                     'ukm_id' => $createdUkm->id,
                     'user_id' => $createdUkm->leader_id,
@@ -1143,6 +1263,178 @@ class DatabaseSeeder extends Seeder
                 'borrower_name' => $leaderUser->name,
                 'borrower_phone' => $leaderUser->phone ?? '081234567890',
             ]);
+        }
+
+        // 8. Seed Open Recruitment States and Sample Applicants
+        $recruitingUkms = Ukm::take(5)->get();
+        foreach ($recruitingUkms as $rUkm) {
+            $rUkm->update([
+                'is_recruitment_open' => true,
+                'recruitment_title' => 'Open Recruitment Calon Anggota '.$rUkm->name.' Periode 2026/2027',
+                'recruitment_start_date' => now()->subDays(5),
+                'recruitment_end_date' => now()->addDays(20),
+                'recruitment_requirements' => "1. Mahasiswa aktif Universitas Siliwangi (Semester 1 - 4).\n2. Berkomitmen tinggi dan loyal terhadap organisasi.\n3. Bersedia mematuhi AD/ART dan kode etik organisasi.\n4. Siap berkontribusi aktif dalam program kerja.",
+                'recruitment_contact' => '081234567890',
+            ]);
+        }
+
+        $sampleUkm = $recruitingUkms->first();
+        if ($sampleUkm) {
+            $activePeriod = Period::where('is_active', true)->first();
+
+            // Sample 1: Pending (Seleksi Berkas)
+            UkmApplicant::create([
+                'ukm_id' => $sampleUkm->id,
+                'period_id' => $activePeriod?->id,
+                'name' => 'Dimas Aditya',
+                'nim' => '230101050',
+                'email' => 'dimas.aditya@student.unsil.ac.id',
+                'phone' => '082111222333',
+                'faculty' => 'Fakultas Teknik',
+                'department' => 'Informatika',
+                'semester' => 2,
+                'division_preference' => 'Media & Publikasi',
+                'reason' => 'Ingin mengasah kemampuan videografi dan desain visual organisasi kampus.',
+                'status' => UkmApplicant::STATUS_PENDING,
+            ]);
+
+            // Sample 2: Interview Scheduled
+            UkmApplicant::create([
+                'ukm_id' => $sampleUkm->id,
+                'period_id' => $activePeriod?->id,
+                'name' => 'Nabila Putri Anggraeni',
+                'nim' => '230202080',
+                'email' => 'nabila.putri@student.unsil.ac.id',
+                'phone' => '085299887766',
+                'faculty' => 'Fakultas Ekonomi dan Bisnis',
+                'department' => 'Manajemen',
+                'semester' => 2,
+                'division_preference' => 'Hubungan Masyarakat',
+                'reason' => 'Tertarik memperluas relasi dan mengasah kemampuan komunikasi publik serta kemitraan sponsorship.',
+                'status' => UkmApplicant::STATUS_INTERVIEW,
+                'interview_stage' => 'Wawancara & Minat Bakat',
+                'interview_schedule' => now()->addDays(2)->setTime(10, 0),
+                'interview_location' => 'Gedung PKM Ruang 204 / Google Meet',
+                'interview_notes' => 'Harap mengenakan pakaian sopan rapi dan membawa portofolio pendukung jika ada.',
+                'reviewed_at' => now()->subDay(),
+            ]);
+
+            // Sample 3: Accepted
+            UkmApplicant::create([
+                'ukm_id' => $sampleUkm->id,
+                'period_id' => $activePeriod?->id,
+                'name' => 'Rizky Fadillah',
+                'nim' => '220101015',
+                'email' => 'rizky.fadillah@student.unsil.ac.id',
+                'phone' => '087712345678',
+                'faculty' => 'Fakultas Ilmu Kesehatan',
+                'department' => 'Kesehatan Masyarakat',
+                'semester' => 4,
+                'division_preference' => 'Kaderisasi',
+                'reason' => 'Memiliki pengalaman organisasi dan siap berkontribusi melatih adik-adik tingkat.',
+                'status' => UkmApplicant::STATUS_ACCEPTED,
+                'notes' => 'Lolos seleksi wawancara dengan nilai A. Diterima di Divisi Kaderisasi.',
+                'reviewed_at' => now()->subDays(2),
+            ]);
+
+            // Sample 4: Rejected
+            UkmApplicant::create([
+                'ukm_id' => $sampleUkm->id,
+                'period_id' => $activePeriod?->id,
+                'name' => 'Bagas Pratama',
+                'nim' => '230303099',
+                'email' => 'bagas.pratama@student.unsil.ac.id',
+                'phone' => '089612345678',
+                'faculty' => 'Fakultas Pertanian',
+                'department' => 'Agroteknologi',
+                'semester' => 2,
+                'division_preference' => 'Logistik & Perlengkapan',
+                'reason' => 'Ingin mengisi waktu luang kuliah dengan kegiatan kampus.',
+                'status' => UkmApplicant::STATUS_REJECTED,
+                'notes' => 'Kuota divisi yang dipilih telah terpenuhi. Tetap semangat berkarya.',
+                'reviewed_at' => now()->subDays(3),
+            ]);
+
+            // 9. Seed Sample Financial Transactions & Member Dues
+            UkmFinancialTransaction::create([
+                'ukm_id' => $sampleUkm->id,
+                'period_id' => $activePeriod?->id,
+                'user_id' => $leaderUser->id,
+                'type' => UkmFinancialTransaction::TYPE_INCOME,
+                'category' => 'Iuran Anggota',
+                'title' => 'Penerimaan Iuran Kas Bulan September 2026',
+                'amount' => 750000,
+                'transaction_date' => now()->subDays(25)->toDateString(),
+                'notes' => 'Terkumpul dari 15 anggota pengurus.',
+            ]);
+
+            UkmFinancialTransaction::create([
+                'ukm_id' => $sampleUkm->id,
+                'period_id' => $activePeriod?->id,
+                'user_id' => $leaderUser->id,
+                'type' => UkmFinancialTransaction::TYPE_INCOME,
+                'category' => 'Sponsor & Kemitraan',
+                'title' => 'Sponsorship Minuman Energi Kejuaraan Internal',
+                'amount' => 1500000,
+                'transaction_date' => now()->subDays(15)->toDateString(),
+                'notes' => 'Kemitraan event olahraga kampus.',
+            ]);
+
+            UkmFinancialTransaction::create([
+                'ukm_id' => $sampleUkm->id,
+                'period_id' => $activePeriod?->id,
+                'user_id' => $leaderUser->id,
+                'type' => UkmFinancialTransaction::TYPE_EXPENSE,
+                'category' => 'Konsumsi Rapat / Acara',
+                'title' => 'Pembelian Snack & Makan Siang Rapat Kerja',
+                'amount' => 350000,
+                'transaction_date' => now()->subDays(12)->toDateString(),
+                'notes' => 'Rapat kerja pembahasan proker tahunan.',
+            ]);
+
+            UkmFinancialTransaction::create([
+                'ukm_id' => $sampleUkm->id,
+                'period_id' => $activePeriod?->id,
+                'user_id' => $leaderUser->id,
+                'type' => UkmFinancialTransaction::TYPE_EXPENSE,
+                'category' => 'Perlengkapan & ATK',
+                'title' => 'Pembelian Kertas Sertifikat & Spidol Whiteboard',
+                'amount' => 125000,
+                'transaction_date' => now()->subDays(5)->toDateString(),
+                'notes' => 'Kebutuhan administrasi sekretariat.',
+            ]);
+
+            // Seed sample member dues for sample UKM members
+            $members = $sampleUkm->members()->take(3)->get();
+            if ($members->isNotEmpty()) {
+                // Due 1: Paid
+                UkmMemberDue::create([
+                    'ukm_id' => $sampleUkm->id,
+                    'period_id' => $activePeriod?->id,
+                    'organization_member_id' => $members->first()->id,
+                    'title' => 'Iuran Kas Wajib Oktober 2026',
+                    'amount' => 25000,
+                    'due_date' => now()->addDays(5)->toDateString(),
+                    'status' => UkmMemberDue::STATUS_PAID,
+                    'paid_at' => now()->subDays(2),
+                    'payment_method' => 'transfer_bank',
+                    'recorded_by' => $leaderUser->id,
+                ]);
+
+                // Due 2 & 3: Unpaid
+                foreach ($members->skip(1) as $mem) {
+                    UkmMemberDue::create([
+                        'ukm_id' => $sampleUkm->id,
+                        'period_id' => $activePeriod?->id,
+                        'organization_member_id' => $mem->id,
+                        'title' => 'Iuran Kas Wajib Oktober 2026',
+                        'amount' => 25000,
+                        'due_date' => now()->addDays(5)->toDateString(),
+                        'status' => UkmMemberDue::STATUS_UNPAID,
+                        'notes' => 'Bisa transfer ke BCA atau tunai ke bendahara.',
+                    ]);
+                }
+            }
         }
     }
 }

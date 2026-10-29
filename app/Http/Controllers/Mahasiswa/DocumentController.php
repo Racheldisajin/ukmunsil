@@ -104,8 +104,12 @@ class DocumentController extends Controller
     /**
      * Download or view document.
      */
-    public function download(UkmDocument $document): StreamedResponse
+    public function download(UkmDocument $document): StreamedResponse|RedirectResponse
     {
+        if (! Storage::disk('public')->exists($document->file_path)) {
+            return back()->with('error', 'Berkas fisik "'.$document->file_name.'" tidak ditemukan di server penyimpanan.');
+        }
+
         return Storage::disk('public')->download($document->file_path, $document->file_name);
     }
 }

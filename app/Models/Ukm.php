@@ -32,6 +32,13 @@ use Illuminate\Support\Facades\Storage;
     'instagram',
     'youtube',
     'website',
+    'is_recruitment_open',
+    'recruitment_title',
+    'recruitment_start_date',
+    'recruitment_end_date',
+    'recruitment_requirements',
+    'recruitment_contact',
+    'recruitment_banner',
     'status',
     'submission_notes',
     'lecturer_notes',
@@ -55,6 +62,8 @@ class Ukm extends Model
 
     public const STATUS_PUBLISHED = 'published';
 
+    public const STATUS_INACTIVE = 'inactive';
+
     /**
      * Get the attributes that should be cast.
      *
@@ -63,10 +72,34 @@ class Ukm extends Model
     protected function casts(): array
     {
         return [
+            'is_recruitment_open' => 'boolean',
+            'recruitment_start_date' => 'datetime',
+            'recruitment_end_date' => 'datetime',
             'submitted_at' => 'datetime',
             'reviewed_by_lecturer_at' => 'datetime',
             'published_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Check if UKM is actively recruiting new members.
+     */
+    public function isRecruiting(): bool
+    {
+        if (! $this->is_recruitment_open) {
+            return false;
+        }
+
+        $now = now();
+        if ($this->recruitment_start_date && $now->lt($this->recruitment_start_date)) {
+            return false;
+        }
+
+        if ($this->recruitment_end_date && $now->gt($this->recruitment_end_date)) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -229,6 +262,57 @@ class Ukm extends Model
         return $this->status === self::STATUS_PUBLISHED;
     }
 
+    public function isInactive(): bool
+    {
+        return $this->status === self::STATUS_INACTIVE;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->isPublished();
+    }
+
+    /**
+     * Get list of all available statuses with human-readable labels and metadata
+     *
+     * @return array<string, array{label: string, description: string, color: string}>
+     */
+    public static function availableStatuses(): array
+    {
+        return [
+            self::STATUS_PUBLISHED => [
+                'label' => 'Dipublikasikan (Aktif)',
+                'description' => 'UKM aktif dan dapat diakses oleh publik serta mahasiswa.',
+                'color' => 'emerald',
+            ],
+            self::STATUS_INACTIVE => [
+                'label' => 'Non-Aktif / Dibekukan',
+                'description' => 'Operasional UKM dinonaktifkan sementara dan disembunyikan dari portal publik.',
+                'color' => 'rose',
+            ],
+            self::STATUS_APPROVED_BY_LECTURER => [
+                'label' => 'Menunggu Validasi Admin',
+                'description' => 'Disetujui Dosen Pembina, menunggu validasi akhir oleh Admin.',
+                'color' => 'blue',
+            ],
+            self::STATUS_REVISION_REQUIRED => [
+                'label' => 'Perlu Revisi',
+                'description' => 'Memerlukan perbaikan berkas/data oleh pengurus mahasiswa.',
+                'color' => 'rose',
+            ],
+            self::STATUS_SUBMITTED_TO_LECTURER => [
+                'label' => 'Menunggu Review Dosen',
+                'description' => 'Sedang dalam proses review oleh Dosen Pembina.',
+                'color' => 'amber',
+            ],
+            self::STATUS_DRAFT => [
+                'label' => 'Draft Mahasiswa',
+                'description' => 'Masih dalam proses pengisian data oleh perwakilan mahasiswa.',
+                'color' => 'slate',
+            ],
+        ];
+    }
+
     /**
      * Get formatted status badge metadata
      *
@@ -272,6 +356,13 @@ class Ukm extends Model
                 'border' => 'border-emerald-300',
                 'description' => 'Telah divalidasi Admin & tampil di web publik',
             ],
+            self::STATUS_INACTIVE => [
+                'label' => 'Non-Aktif / Dibekukan',
+                'bg' => 'bg-rose-50',
+                'text' => 'text-rose-800',
+                'border' => 'border-rose-300',
+                'description' => 'Operasional UKM sedang dinonaktifkan / dibekukan',
+            ],
             default => [
                 'label' => ucfirst($this->status),
                 'bg' => 'bg-gray-100',
@@ -308,5 +399,33 @@ class Ukm extends Model
         }
 
         return 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=80';
+    }
+
+    public function financialTransactions(): HasMany
+    {
+        return $this->hasMany(UkmFinancialTransaction::class);
+    }
+
+    public function memberDues(): HasMany
+    {
+        return $this->hasMany(UkmMemberDue::class);
+    }
+
+    public function currentBalance(): float
+    {
+        $income = (float) $this->financialTransactions()->where('type', UkmFinancialTransaction::TYPE_INCOME)->sum('amount');
+        $expense = (float) $this->financialTransactions()->where('type', UkmFinancialTransaction::TYPE_EXPENSE)->sum('amount');
+
+        return $income - $expense;
+    }
+
+    public function totalIncome(): float
+    {
+        return (float) $this->financialTransactions()->where('type', UkmFinancialTransaction::TYPE_INCOME)->sum('amount');
+    }
+
+    public function totalExpense(): float
+    {
+        return (float) $this->financialTransactions()->where('type', UkmFinancialTransaction::TYPE_EXPENSE)->sum('amount');
     }
 }

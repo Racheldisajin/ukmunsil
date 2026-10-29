@@ -7,6 +7,7 @@ use App\Models\AppNotification;
 use App\Models\ApprovalLog;
 use App\Models\Period;
 use App\Models\Ukm;
+use App\Models\UkmDocument;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,7 +49,7 @@ class SubmissionController extends Controller
      */
     public function show(Ukm $ukm): View
     {
-        $ukm->load(['category', 'leader', 'advisor']);
+        $ukm->load(['category', 'leader', 'advisor', 'advisors']);
 
         $activePeriod = Period::where('is_active', true)->first() ?? Period::latest()->first();
 
@@ -61,7 +62,40 @@ class SubmissionController extends Controller
         $activities = $ukm->activities()->latest('event_date')->take(10)->get();
         $logs = $ukm->approvalLogs()->with('user')->get();
 
-        return view('admin.submissions.show', compact('ukm', 'activePeriod', 'members', 'activities', 'logs'));
+        $documents = $ukm->documents()->with('user')->latest()->get();
+
+        $groupedDocuments = [
+            'sk' => $documents->where('category', UkmDocument::CATEGORY_SK_KEPENGURUSAN),
+            'ad_art' => $documents->where('category', UkmDocument::CATEGORY_AD_ART),
+            'proposal' => $documents->where('category', UkmDocument::CATEGORY_PROPOSAL),
+            'pengesahan' => $documents->where('category', UkmDocument::CATEGORY_LEMBAR_PENGESAHAN),
+            'surat_pengantar' => $documents->where('category', UkmDocument::CATEGORY_SURAT_PENGANTAR),
+            'lpj' => $documents->where('category', UkmDocument::CATEGORY_LAPORAN_KEGIATAN),
+            'others' => $documents->whereNotIn('category', [
+                UkmDocument::CATEGORY_SK_KEPENGURUSAN,
+                UkmDocument::CATEGORY_AD_ART,
+                UkmDocument::CATEGORY_PROPOSAL,
+                UkmDocument::CATEGORY_LEMBAR_PENGESAHAN,
+                UkmDocument::CATEGORY_SURAT_PENGANTAR,
+                UkmDocument::CATEGORY_LAPORAN_KEGIATAN,
+            ]),
+        ];
+
+        // Gather all supervising advisors (Multi-Pembina support)
+        $allAdvisors = $ukm->advisors->isNotEmpty()
+            ? $ukm->advisors
+            : ($ukm->advisor ? collect([$ukm->advisor]) : collect());
+
+        return view('admin.submissions.show', compact(
+            'ukm',
+            'activePeriod',
+            'members',
+            'activities',
+            'logs',
+            'documents',
+            'groupedDocuments',
+            'allAdvisors'
+        ));
     }
 
     /**
@@ -96,17 +130,23 @@ class SubmissionController extends Controller
                 AppNotification::send(
                     $ukm->leader_id,
                     'Profil UKM Resmi Dipublikasikan!',
-                    "Selamat! Profil {$ukm->name} telah diverifikasi dan resmi tayang di portal publik Universitas Siliwangi.",
+                    "Selamat! Berkas legalitas & profil {$ukm->name} telah diverifikasi dan resmi tayang di portal publik Universitas Siliwangi.",
                     'approval',
                     route('ukm.show', $ukm->slug)
                 );
             }
 
-            if ($ukm->advisor_id) {
+            // Notify all designated advisors
+            $advisorIds = $ukm->advisors()->pluck('users.id')->all();
+            if ($ukm->advisor_id && ! in_array($ukm->advisor_id, $advisorIds, true)) {
+                $advisorIds[] = $ukm->advisor_id;
+            }
+
+            foreach ($advisorIds as $advisorId) {
                 AppNotification::send(
-                    $ukm->advisor_id,
+                    $advisorId,
                     'UKM Bimbingan Resmi Dipublikasikan',
-                    "Profil UKM {$ukm->name} telah divalidasi Admin Kemahasiswaan dan kini tayang publik.",
+                    "Profil & berkas legalitas UKM {$ukm->name} telah divalidasi Admin Kemahasiswaan dan kini tayang publik.",
                     'approval',
                     route('dosen.dashboard')
                 );
@@ -114,7 +154,7 @@ class SubmissionController extends Controller
         });
 
         return redirect()->route('admin.submissions.index')
-            ->with('success', "Sukses! Profil {$ukm->name} telah divalidasi dan sekarang resmi tayang di portal publik.");
+            ->with('success', "Sukses! Berkas legalitas & profil {$ukm->name} telah divalidasi dan sekarang resmi tayang di portal publik.");
     }
 
     /**
@@ -157,6 +197,22 @@ class SubmissionController extends Controller
                     "Admin Kemahasiswaan mengembalikan berkas {$ukm->name} untuk diperbaiki: {$notes}",
                     'revision',
                     route('mahasiswa.dashboard')
+                );
+            }
+
+            // Notify all designated advisors
+            $advisorIds = $ukm->advisors()->pluck('users.id')->all();
+            if ($ukm->advisor_id && ! in_array($ukm->advisor_id, $advisorIds, true)) {
+                $advisorIds[] = $ukm->advisor_id;
+            }
+
+            foreach ($advisorIds as $advisorId) {
+                AppNotification::send(
+                    $advisorId,
+                    'Catatan Koreksi Berkas UKM Binaan',
+                    "Admin Kemahasiswaan mengembalikan pengajuan UKM {$ukm->name} untuk direvisi oleh pengurus: {$notes}",
+                    'revision',
+                    route('dosen.dashboard')
                 );
             }
         });

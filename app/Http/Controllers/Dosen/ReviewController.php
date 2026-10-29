@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dosen;
 use App\Http\Controllers\Controller;
 use App\Models\AppNotification;
 use App\Models\ApprovalLog;
+use App\Models\Category;
 use App\Models\FundingProposal;
 use App\Models\Period;
 use App\Models\Ukm;
@@ -20,22 +21,24 @@ class ReviewController extends Controller
     /**
      * Dosen Dashboard: overview of supervised UKMs, pending submissions, and pending RAB proposals.
      */
-    public function dashboard(): View
+    public function dashboard(Request $request): View
     {
         /** @var User $user */
         $user = Auth::user();
 
-        $ukms = Ukm::with(['category', 'leader', 'advisors'])
+        $baseQuery = Ukm::with(['category', 'leader', 'advisors'])
             ->withCount(['members', 'activities'])
             ->where(function ($q) use ($user) {
                 $q->whereHas('advisors', fn ($advisorQuery) => $advisorQuery->where('users.id', $user->id))
                     ->orWhere('advisor_id', $user->id);
-            })
+            });
+
+        $allGuided = (clone $baseQuery)->get();
+        $supervisedUkmIds = $allGuided->pluck('id');
+
+        $pendingReviews = (clone $baseQuery)
+            ->where('status', Ukm::STATUS_SUBMITTED_TO_LECTURER)
             ->get();
-
-        $supervisedUkmIds = $ukms->pluck('id');
-
-        $pendingReviews = $ukms->where('status', Ukm::STATUS_SUBMITTED_TO_LECTURER);
 
         // Pending RAB proposals awaiting Pembina approval
         $pendingProposals = FundingProposal::with(['ukm', 'activity', 'user'])
@@ -47,18 +50,143 @@ class ReviewController extends Controller
         $allProposals = FundingProposal::with(['ukm', 'activity'])
             ->whereIn('ukm_id', $supervisedUkmIds)
             ->latest()
-            ->take(8)
+            ->take(6)
             ->get();
 
         $stats = [
-            'total_guided' => $ukms->count(),
+            'total_guided' => $allGuided->count(),
             'pending_review' => $pendingReviews->count(),
             'pending_proposals' => $pendingProposals->count(),
-            'approved_published' => $ukms->whereIn('status', [Ukm::STATUS_APPROVED_BY_LECTURER, Ukm::STATUS_PUBLISHED])->count(),
-            'revision_required' => $ukms->where('status', Ukm::STATUS_REVISION_REQUIRED)->count(),
+            'approved_published' => $allGuided->whereIn('status', [Ukm::STATUS_APPROVED_BY_LECTURER, Ukm::STATUS_PUBLISHED])->count(),
+            'revision_required' => $allGuided->where('status', Ukm::STATUS_REVISION_REQUIRED)->count(),
         ];
 
-        return view('dosen.dashboard', compact('ukms', 'pendingReviews', 'pendingProposals', 'allProposals', 'stats'));
+        // Filter and Paginate UKMs into 6 cards per page (2 rows x 3 columns)
+        $ukmQuery = clone $baseQuery;
+        $status = $request->query('status', 'all');
+        if ($status && $status !== 'all') {
+            $ukmQuery->where('status', $status);
+        }
+
+        if ($request->filled('q')) {
+            $search = $request->query('q');
+            $ukmQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('slogan', 'like', "%{$search}%")
+                    ->orWhere('short_description', 'like', "%{$search}%");
+            });
+        }
+
+        $ukms = $ukmQuery->latest('updated_at')->paginate(6)->withQueryString();
+
+        return view('dosen.dashboard', compact(
+            'ukms',
+            'pendingReviews',
+            'pendingProposals',
+            'allProposals',
+            'stats',
+            'status'
+        ));
+    }
+
+    /**
+     * Dedicated paginated directory of all UKMs supervised by the lecturer.
+     */
+    public function ukmIndex(Request $request): View
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        $baseQuery = Ukm::with(['category', 'leader', 'advisors'])
+            ->withCount(['members', 'activities'])
+            ->where(function ($q) use ($user) {
+                $q->whereHas('advisors', fn ($advisorQuery) => $advisorQuery->where('users.id', $user->id))
+                    ->orWhere('advisor_id', $user->id);
+            });
+
+        $allGuided = (clone $baseQuery)->get();
+        $categories = Category::all();
+
+        $status = $request->query('status', 'all');
+        $categoryId = $request->query('category_id');
+        $search = $request->query('q');
+
+        $query = clone $baseQuery;
+
+        if ($status && $status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        if ($categoryId) {
+            $query->where('category_id', $categoryId);
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('slogan', 'like', "%{$search}%")
+                    ->orWhere('short_description', 'like', "%{$search}%");
+            });
+        }
+
+        $ukms = $query->latest('updated_at')->paginate(9)->withQueryString();
+
+        $counts = [
+            'all' => $allGuided->count(),
+            'pending_review' => $allGuided->where('status', Ukm::STATUS_SUBMITTED_TO_LECTURER)->count(),
+            'pending_admin' => $allGuided->where('status', Ukm::STATUS_APPROVED_BY_LECTURER)->count(),
+            'published' => $allGuided->where('status', Ukm::STATUS_PUBLISHED)->count(),
+            'revision' => $allGuided->where('status', Ukm::STATUS_REVISION_REQUIRED)->count(),
+        ];
+
+        return view('dosen.ukms.index', compact('ukms', 'categories', 'counts', 'status'));
+    }
+
+    /**
+     * Dedicated paginated page of all funding proposals (RAB) for supervised UKMs.
+     */
+    public function proposalIndex(Request $request): View
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        $supervisedUkmIds = Ukm::where(function ($q) use ($user) {
+            $q->whereHas('advisors', fn ($advisorQuery) => $advisorQuery->where('users.id', $user->id))
+                ->orWhere('advisor_id', $user->id);
+        })->pluck('id');
+
+        $query = FundingProposal::with(['ukm.category', 'activity', 'user'])
+            ->whereIn('ukm_id', $supervisedUkmIds)
+            ->latest();
+
+        $status = $request->query('status', 'all');
+        if ($status && $status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        if ($request->filled('q')) {
+            $search = $request->query('q');
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhereHas('ukm', fn ($uq) => $uq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        $proposals = $query->paginate(10)->withQueryString();
+
+        $counts = [
+            'all' => FundingProposal::whereIn('ukm_id', $supervisedUkmIds)->count(),
+            'pending' => FundingProposal::whereIn('ukm_id', $supervisedUkmIds)->where('status', FundingProposal::STATUS_SUBMITTED)->count(),
+            'approved' => FundingProposal::whereIn('ukm_id', $supervisedUkmIds)->whereIn('status', [
+                FundingProposal::STATUS_REVIEWED_BY_LECTURER,
+                FundingProposal::STATUS_APPROVED_BY_ADMIN,
+                FundingProposal::STATUS_COMPLETED,
+            ])->count(),
+            'revision' => FundingProposal::whereIn('ukm_id', $supervisedUkmIds)->where('status', FundingProposal::STATUS_REVISION_REQUIRED)->count(),
+        ];
+
+        return view('dosen.funding.index', compact('proposals', 'counts', 'status'));
     }
 
     /**

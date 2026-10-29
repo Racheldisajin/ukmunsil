@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'whatsapp' => [
+        'enabled' => env('WHATSAPP_ENABLED', false),
+        'gateway_url' => env('WHATSAPP_GATEWAY_URL'),
+        'api_key' => env('WHATSAPP_API_KEY'),
+        'sender' => env('WHATSAPP_SENDER_NUMBER'),
+    ],
+
 ];

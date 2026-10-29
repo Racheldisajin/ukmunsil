@@ -20,30 +20,30 @@
         [
             'num' => 1,
             'tag' => 'Tahap 1',
-            'title' => 'Pengisian Profil & Pengajuan',
-            'desc' => 'Perwakilan Mahasiswa (Ketua UKM)',
-            'role_label' => 'Perwakilan Mahasiswa',
+            'title' => 'Pengajuan Berkas Legalitas',
+            'desc' => 'SK, AD/ART & Profil oleh Pengurus',
+            'role_label' => 'Pengurus Mahasiswa',
         ],
         [
             'num' => 2,
             'tag' => 'Tahap 2',
-            'title' => 'Review Dosen',
-            'desc' => 'Pemeriksaan Pembimbing',
-            'role_label' => 'Dosen Pembimbing',
+            'title' => 'Telaah & Rekomendasi Pembina',
+            'desc' => 'Pemeriksaan AD/ART & Dosen Pembimbing',
+            'role_label' => 'Dosen Pembina',
         ],
         [
             'num' => 3,
             'tag' => 'Tahap 3',
-            'title' => 'Validasi Admin',
-            'desc' => 'Pengecekan Biro Kemahasiswaan',
-            'role_label' => 'Admin Kemahasiswaan',
+            'title' => 'Verifikasi Kemahasiswaan',
+            'desc' => 'Audit Kelayakan Administratif Admin',
+            'role_label' => 'Biro Kemahasiswaan',
         ],
         [
             'num' => 4,
             'tag' => 'Tahap 4',
-            'title' => 'Tayang Publik',
-            'desc' => 'Tampil di Direktori Kampus',
-            'role_label' => 'Portal Publik',
+            'title' => 'Pengesahan & Publikasi',
+            'desc' => 'SK Disahkan & Tayang Direktori',
+            'role_label' => 'Direktori Kampus',
         ],
     ];
 @endphp
@@ -54,10 +54,10 @@
         <div>
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-                <h4 class="text-base font-extrabold text-slate-900 tracking-tight">Alur Progres Pengajuan & Persetujuan</h4>
+                <h4 class="text-base font-extrabold text-slate-900 tracking-tight">Alur Progres Tata Kelola & Pengesahan Ormawa</h4>
             </div>
             <p class="text-xs text-slate-500 mt-1">
-                Siklus verifikasi bertingkat: <span class="font-bold text-teal-800">Perwakilan Mahasiswa (Ketua UKM)</span> &rarr; <span class="font-bold text-amber-800">Dosen Pembimbing</span> &rarr; <span class="font-bold text-emerald-800">Admin Kemahasiswaan</span> &rarr; <span class="font-semibold text-emerald-700">Publik</span>
+                Siklus verifikasi bertingkat: <span class="font-bold text-teal-800">Pengurus Mahasiswa (Ketua UKM)</span> &rarr; <span class="font-bold text-amber-800">Dosen Pembina</span> &rarr; <span class="font-bold text-emerald-800">Biro Kemahasiswaan</span> &rarr; <span class="font-semibold text-emerald-700">Direktori Kampus</span>
             </p>
         </div>
         <div class="self-start sm:self-auto shrink-0">

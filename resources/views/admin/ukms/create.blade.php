@@ -37,8 +37,9 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Status Awal</label>
                 <select name="status" required class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                    <option value="draft" selected>Draft (Mahasiswa akan mengisi data)</option>
-                    <option value="published">Langsung Publikasikan</option>
+                    <option value="draft" {{ old('status', 'draft') === 'draft' ? 'selected' : '' }}>Draft (Mahasiswa akan mengisi data)</option>
+                    <option value="published" {{ old('status') === 'published' ? 'selected' : '' }}>Langsung Publikasikan (Aktif)</option>
+                    <option value="inactive" {{ old('status') === 'inactive' ? 'selected' : '' }}>Non-Aktif / Dibekukan</option>
                 </select>
             </div>
         </div>

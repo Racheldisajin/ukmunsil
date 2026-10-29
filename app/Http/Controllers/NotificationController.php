@@ -69,4 +69,23 @@ class NotificationController extends Controller
 
         return back()->with('success', 'Notifikasi berhasil dihapus.');
     }
+
+    /**
+     * Dispatch a test notification across Email, WhatsApp, and in-app database.
+     */
+    public function testDispatch(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+
+        AppNotification::send(
+            user: $user,
+            title: 'Uji Coba Notifikasi Multi-Channel',
+            message: 'Halo '.$user->name.'! Ini adalah pesan pengujian notifikasi terpadu (In-App, Email, dan WhatsApp Gateway) dari sistem SIM-UKM Universitas Siliwangi.',
+            type: 'system_test',
+            url: route('notifications.index'),
+            channels: ['database', 'mail', 'whatsapp']
+        );
+
+        return back()->with('success', 'Notifikasi uji coba berhasil dikirimkan ke Email ('.$user->email.') dan WhatsApp ('.($user->phone ?: 'Belum diisi').')!');
+    }
 }

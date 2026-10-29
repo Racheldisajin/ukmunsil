@@ -5,79 +5,108 @@
 
 @section('content')
 <div class="space-y-6">
+
+    @if(session('success'))
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
     <!-- Header Banner -->
     <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
             <div class="flex items-center gap-2 mb-1.5">
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    Open Recruitment
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $ukm->isRecruiting() ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-slate-100 text-slate-600 border border-slate-300' }}">
+                    {{ $ukm->isRecruiting() ? 'Oprec Aktif' : 'Oprec Ditutup' }}
                 </span>
                 <span class="text-xs text-slate-500 font-medium">
                     UKM: <strong class="text-slate-800">{{ $ukm->name }}</strong>
                 </span>
             </div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Pendaftar Calon Anggota Baru</h2>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Manajemen Rekrutmen Anggota Baru</h2>
             <p class="text-xs text-slate-500 mt-1">
-                Kelola berkas pendaftaran calon anggota baru yang mendaftar melalui portal publik UKM.
+                Atur jadwal pendaftaran, tinjau berkas calon anggota, jadwalkan wawancara/audisi, dan konfirmasi kader baru.
             </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            <!-- Button Atur Oprec -->
+            <button type="button" onclick="document.getElementById('modal-settings').classList.remove('hidden')"
+                    class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs">
+                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>Pengaturan Oprec UKM</span>
+            </button>
+
+            <!-- Export CSV -->
             <a href="{{ route('mahasiswa.applicants.export', ['status' => request('status'), 'q' => request('q')]) }}"
                class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs">
                 <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span>Unduh Data (CSV / Excel)</span>
+                <span>Unduh Data (CSV)</span>
             </a>
-            <a href="{{ route('ukm.show', $ukm->slug) }}" target="_blank"
-               class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs">
-                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                <span>Lihat Form Publik</span>
+
+            <!-- Form Publik Link -->
+            <a href="{{ route('oprec.show', $ukm->slug) }}" target="_blank"
+               class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs">
+                <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                <span>Form Pendaftaran Publik</span>
             </a>
         </div>
     </div>
 
-    <!-- Quick Stats Metric Grid -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Quick Stats Metric 5 Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         <a href="{{ route('mahasiswa.applicants.index') }}"
-           class="p-5 rounded-3xl bg-white border {{ !request('status') ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200' }} shadow-xs hover:border-emerald-300 transition block">
+           class="p-4 sm:p-5 rounded-3xl bg-white border {{ !request('status') ? 'border-slate-900 ring-2 ring-slate-900/20' : 'border-slate-200' }} shadow-xs hover:border-slate-400 transition block">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1">Total Pendaftar</span>
             <div class="text-2xl font-black text-slate-900">{{ $stats['total'] }}</div>
-            <span class="text-[11px] text-slate-500">Semua riwayat pendaftaran</span>
+            <span class="text-[11px] text-slate-500">Semua berkas masuk</span>
         </a>
 
         <a href="{{ route('mahasiswa.applicants.index', ['status' => 'pending']) }}"
-           class="p-5 rounded-3xl bg-white border {{ request('status') === 'pending' ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-slate-200' }} shadow-xs hover:border-amber-300 transition block">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600 block mb-1">Menunggu Seleksi</span>
+           class="p-4 sm:p-5 rounded-3xl bg-white border {{ request('status') === 'pending' ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-slate-200' }} shadow-xs hover:border-amber-300 transition block">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600 block mb-1">Seleksi Berkas</span>
             <div class="text-2xl font-black text-amber-600">{{ $stats['pending'] }}</div>
-            <span class="text-[11px] text-slate-500">Perlu ditinjau pengurus</span>
+            <span class="text-[11px] text-slate-500">Perlu ditinjau</span>
+        </a>
+
+        <a href="{{ route('mahasiswa.applicants.index', ['status' => 'interview']) }}"
+           class="p-4 sm:p-5 rounded-3xl bg-white border {{ request('status') === 'interview' ? 'border-indigo-500 ring-2 ring-indigo-500/20' : 'border-slate-200' }} shadow-xs hover:border-indigo-300 transition block">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 block mb-1">Tahap Wawancara</span>
+            <div class="text-2xl font-black text-indigo-600">{{ $stats['interview'] }}</div>
+            <span class="text-[11px] text-slate-500">Jadwal wawancara</span>
         </a>
 
         <a href="{{ route('mahasiswa.applicants.index', ['status' => 'accepted']) }}"
-           class="p-5 rounded-3xl bg-white border {{ request('status') === 'accepted' ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200' }} shadow-xs hover:border-emerald-300 transition block">
+           class="p-4 sm:p-5 rounded-3xl bg-white border {{ request('status') === 'accepted' ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200' }} shadow-xs hover:border-emerald-300 transition block">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block mb-1">Diterima Lolos</span>
             <div class="text-2xl font-black text-emerald-700">{{ $stats['accepted'] }}</div>
             <span class="text-[11px] text-slate-500">Kader resmi baru</span>
         </a>
 
         <a href="{{ route('mahasiswa.applicants.index', ['status' => 'rejected']) }}"
-           class="p-5 rounded-3xl bg-white border {{ request('status') === 'rejected' ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-slate-200' }} shadow-xs hover:border-rose-300 transition block">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600 block mb-1">Tidak Lolos / Ditolak</span>
+           class="p-4 sm:p-5 rounded-3xl bg-white border {{ request('status') === 'rejected' ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-slate-200' }} shadow-xs hover:border-rose-300 transition block col-span-2 sm:col-span-1">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600 block mb-1">Tidak Lolos</span>
             <div class="text-2xl font-black text-rose-600">{{ $stats['rejected'] }}</div>
-            <span class="text-[11px] text-slate-500">Belum memenuhi syarat</span>
+            <span class="text-[11px] text-slate-500">Belum memenuhi</span>
         </a>
     </div>
 
     <!-- Filter & Search Bar -->
     <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
-        <!-- Status Tabs -->
-        <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto text-xs font-bold no-scrollbar">
+        <!-- Status Tabs (Wrap Nyaman, Bebas Scrollbar Terpotong) -->
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
             <a href="{{ route('mahasiswa.applicants.index') }}"
                class="px-3.5 py-2 rounded-xl transition shrink-0 {{ !request('status') ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
                 Semua ({{ $stats['total'] }})
             </a>
             <a href="{{ route('mahasiswa.applicants.index', ['status' => 'pending']) }}"
                class="px-3.5 py-2 rounded-xl transition shrink-0 {{ request('status') === 'pending' ? 'bg-amber-500 text-slate-950 font-black' : 'text-slate-600 hover:bg-slate-100' }}">
-                Pending ({{ $stats['pending'] }})
+                Seleksi Berkas ({{ $stats['pending'] }})
+            </a>
+            <a href="{{ route('mahasiswa.applicants.index', ['status' => 'interview']) }}"
+               class="px-3.5 py-2 rounded-xl transition shrink-0 {{ request('status') === 'interview' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-600 hover:bg-slate-100' }}">
+                Wawancara ({{ $stats['interview'] }})
             </a>
             <a href="{{ route('mahasiswa.applicants.index', ['status' => 'accepted']) }}"
                class="px-3.5 py-2 rounded-xl transition shrink-0 {{ request('status') === 'accepted' ? 'bg-emerald-700 text-white font-bold' : 'text-slate-600 hover:bg-slate-100' }}">
@@ -115,13 +144,14 @@
                         <th class="py-4 px-6">Calon Anggota</th>
                         <th class="py-4 px-4">Kontak (WA / Email)</th>
                         <th class="py-4 px-4">Jurusan & Semester</th>
-                        <th class="py-4 px-4">Pilihan Divisi & Motivasi</th>
-                        <th class="py-4 px-4">Status Seleksi</th>
+                        <th class="py-4 px-4">Berkas & Minat Divisi</th>
+                        <th class="py-4 px-4">Status & Wawancara</th>
                         <th class="py-4 px-6 text-right">Aksi & Keputusan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($applicants as $app)
+                        @php $badge = $app->getStatusBadgeDetails(); @endphp
                         <tr class="hover:bg-slate-50/80 transition">
                             <!-- Name & NIM -->
                             <td class="py-4 px-6">
@@ -138,7 +168,7 @@
                                         $cleanPhone = '62' . substr($cleanPhone, 1);
                                     }
                                 @endphp
-                                <a href="https://wa.me/{{ $cleanPhone }}" target="_blank"
+                                <a href="https://wa.me/{{ $cleanPhone }}?text=Halo%20{{ urlencode($app->name) }},%20kami%20dari%20pengurus%20{{ urlencode($ukm->name) }}" target="_blank"
                                    class="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-900 font-bold hover:underline">
                                     <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.995.545 1.761.79 2.796.791 3.181 0 5.768-2.587 5.768-5.766.001-3.182-2.585-5.77-5.768-5.778zm7.398 5.766c-.002 4.078-3.321 7.398-7.399 7.398-1.29 0-2.253-.327-3.266-.867l-3.623.95.967-3.535c-.604-1.054-.943-2.222-.943-3.946.002-4.078 3.322-7.399 7.4-7.399 4.078 0 7.398 3.322 7.399 7.4-1.935 0 0 0 0 0z"/></svg>
                                     <span>{{ $app->phone }}</span>
@@ -149,38 +179,50 @@
                             <!-- Academic -->
                             <td class="py-4 px-4">
                                 <div class="font-bold text-slate-800">{{ $app->department ?? '-' }}</div>
-                                <div class="text-[11px] text-slate-500">{{ $app->faculty ?? 'Fakultas' }} &bull; Semester {{ $app->semester ?? '-' }}</div>
+                                <div class="text-[11px] text-slate-500">{{ $app->faculty ?? 'Fakultas' }} &bull; Smt {{ $app->semester ?? '-' }}</div>
                             </td>
 
-                            <!-- Division & Reason -->
-                            <td class="py-4 px-4 max-w-xs">
+                            <!-- Berkas & Division -->
+                            <td class="py-4 px-4 max-w-xs space-y-1.5">
                                 @if($app->division_preference)
-                                    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 mb-1">
-                                        Minat: {{ $app->division_preference }}
+                                    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700">
+                                        Pilihan: {{ $app->division_preference }}
                                     </span>
                                 @endif
-                                <p class="text-[11px] text-slate-600 line-clamp-2 leading-relaxed italic" title="{{ $app->reason }}">
-                                    "{{ $app->reason ?? 'Tidak mencantumkan alasan khusus.' }}"
-                                </p>
+
+                                <div class="flex items-center gap-2 pt-0.5">
+                                    @if($app->ktm_path)
+                                        <a href="{{ $app->ktm_url }}" target="_blank" class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 hover:underline">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                            <span>Lihat KTM</span>
+                                        </a>
+                                    @endif
+                                    @if($app->cv_path)
+                                        <a href="{{ $app->cv_url }}" target="_blank" class="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-700 hover:underline">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                            <span>Unduh CV</span>
+                                        </a>
+                                    @endif
+                                </div>
+
+                                @if($app->reason)
+                                    <p class="text-[10px] text-slate-500 line-clamp-1 italic" title="{{ $app->reason }}">
+                                        "{{ $app->reason }}"
+                                    </p>
+                                @endif
                             </td>
 
-                            <!-- Status Badge -->
+                            <!-- Status Badge & Interview Detail -->
                             <td class="py-4 px-4">
-                                @if($app->status === 'accepted')
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                        <span>Diterima Lolos</span>
-                                    </span>
-                                @elseif($app->status === 'rejected')
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
-                                        <svg class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                        <span>Tidak Lolos</span>
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                                        <span>Menunggu Seleksi</span>
-                                    </span>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $badge['bg'] }} {{ $badge['text'] }} {{ $badge['border'] }}">
+                                    {{ $badge['label'] }}
+                                </span>
+
+                                @if($app->isInterview() && $app->interview_schedule)
+                                    <div class="mt-1 text-[10px] text-indigo-900 font-semibold">
+                                        Wawancara: {{ $app->interview_schedule->format('d M H:i') }}
+                                        <span class="text-slate-400 block">{{ $app->interview_location }}</span>
+                                    </div>
                                 @endif
 
                                 @if($app->notes)
@@ -192,22 +234,31 @@
 
                             <!-- Action Buttons -->
                             <td class="py-4 px-6 text-right">
-                                <div class="flex items-center justify-end gap-2">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <!-- Jadwalkan Wawancara Button -->
+                                    <button type="button" onclick="openInterviewModal({{ $app->id }}, '{{ addslashes($app->name) }}', '{{ $app->interview_schedule ? $app->interview_schedule->format('Y-m-d\TH:i') : '' }}', '{{ addslashes($app->interview_location ?? '') }}', '{{ addslashes($app->interview_notes ?? '') }}')"
+                                            class="p-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition inline-flex items-center gap-1"
+                                            title="Jadwalkan Wawancara">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        <span>Wawancara</span>
+                                    </button>
+
                                     @if($app->status !== 'accepted')
                                         <!-- Terima Modal Trigger -->
                                         <button type="button" onclick="openAcceptModal({{ $app->id }}, '{{ addslashes($app->name) }}', '{{ addslashes($app->division_preference ?? '') }}')"
-                                                class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition inline-flex items-center gap-1 shadow-xs">
+                                                class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition inline-flex items-center gap-1 shadow-xs"
+                                                title="Terima Kandidat">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                            <span>Terima</span>
+                                            <span>Lolos</span>
                                         </button>
                                     @endif
 
                                     @if($app->status !== 'rejected')
                                         <!-- Tolak Modal Trigger -->
                                         <button type="button" onclick="openRejectModal({{ $app->id }}, '{{ addslashes($app->name) }}')"
-                                                class="px-2.5 py-1.5 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 font-bold text-xs transition inline-flex items-center gap-1">
+                                                class="p-1.5 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 font-bold text-xs transition"
+                                                title="Tolak Pendaftaran">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                            <span>Tolak</span>
                                         </button>
                                     @endif
 
@@ -246,6 +297,121 @@
     </div>
 </div>
 
+<!-- Modal Pengaturan Oprec UKM -->
+<div id="modal-settings" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative border border-slate-200 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+            <h3 class="text-base font-extrabold text-slate-900">Pengaturan Gelombang Rekrutmen</h3>
+            <button type="button" onclick="document.getElementById('modal-settings').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+        </div>
+
+        <form action="{{ route('mahasiswa.applicants.settings.update') }}" method="POST" class="space-y-4 text-xs">
+            @csrf
+            @method('PUT')
+
+            <!-- Switch Buka/Tutup Pendaftaran -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                    <strong class="text-xs font-bold text-slate-900 block">Status Pembukaan Pendaftaran</strong>
+                    <span class="text-[11px] text-slate-500">Aktifkan untuk membuka pendaftaran di portal publik kampus.</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" name="is_recruitment_open" value="1" class="sr-only peer" {{ $ukm->is_recruitment_open ? 'checked' : '' }}>
+                    <div class="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                </label>
+            </div>
+
+            <!-- Judul Rekrutmen -->
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Judul / Tema Gelombang Rekrutmen <span class="text-rose-500">*</span></label>
+                <input type="text" name="recruitment_title" value="{{ old('recruitment_title', $ukm->recruitment_title ?: 'Open Recruitment Anggota Baru UKM ' . $ukm->name) }}" required
+                       class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs">
+            </div>
+
+            <!-- Periode Pendaftaran -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Tanggal Mulai Buka</label>
+                    <input type="date" name="recruitment_start_date" value="{{ old('recruitment_start_date', $ukm->recruitment_start_date ? $ukm->recruitment_start_date->format('Y-m-d') : '') }}"
+                           class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Batas Akhir Pendaftaran</label>
+                    <input type="date" name="recruitment_end_date" value="{{ old('recruitment_end_date', $ukm->recruitment_end_date ? $ukm->recruitment_end_date->format('Y-m-d') : '') }}"
+                           class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs">
+                </div>
+            </div>
+
+            <!-- Kontak PIC WhatsApp -->
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Nomor WhatsApp Narahubung / PIC Panitia</label>
+                <input type="text" name="recruitment_contact" value="{{ old('recruitment_contact', $ukm->recruitment_contact ?: $ukm->phone) }}" placeholder="Contoh: 081234567890"
+                       class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs">
+                <span class="text-[11px] text-slate-400 mt-1 block">Nomor ini akan menjadi tombol chat langsung bagi calon pendaftar.</span>
+            </div>
+
+            <!-- Persyaratan Pendaftaran -->
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Ketentuan & Syarat Khusus UKM</label>
+                <textarea name="recruitment_requirements" rows="4" placeholder="Tuliskan syarat pendaftaran per poin..."
+                          class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs">{{ old('recruitment_requirements', $ukm->recruitment_requirements) }}</textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="document.getElementById('modal-settings').classList.add('hidden')"
+                        class="px-4 py-2 rounded-xl border border-slate-300 font-bold hover:bg-slate-50 transition">
+                    Batal
+                </button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold transition">
+                    Simpan Pengaturan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Jadwalkan Wawancara -->
+<div id="modal-interview" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative border border-slate-200">
+        <h3 class="text-base font-extrabold text-slate-900 mb-1">Jadwalkan Wawancara / Audisi</h3>
+        <p class="text-xs text-slate-500 mb-4">Atur waktu dan lokasi untuk calon anggota: <strong id="interview-applicant-name" class="text-slate-800"></strong>.</p>
+
+        <form id="form-interview" action="" method="POST" class="space-y-4 text-xs">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="status" value="interview">
+
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Tanggal & Jam Wawancara <span class="text-rose-500">*</span></label>
+                <input type="datetime-local" name="interview_schedule" id="interview-schedule-input" required
+                       class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-xs">
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Tempat / Ruangan / Tautan Virtual Meeting <span class="text-rose-500">*</span></label>
+                <input type="text" name="interview_location" id="interview-location-input" required placeholder="Contoh: Gedung PKM Lantai 2 / Google Meet: https://meet.google.com/..."
+                       class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-xs">
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Instruksi / Catatan untuk Kandidat</label>
+                <textarea name="interview_notes" id="interview-notes-input" rows="3" placeholder="Contoh: Harap membawa portofolio cetak dan mengenakan pakaian rapi berkerah..."
+                          class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-xs"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeInterviewModal()"
+                        class="px-4 py-2 rounded-xl border border-slate-300 font-bold hover:bg-slate-50 transition">
+                    Batal
+                </button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition shadow-xs">
+                    Simpan & Publikasikan Jadwal
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- Modal Terima Pendaftar -->
 <div id="modal-accept" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-slate-200">
@@ -259,7 +425,7 @@
 
             <div>
                 <label class="block font-bold text-slate-700 mb-1">Catatan Kelolosan / Pengumuman</label>
-                <textarea name="notes" rows="2" placeholder="Selamat! Anda dinyatakan lolos seleksi berkas..."
+                <textarea name="notes" rows="2" placeholder="Selamat! Anda dinyatakan lolos seleksi..."
                           class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs"></textarea>
             </div>
 
@@ -326,6 +492,19 @@
 </div>
 
 <script>
+    function openInterviewModal(id, name, schedule, location, notes) {
+        document.getElementById('interview-applicant-name').textContent = name;
+        document.getElementById('interview-schedule-input').value = schedule || '';
+        document.getElementById('interview-location-input').value = location || '';
+        document.getElementById('interview-notes-input').value = notes || '';
+        document.getElementById('form-interview').action = '/mahasiswa/applicants/' + id + '/status';
+        document.getElementById('modal-interview').classList.remove('hidden');
+    }
+
+    function closeInterviewModal() {
+        document.getElementById('modal-interview').classList.add('hidden');
+    }
+
     function openAcceptModal(id, name, division) {
         document.getElementById('accept-applicant-name').textContent = name;
         document.getElementById('accept-position-input').value = division ? 'Anggota ' + division : 'Anggota Pengurus';

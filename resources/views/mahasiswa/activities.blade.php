@@ -133,10 +133,10 @@
                                 <div class="flex items-center justify-center gap-1.5">
                                     <!-- Tombol Kelola Dokumentasi Foto -->
                                     <button type="button" onclick="openPhotosModal({{ json_encode($act) }}, {{ json_encode($act->photos) }})"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold transition shadow-2xs {{ $act->photos->count() > 0 ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-emerald-700' }}"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition shadow-2xs {{ $act->photos->count() > 0 ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100' : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-emerald-700' }}"
                                             title="Kelola Dokumentasi & Foto Acara">
                                         <svg class="w-3.5 h-3.5 {{ $act->photos->count() > 0 ? 'text-emerald-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                        <span>{{ $act->photos->count() > 0 ? $act->photos->count() . ' Foto' : '+ Foto' }}</span>
+                                        <span>{{ $act->photos->count() > 0 ? $act->photos->count() . ' Foto Tersimpan' : '+ Dokumentasi Foto' }}</span>
                                     </button>
 
                                     @if($canUploadActivity)
@@ -302,10 +302,29 @@
                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
             </div>
 
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Foto Poster / Dokumentasi</label>
-                <input type="file" name="image" accept="image/*"
-                       class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+            <div class="space-y-1.5">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    Foto Poster / Banner Utama Kegiatan (Opsional)
+                </label>
+                <div class="p-3.5 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 hover:bg-slate-50 transition">
+                    <input type="file" name="image" id="add-act-image" accept="image/jpeg,image/png,image/jpg,image/webp"
+                           onchange="previewPoster(this, 'add-poster-preview', 'add-poster-img', 'add-poster-info')"
+                           class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-100/80 file:text-emerald-800 hover:file:bg-emerald-200">
+                    <div id="add-poster-preview" class="hidden mt-3 p-2 bg-white rounded-xl border border-slate-200 flex items-center gap-3">
+                        <img src="" id="add-poster-img" class="w-16 h-12 rounded-lg object-cover border border-slate-200 shadow-2xs">
+                        <div class="min-w-0 flex-1">
+                            <p id="add-poster-info" class="text-xs font-bold text-slate-800 truncate"></p>
+                            <p class="text-[10px] text-emerald-600 font-semibold">✓ Poster siap digunakan</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                    <span>Format: JPG, PNG, WEBP</span>
+                    <span>&bull;</span>
+                    <span>Maks. 3 MB</span>
+                    <span>&bull;</span>
+                    <span>Rasio Rekomendasi: 16:9 Landscape</span>
+                </div>
             </div>
 
             </div>
@@ -452,10 +471,27 @@
                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
             </div>
 
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Ganti Foto Poster (Opsional)</label>
-                <input type="file" name="image" accept="image/*"
-                       class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+            <div class="space-y-1.5">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Ganti Foto Poster (Opsional)</label>
+                <div class="p-3.5 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 hover:bg-slate-50 transition">
+                    <input type="file" name="image" id="edit-act-image" accept="image/jpeg,image/png,image/jpg,image/webp"
+                           onchange="previewPoster(this, 'edit-poster-preview', 'edit-poster-img', 'edit-poster-info')"
+                           class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-100/80 file:text-emerald-800 hover:file:bg-emerald-200">
+                    <div id="edit-poster-preview" class="hidden mt-3 p-2 bg-white rounded-xl border border-slate-200 flex items-center gap-3">
+                        <img src="" id="edit-poster-img" class="w-16 h-12 rounded-lg object-cover border border-slate-200 shadow-2xs">
+                        <div class="min-w-0 flex-1">
+                            <p id="edit-poster-info" class="text-xs font-bold text-slate-800 truncate"></p>
+                            <p class="text-[10px] text-emerald-600 font-semibold">✓ Poster baru siap diunggah</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                    <span>Format: JPG, PNG, WEBP</span>
+                    <span>&bull;</span>
+                    <span>Maks. 3 MB</span>
+                    <span>&bull;</span>
+                    <span>Rasio Rekomendasi: 16:9 Landscape</span>
+                </div>
             </div>
 
             </div>
@@ -499,30 +535,58 @@
         <div class="p-5 sm:p-6 overflow-y-auto flex-1 min-h-0 space-y-6">
             @if($canUploadActivity)
                 <!-- Form Upload Foto Baru -->
-                <form id="form-upload-photos" method="POST" enctype="multipart/form-data" class="bg-slate-50/80 rounded-2xl p-4 sm:p-5 border border-slate-200/80 space-y-3.5">
+                <form id="form-upload-photos" method="POST" enctype="multipart/form-data" class="bg-slate-50/90 rounded-2xl p-4 sm:p-5 border border-slate-200/90 space-y-4">
                     @csrf
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                            <span>Unggah Foto Baru (Bisa Pilih Banyak Foto)</span>
-                        </label>
-                        <span class="text-[10px] text-slate-400">Maks. 5MB per foto</span>
+                    <!-- Info Alert -->
+                    <div class="p-3.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-950 text-xs flex items-start gap-2.5">
+                        <svg class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div class="leading-relaxed">
+                            <p class="font-bold">Ketentuan & Transparansi Dokumentasi Foto:</p>
+                            <p class="text-[11px] text-emerald-900 mt-0.5">
+                                Foto yang diunggah akan tampil pada profil UKM dan dapat dipantau oleh <strong>Admin Kemahasiswaan & Pejabat Universitas (WR 3, Katim, Operator, Bendahara)</strong> untuk rekam jejak kegiatan mahasiswa.
+                            </p>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="sm:col-span-2">
-                            <input type="file" name="photos[]" multiple accept="image/jpeg,image/png,image/jpg,image/webp" required
-                                   class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-100/80 file:text-emerald-800 hover:file:bg-emerald-200 border border-slate-200 rounded-xl bg-white p-1">
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center justify-between">
+                            <span>Pilih Berkas Foto (Bisa Pilih Banyak Sekaligus)</span>
+                            <span class="text-[10px] text-slate-400 font-normal">Hingga 10 foto</span>
+                        </label>
+                        <div class="p-3.5 rounded-2xl border-2 border-dashed border-slate-300 bg-white hover:border-emerald-500 transition">
+                            <input type="file" name="photos[]" id="input-multiple-photos" multiple accept="image/jpeg,image/png,image/jpg,image/webp" required
+                                   onchange="handleMultiplePhotosSelection(this)"
+                                   class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-100/80 file:text-emerald-800 hover:file:bg-emerald-200 cursor-pointer">
                         </div>
-                        <div>
-                            <input type="text" name="caption" placeholder="Keterangan foto (opsional)"
-                                   class="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                            <span>Maksimal 10 foto</span>
+                            <span>&bull;</span>
+                            <span>Maks. 5MB per foto</span>
+                            <span>&bull;</span>
+                            <span>Format: JPG, PNG, WEBP</span>
                         </div>
+                    </div>
+
+                    <!-- Live Queue Preview Container -->
+                    <div id="photos-queue-container" class="hidden space-y-2 pt-2 border-t border-slate-200/80">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Antrean Foto Siap Diunggah:</span>
+                            <span id="queue-count-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">0 Berkas</span>
+                        </div>
+                        <div id="photos-queue-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Keterangan / Caption Foto (Opsional)</label>
+                        <input type="text" name="caption" placeholder="Contoh: Sesi pembukaan & penyerahan sertifikat juara"
+                               class="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
 
                     <div class="flex justify-end pt-1">
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        <button type="submit" id="btn-submit-upload" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                             <span>Mulai Unggah Foto</span>
                         </button>
                     </div>
@@ -555,7 +619,144 @@
     </div>
 </div>
 
+<!-- ========================================================================= -->
+<!-- LIGHTBOX MODAL VIEWER MAHASISWA                                           -->
+<!-- ========================================================================= -->
+<div id="student-lightbox-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-6 select-none">
+    <div class="relative w-full max-w-4xl h-[88vh] flex flex-col bg-slate-900 rounded-3xl border border-slate-800 overflow-hidden shadow-2xl">
+        <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between text-white shrink-0 bg-slate-900/90">
+            <div class="min-w-0 pr-4">
+                <span id="st-counter" class="text-xs text-amber-400 font-bold block">Foto 1 dari 1</span>
+                <h3 id="st-activity-title" class="text-sm font-bold text-white truncate mt-0.5">Judul Kegiatan</h3>
+            </div>
+            <button type="button" onclick="closeStudentLightbox()"
+                    class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="flex-1 relative flex items-center justify-center p-4 bg-slate-950 overflow-hidden">
+            <button type="button" onclick="navigateStudentLightbox(-1)" id="st-prev-btn"
+                    class="absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white transition border border-slate-700/80 shadow-lg cursor-pointer z-20">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <img id="st-main-image" src="" alt="Dokumentasi Full" class="max-h-full max-w-full object-contain rounded-xl shadow-2xl transition">
+            <button type="button" onclick="navigateStudentLightbox(1)" id="st-next-btn"
+                    class="absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white transition border border-slate-700/80 shadow-lg cursor-pointer z-20">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+        <div class="p-3.5 border-t border-slate-800 bg-slate-900 shrink-0 text-center">
+            <p id="st-caption" class="text-xs text-slate-300 italic">- Tidak ada keterangan -</p>
+        </div>
+    </div>
+</div>
+
 <script>
+    function previewPoster(input, previewContainerId, imgId, infoId) {
+        const file = input.files && input.files[0];
+        const preview = document.getElementById(previewContainerId);
+        const img = document.getElementById(imgId);
+        const info = document.getElementById(infoId);
+
+        if (file) {
+            const sizeKB = (file.size / 1024).toFixed(0);
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            const sizeStr = file.size > 1024 * 1024 ? `${sizeMB} MB` : `${sizeKB} KB`;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                img.src = e.target.result;
+                info.textContent = `${file.name} (${sizeStr})`;
+                preview.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.classList.add('hidden');
+        }
+    }
+
+    function handleMultiplePhotosSelection(input) {
+        const files = Array.from(input.files || []);
+        const queueContainer = document.getElementById('photos-queue-container');
+        const queueGrid = document.getElementById('photos-queue-grid');
+        const badge = document.getElementById('queue-count-badge');
+
+        if (files.length === 0) {
+            queueContainer.classList.add('hidden');
+            return;
+        }
+
+        queueGrid.innerHTML = '';
+        badge.textContent = `${files.length} Foto`;
+        queueContainer.classList.remove('hidden');
+
+        files.slice(0, 10).forEach((file, idx) => {
+            const card = document.createElement('div');
+            card.className = 'relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video flex flex-col justify-end p-1.5 shadow-2xs';
+
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+            card.innerHTML = `
+                <img id="queue-thumb-${idx}" class="absolute inset-0 w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+                <div class="relative z-10 text-[9px] text-white font-bold truncate">${file.name}</div>
+                <div class="relative z-10 text-[8px] text-emerald-300 font-semibold">${sizeMB} MB</div>
+            `;
+            queueGrid.appendChild(card);
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const thumb = document.getElementById(`queue-thumb-${idx}`);
+                if (thumb) thumb.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    let currentStPhotos = [];
+    let currentStIndex = 0;
+    let currentStActivityTitle = '';
+
+    function openStudentLightbox(photos, startIndex, activityTitle) {
+        currentStPhotos = Array.isArray(photos) ? photos : [];
+        currentStIndex = startIndex;
+        currentStActivityTitle = activityTitle || 'Kegiatan';
+
+        if (currentStPhotos.length === 0) return;
+        renderStudentLightbox();
+        document.getElementById('student-lightbox-modal').classList.remove('hidden');
+    }
+
+    function closeStudentLightbox() {
+        document.getElementById('student-lightbox-modal').classList.add('hidden');
+    }
+
+    function navigateStudentLightbox(dir) {
+        if (currentStPhotos.length <= 1) return;
+        currentStIndex = (currentStIndex + dir + currentStPhotos.length) % currentStPhotos.length;
+        renderStudentLightbox();
+    }
+
+    function renderStudentLightbox() {
+        const photo = currentStPhotos[currentStIndex];
+        if (!photo) return;
+
+        const photoUrl = photo.photo_path.startsWith('http') ? photo.photo_path : `/storage/${photo.photo_path}`;
+        document.getElementById('st-main-image').src = photoUrl;
+        document.getElementById('st-activity-title').textContent = currentStActivityTitle;
+        document.getElementById('st-counter').textContent = `Foto ${currentStIndex + 1} dari ${currentStPhotos.length}`;
+        document.getElementById('st-caption').textContent = photo.caption ? `"${photo.caption}"` : '- Dokumentasi Acara -';
+
+        const prevBtn = document.getElementById('st-prev-btn');
+        const nextBtn = document.getElementById('st-next-btn');
+        if (currentStPhotos.length <= 1) {
+            prevBtn.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+        } else {
+            prevBtn.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+        }
+    }
+
     function toggleAddPaidFields(isPaid) {
         const container = document.getElementById('add-paid-fields');
         if (container) {
@@ -611,6 +812,14 @@
             formUpload.action = `/mahasiswa/activities/${act.id}/photos`;
         }
 
+        // Reset queue preview
+        const queueContainer = document.getElementById('photos-queue-container');
+        if (queueContainer) queueContainer.classList.add('hidden');
+        const queueGrid = document.getElementById('photos-queue-grid');
+        if (queueGrid) queueGrid.innerHTML = '';
+        const inputFiles = document.getElementById('input-multiple-photos');
+        if (inputFiles) inputFiles.value = '';
+
         const grid = document.getElementById('photos-grid');
         const empty = document.getElementById('photos-empty');
         const badge = document.getElementById('photo-count-badge');
@@ -623,12 +832,12 @@
             empty.classList.remove('hidden');
         } else {
             empty.classList.add('hidden');
-            photoList.forEach(photo => {
+            photoList.forEach((photo, idx) => {
                 const url = photo.photo_path.startsWith('http') ? photo.photo_path : `/storage/${photo.photo_path}`;
                 const item = document.createElement('div');
-                item.className = 'group relative rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-100 shadow-2xs';
+                item.className = 'group relative rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-100 shadow-2xs cursor-pointer hover:ring-2 hover:ring-emerald-500 transition';
                 item.innerHTML = `
-                    <img src="${url}" alt="Dokumentasi" class="w-full h-full object-cover">
+                    <img src="${url}" alt="Dokumentasi" class="w-full h-full object-cover" onclick="openStudentLightbox(${JSON.stringify(photoList).replace(/"/g, '&quot;')}, ${idx}, '${(act.title || '').replace(/'/g, "\\'")}')">
                     ${photo.caption ? `<div class="absolute bottom-0 inset-x-0 bg-slate-950/70 p-1 text-[9px] text-white truncate text-center">${photo.caption}</div>` : ''}
                     <form action="/mahasiswa/activities/${act.id}/photos/${photo.id}" method="POST" onsubmit="return confirm('Hapus foto ini?');" class="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 transition">
                         <input type="hidden" name="_token" value="{{ csrf_token() }}">

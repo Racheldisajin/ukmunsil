@@ -16,14 +16,14 @@
         <!-- ========================================================================= -->
         <!-- LEFT PANEL: CAMPUS SHOWCASE & INSTITUTIONAL IDENTITY                      -->
         <!-- ========================================================================= -->
-        <div class="relative lg:col-span-5 bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-950 p-5 sm:p-8 lg:p-10 flex flex-col justify-between text-white overflow-hidden">
+        <div class="relative lg:col-span-5 bg-gradient-to-br from-emerald-800 via-teal-850 to-emerald-900 p-5 sm:p-8 lg:p-10 flex flex-col justify-between text-white overflow-hidden">
             
             <!-- Campus Photography Background Overlay with Subtle Zoom -->
-            <img src="{{ asset('images/hero/hero-1.jpg') }}" alt="Kampus Universitas Siliwangi" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-35 scale-105 filter saturate-150 transition-transform duration-1000">
+            <img src="{{ asset('images/hero/hero-1.jpg') }}" alt="Kampus Universitas Siliwangi" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-30 scale-105 filter saturate-150 transition-transform duration-1000">
 
             <!-- Decorative Ambient Radial Glow -->
-            <div class="absolute -top-24 -left-24 w-60 sm:w-72 h-60 sm:h-72 bg-emerald-400/20 rounded-full blur-2xl pointer-events-none"></div>
-            <div class="absolute -bottom-24 -right-24 w-60 sm:w-72 h-60 sm:h-72 bg-amber-400/15 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -top-24 -left-24 w-60 sm:w-72 h-60 sm:h-72 bg-emerald-400/25 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -right-24 w-60 sm:w-72 h-60 sm:h-72 bg-amber-400/20 rounded-full blur-2xl pointer-events-none"></div>
 
             <!-- Top Header & University Crest -->
             <div class="relative z-10">
@@ -217,57 +217,60 @@
                     </div>
                 </form>
 
-                <!-- 1-Click Fast Direct Sandbox Access (All 6 Roles) -->
+                <!-- 1-Click Fast Direct Sandbox Access (All 6 Roles) - Clean White Theme -->
                 <div class="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-slate-200">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                            Akses Cepat Pengujian Sandbox (1-Klik Langsung):
+                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            Akses Cepat Demo Peran:
                         </span>
-                        <span class="text-[9px] sm:text-[10px] text-slate-400 font-mono">Demo 6 Peran</span>
+                        <a href="{{ route('roles.index') }}" class="text-[10px] sm:text-[11px] text-emerald-700 hover:text-emerald-900 font-bold hover:underline flex items-center gap-1">
+                            <span>Buka Rekapan Halaman Peran</span>
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </a>
                     </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                         <!-- Quick Mahasiswa -->
                         <a href="{{ route('quick-login', 'mahasiswa') }}"
-                           class="p-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 transition text-center group">
+                           class="p-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 transition text-center group shadow-2xs">
                             <span class="block text-[11px] font-bold text-slate-800 group-hover:text-emerald-900">Mahasiswa</span>
                             <span class="text-[9px] text-slate-500 group-hover:text-emerald-700 truncate block">Pengurus UKM (RAB/LPJ)</span>
                         </a>
 
                         <!-- Quick Pembina -->
                         <a href="{{ route('quick-login', 'dosen') }}"
-                           class="p-1.5 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 transition text-center group">
+                           class="p-2 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 transition text-center group shadow-2xs">
                             <span class="block text-[11px] font-bold text-slate-800 group-hover:text-amber-900">Pembina UKM</span>
                             <span class="text-[9px] text-slate-500 group-hover:text-amber-700 truncate block">Persetujuan Tahap 1</span>
                         </a>
 
                         <!-- Quick Operator -->
                         <a href="{{ route('quick-login', 'operator') }}"
-                           class="p-1.5 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 transition text-center group">
+                           class="p-2 rounded-xl bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-300 transition text-center group shadow-2xs">
                             <span class="block text-[11px] font-bold text-slate-800 group-hover:text-teal-900">Operator Kemhs</span>
                             <span class="text-[9px] text-slate-500 group-hover:text-teal-700 truncate block">Persetujuan & Realisasi</span>
                         </a>
 
                         <!-- Quick Bendahara Univ -->
                         <a href="{{ route('quick-login', 'bendahara') }}"
-                           class="p-1.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition text-center group">
-                            <span class="block text-[11px] font-bold text-slate-800 group-hover:text-indigo-900">Bendahara Univ</span>
-                            <span class="text-[9px] text-slate-500 group-hover:text-indigo-700 truncate block">Audit Dana & LPJ</span>
+                           class="p-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 transition text-center group shadow-2xs">
+                            <span class="block text-[11px] font-bold text-slate-800 group-hover:text-blue-900">Bendahara Univ</span>
+                            <span class="text-[9px] text-slate-500 group-hover:text-blue-700 truncate block">Audit Dana & LPJ</span>
                         </a>
 
                         <!-- Quick Katim -->
                         <a href="{{ route('quick-login', 'katim') }}"
-                           class="p-1.5 rounded-xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition text-center group">
-                            <span class="block text-[11px] font-bold text-slate-800 group-hover:text-purple-900">Ketua Tim Kemahasiswaan</span>
-                            <span class="text-[9px] text-slate-500 group-hover:text-purple-700 truncate block">Monitoring Eksekutif</span>
+                           class="p-2 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition text-center group shadow-2xs">
+                            <span class="block text-[11px] font-bold text-slate-800 group-hover:text-indigo-900">Ketua Tim Kemahasiswaan</span>
+                            <span class="text-[9px] text-slate-500 group-hover:text-indigo-700 truncate block">Monitoring Eksekutif</span>
                         </a>
 
                         <!-- Quick WR 3 -->
                         <a href="{{ route('quick-login', 'wr3') }}"
-                           class="p-1.5 rounded-xl bg-slate-50 hover:bg-rose-50 border border-slate-200 hover:border-rose-300 transition text-center group">
-                            <span class="block text-[11px] font-bold text-slate-800 group-hover:text-rose-900">Wakil Rektor 3</span>
-                            <span class="text-[9px] text-slate-500 group-hover:text-rose-700 truncate block">Pengesahan Akhir Tahun</span>
+                           class="p-2 rounded-xl bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition text-center group shadow-2xs">
+                            <span class="block text-[11px] font-bold text-slate-800 group-hover:text-purple-900">Wakil Rektor 3</span>
+                            <span class="text-[9px] text-slate-500 group-hover:text-purple-700 truncate block">Pengesahan Akhir Tahun</span>
                         </a>
                     </div>
                 </div>

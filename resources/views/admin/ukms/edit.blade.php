@@ -44,7 +44,8 @@
                     <option value="submitted_to_lecturer" {{ old('status', $ukm->status) === 'submitted_to_lecturer' ? 'selected' : '' }}>Menunggu Review Dosen</option>
                     <option value="revision_required" {{ old('status', $ukm->status) === 'revision_required' ? 'selected' : '' }}>Perlu Revisi</option>
                     <option value="approved_by_lecturer" {{ old('status', $ukm->status) === 'approved_by_lecturer' ? 'selected' : '' }}>Menunggu Validasi Admin</option>
-                    <option value="published" {{ old('status', $ukm->status) === 'published' ? 'selected' : '' }}>Dipublikasikan (Publik)</option>
+                    <option value="published" {{ old('status', $ukm->status) === 'published' ? 'selected' : '' }}>Dipublikasikan (Aktif)</option>
+                    <option value="inactive" {{ old('status', $ukm->status) === 'inactive' ? 'selected' : '' }}>Non-Aktif / Dibekukan</option>
                 </select>
             </div>
         </div>

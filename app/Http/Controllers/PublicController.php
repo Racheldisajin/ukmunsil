@@ -196,12 +196,22 @@ class PublicController extends Controller
             'semester' => ['nullable', 'integer', 'min:1', 'max:14'],
             'division_preference' => ['nullable', 'string', 'max:100'],
             'reason' => ['nullable', 'string', 'max:1000'],
+            'ktm' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
+            'cv' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
         ]);
 
         $activePeriod = Period::where('is_active', true)->first();
         $validated['ukm_id'] = $ukm->id;
         $validated['period_id'] = $activePeriod?->id;
         $validated['status'] = UkmApplicant::STATUS_PENDING;
+
+        if ($request->hasFile('ktm')) {
+            $validated['ktm_path'] = $request->file('ktm')->store('applicants/ktm', 'public');
+        }
+
+        if ($request->hasFile('cv')) {
+            $validated['cv_path'] = $request->file('cv')->store('applicants/cv', 'public');
+        }
 
         $applicant = UkmApplicant::create($validated);
 
@@ -216,7 +226,77 @@ class PublicController extends Controller
             );
         }
 
-        return back()->with('success', "Pendaftaran Anda ke {$ukm->name} berhasil dikirim! Pengurus UKM akan segera meninjau dan menghubungi Anda.");
+        return redirect()->route('oprec.check-status', ['nim' => $applicant->nim])
+            ->with('success', "Pendaftaran Anda ke {$ukm->name} berhasil dikirim! Silakan pantau status seleksi Anda di halaman ini.");
+    }
+
+    /**
+     * Portal Open Recruitment terpadu universitas.
+     */
+    public function oprecIndex(Request $request): View
+    {
+        $categories = Category::withCount(['ukms' => function ($q) {
+            $q->where('status', Ukm::STATUS_PUBLISHED)->where('is_recruitment_open', true);
+        }])->get();
+
+        $query = Ukm::with(['category', 'leader'])
+            ->withCount('applicants')
+            ->where('status', Ukm::STATUS_PUBLISHED)
+            ->where('is_recruitment_open', true);
+
+        if ($request->filled('kategori')) {
+            $query->whereHas('category', fn ($q) => $q->where('slug', $request->query('kategori')));
+        }
+
+        if ($request->filled('q')) {
+            $search = $request->query('q');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('recruitment_title', 'like', "%{$search}%")
+                    ->orWhere('short_description', 'like', "%{$search}%");
+            });
+        }
+
+        $recruitingUkms = $query->latest('recruitment_start_date')->paginate(9)->withQueryString();
+
+        $stats = [
+            'total_open' => Ukm::where('status', Ukm::STATUS_PUBLISHED)->where('is_recruitment_open', true)->count(),
+            'total_applicants' => UkmApplicant::count(),
+            'total_accepted' => UkmApplicant::where('status', UkmApplicant::STATUS_ACCEPTED)->count(),
+        ];
+
+        return view('public.oprec.index', compact('recruitingUkms', 'categories', 'stats'));
+    }
+
+    /**
+     * Detail pendaftaran Open Recruitment per UKM.
+     */
+    public function oprecDetail(string $slug): View
+    {
+        $ukm = Ukm::with(['category', 'leader', 'activities' => fn ($q) => $q->latest('event_date')->take(3)])
+            ->where('slug', $slug)
+            ->where('status', Ukm::STATUS_PUBLISHED)
+            ->firstOrFail();
+
+        return view('public.oprec.detail', compact('ukm'));
+    }
+
+    /**
+     * Mahasiswa dapat mengecek status kelulusan berkas & wawancara secara terbuka menggunakan NIM.
+     */
+    public function checkApplicantStatus(Request $request): View
+    {
+        $nim = trim((string) $request->query('nim'));
+        $applications = collect();
+
+        if ($nim !== '') {
+            $applications = UkmApplicant::with(['ukm.category', 'period'])
+                ->where('nim', $nim)
+                ->latest()
+                ->get();
+        }
+
+        return view('public.oprec.check-status', compact('nim', 'applications'));
     }
 
     /**

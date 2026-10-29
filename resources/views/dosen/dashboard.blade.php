@@ -59,18 +59,22 @@
     <!-- Section: Antrean Pengajuan Usulan RAB / Anggaran Kegiatan (Pembina Approval Stage 1) -->
     @if($pendingProposals->isNotEmpty())
         <div class="bg-teal-50/60 rounded-3xl border border-teal-200 p-6 sm:p-8 shadow-xs">
-            <div class="flex items-center justify-between mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                     <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-200 text-teal-900 uppercase tracking-wider">
                         Persetujuan Anggaran Diperlukan ({{ $pendingProposals->count() }})
                     </span>
                     <h3 class="text-lg font-bold text-slate-900 mt-1">Pengajuan Rencana Anggaran (RAB) Menunggu Persetujuan Pembina</h3>
-                    <p class="text-xs text-slate-600 mt-0.5">Sesuai ketentuan, rincian biaya proker (Lomba, Pelatihan, Pelaksanaan Lomba) wajib disetujui Pembina sebelum diteruskan ke Operator Kemahasiswaan.</p>
+                    <p class="text-xs text-slate-600 mt-0.5">Sesuai ketentuan, rincian biaya proker wajib disetujui Pembina sebelum diteruskan ke Operator Kemahasiswaan.</p>
                 </div>
+                <a href="{{ route('dosen.funding.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-teal-300 text-xs font-bold text-teal-900 hover:bg-teal-100/70 transition shrink-0">
+                    <span>Lihat Halaman Usulan RAB</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                @foreach($pendingProposals as $prop)
+                @foreach($pendingProposals->take(4) as $prop)
                     <div class="bg-white rounded-2xl border border-teal-200 p-5 shadow-sm flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-3 mb-2">
@@ -111,6 +115,13 @@
                     </div>
                 @endforeach
             </div>
+            @if($pendingProposals->count() > 4)
+                <div class="mt-4 text-center">
+                    <a href="{{ route('dosen.funding.index') }}" class="text-xs font-bold text-teal-800 hover:text-teal-950 underline">
+                        Lihat {{ $pendingProposals->count() - 4 }} usulan RAB lainnya di Halaman Pemeriksaan Usulan RAB &rarr;
+                    </a>
+                </div>
+            @endif
         </div>
     @endif
 
@@ -168,15 +179,78 @@
     @endif
 
     <!-- Section: Seluruh UKM Bimbingan -->
-    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
-        <h3 class="text-base font-bold text-slate-900 mb-6 flex items-center gap-2">
-            <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-            <span>Daftar Seluruh UKM yang Anda Bimbing</span>
-        </h3>
+    <div id="daftar-ukm" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+            <div>
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span>Daftar UKM Bimbingan Anda</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-1">
+                    Menampilkan <span class="font-bold text-slate-700">{{ $ukms->firstItem() ?? 0 }}-{{ $ukms->lastItem() ?? 0 }}</span> dari total <span class="font-bold text-slate-700">{{ $ukms->total() }}</span> ormawa binaan Anda.
+                </p>
+            </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="flex items-center gap-2">
+                <a href="{{ route('dosen.ukms.index') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 transition">
+                    <span>Buka Direktori Lengkap UKM</span>
+                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- Filter Pills -->
+            <div class="flex flex-wrap items-center gap-1.5">
+                @php
+                    $currentStatus = request('status', 'all');
+                    $filters = [
+                        'all' => 'Semua UKM',
+                        \App\Models\Ukm::STATUS_SUBMITTED_TO_LECTURER => 'Perlu Review',
+                        \App\Models\Ukm::STATUS_APPROVED_BY_LECTURER => 'Menunggu Admin',
+                        \App\Models\Ukm::STATUS_PUBLISHED => 'Aktif & Publik',
+                        \App\Models\Ukm::STATUS_REVISION_REQUIRED => 'Perlu Revisi',
+                    ];
+                @endphp
+
+                @foreach($filters as $val => $label)
+                    <a href="{{ route('dosen.dashboard', array_merge(request()->except(['page', 'status']), ['status' => $val])) }}#daftar-ukm"
+                       class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ $currentStatus === $val ? 'bg-emerald-700 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-600' }}">
+                        {{ $label }}
+                    </a>
+                @endforeach
+            </div>
+
+            <!-- Search Form -->
+            <form action="{{ route('dosen.dashboard') }}#daftar-ukm" method="GET" class="flex items-center gap-2">
+                @if(request('status'))
+                    <input type="hidden" name="status" value="{{ request('status') }}">
+                @endif
+                <div class="relative">
+                    <input type="text"
+                           name="q"
+                           value="{{ request('q') }}"
+                           placeholder="Cari UKM binaan..."
+                           class="w-56 sm:w-64 pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+                    Cari
+                </button>
+                @if(request('q') || request('status') !== null && request('status') !== 'all')
+                    <a href="{{ route('dosen.dashboard') }}#daftar-ukm" class="px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:text-slate-800" title="Reset filter">
+                        Reset
+                    </a>
+                @endif
+            </form>
+        </div>
+
+        <!-- UKM Cards Grid (Paginated 6 items per page) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
             @forelse($ukms as $ukm)
-                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-emerald-400/80 transition">
+                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-emerald-400/80 transition hover:shadow-xs">
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-xs font-semibold text-emerald-700">{{ $ukm->category->name }}</span>
@@ -198,17 +272,26 @@
 
                     <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
                         <span class="text-slate-500 font-medium">{{ $ukm->members_count }} Pengurus</span>
-                        <a href="{{ route('dosen.ukm.show', $ukm->id) }}" class="font-bold text-emerald-700 hover:text-emerald-900 transition">
-                            Lihat Detail &rarr;
+                        <a href="{{ route('dosen.ukm.show', $ukm->id) }}" class="font-bold text-emerald-700 hover:text-emerald-900 transition flex items-center gap-1">
+                            <span>Lihat Detail</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                         </a>
                     </div>
                 </div>
             @empty
-                <div class="col-span-3 text-center py-12 text-slate-400 italic">
-                    Belum ada UKM yang ditugaskan di bawah bimbingan Anda.
+                <div class="col-span-1 md:col-span-2 lg:col-span-3 text-center py-12 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+                    <p class="text-sm font-semibold text-slate-600">Tidak ada UKM yang sesuai dengan filter.</p>
+                    <p class="text-xs text-slate-400 mt-1">Coba sesuaikan kata kunci pencarian atau ubah tab status.</p>
                 </div>
             @endforelse
         </div>
+
+        <!-- Pagination Section -->
+        @if($ukms->hasPages())
+            <div class="mt-8 pt-6 border-t border-slate-100">
+                {{ $ukms->fragment('daftar-ukm')->links() }}
+            </div>
+        @endif
     </div>
 </div>
 @endsection

@@ -119,6 +119,12 @@
                     <span>Rekap Realisasi Akhir Tahun</span>
                 </a>
 
+                <a href="{{ route('admin.activities.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.activities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.activities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>Galeri & Foto Kegiatan</span>
+                </a>
+
                 @if(!auth()->user()->isBendahara())
                     <a href="{{ route('admin.ukms.index') }}"
                        class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.ukms.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
@@ -170,6 +176,12 @@
                             <svg class="w-4 h-4 {{ request()->routeIs('admin.users.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                             <span>Manajemen Pengguna</span>
                         </a>
+
+                        <a href="{{ route('roles.index') }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('roles.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                            <svg class="w-4 h-4 {{ request()->routeIs('roles.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                            <span>Rekapan Peran &amp; Akses</span>
+                        </a>
                     @endif
                 @endif
 
@@ -182,6 +194,51 @@
                    class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('dosen.dashboard') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('dosen.dashboard') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                     <span>Dashboard Bimbingan</span>
+                </a>
+
+                @php
+                    $dosenGuidedCount = \App\Models\Ukm::where(function($q) {
+                        $q->whereHas('advisors', fn($aq) => $aq->where('users.id', auth()->id()))
+                          ->orWhere('advisor_id', auth()->id());
+                    })->count();
+
+                    $dosenPendingReviewCount = \App\Models\Ukm::where('status', \App\Models\Ukm::STATUS_SUBMITTED_TO_LECTURER)
+                        ->where(function($q) {
+                            $q->whereHas('advisors', fn($aq) => $aq->where('users.id', auth()->id()))
+                              ->orWhere('advisor_id', auth()->id());
+                        })->count();
+
+                    $dosenPendingProposalCount = \App\Models\FundingProposal::where('status', \App\Models\FundingProposal::STATUS_SUBMITTED)
+                        ->whereHas('ukm', function($uq) {
+                            $uq->where(function($q) {
+                                $q->whereHas('advisors', fn($aq) => $aq->where('users.id', auth()->id()))
+                                  ->orWhere('advisor_id', auth()->id());
+                            });
+                        })->count();
+                @endphp
+
+                <a href="{{ route('dosen.ukms.index') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('dosen.ukms.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('dosen.ukms.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        <span>Daftar UKM Bimbingan</span>
+                    </div>
+                    @if($dosenPendingReviewCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">{{ $dosenPendingReviewCount }}</span>
+                    @else
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-slate-400 bg-slate-100">{{ $dosenGuidedCount }}</span>
+                    @endif
+                </a>
+
+                <a href="{{ route('dosen.funding.index') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('dosen.funding.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('dosen.funding.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Pemeriksaan Usulan RAB</span>
+                    </div>
+                    @if($dosenPendingProposalCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-100 text-teal-900 border border-teal-300">{{ $dosenPendingProposalCount }}</span>
+                    @endif
                 </a>
 
             @else
@@ -259,6 +316,12 @@
                        class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('mahasiswa.facilities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                         <svg class="w-4 h-4 {{ request()->routeIs('mahasiswa.facilities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                         <span>Peminjaman Fasilitas</span>
+                    </a>
+
+                    <a href="{{ route('mahasiswa.finance.index') }}"
+                       class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('mahasiswa.finance.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                        <svg class="w-4 h-4 {{ request()->routeIs('mahasiswa.finance.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        <span>Kas & Iuran Internal</span>
                     </a>
                 @elseif(auth()->user()->accessibleUkm())
                     <!-- Dedicated menu for members & delegated uploaders -->
@@ -414,6 +477,12 @@
                     <span>Rekap Realisasi Akhir Tahun</span>
                 </a>
 
+                <a href="{{ route('admin.activities.index') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('admin.activities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.activities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>Galeri & Foto Kegiatan</span>
+                </a>
+
                 @if(!auth()->user()->isBendahara())
                     <a href="{{ route('admin.ukms.index') }}"
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('admin.ukms.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
@@ -462,6 +531,12 @@
                             <svg class="w-4 h-4 {{ request()->routeIs('admin.users.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                             <span>Manajemen Pengguna</span>
                         </a>
+
+                        <a href="{{ route('roles.index') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('roles.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                            <svg class="w-4 h-4 {{ request()->routeIs('roles.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                            <span>Rekapan Peran &amp; Akses</span>
+                        </a>
                     @endif
                 @endif
 
@@ -474,6 +549,28 @@
                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('dosen.dashboard') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('dosen.dashboard') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                     <span>Dashboard Bimbingan</span>
+                </a>
+
+                <a href="{{ route('dosen.ukms.index') }}"
+                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('dosen.ukms.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('dosen.ukms.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        <span>Daftar UKM Bimbingan</span>
+                    </div>
+                    @if(isset($dosenPendingReviewCount) && $dosenPendingReviewCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">{{ $dosenPendingReviewCount }}</span>
+                    @endif
+                </a>
+
+                <a href="{{ route('dosen.funding.index') }}"
+                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('dosen.funding.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('dosen.funding.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Pemeriksaan Usulan RAB</span>
+                    </div>
+                    @if(isset($dosenPendingProposalCount) && $dosenPendingProposalCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-100 text-teal-900 border border-teal-300">{{ $dosenPendingProposalCount }}</span>
+                    @endif
                 </a>
 
             @else
@@ -552,6 +649,12 @@
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('mahasiswa.facilities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                         <svg class="w-4 h-4 {{ request()->routeIs('mahasiswa.facilities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                         <span>Peminjaman Fasilitas</span>
+                    </a>
+
+                    <a href="{{ route('mahasiswa.finance.index') }}"
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('mahasiswa.finance.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                        <svg class="w-4 h-4 {{ request()->routeIs('mahasiswa.finance.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        <span>Kas & Iuran Internal</span>
                     </a>
                 @elseif(auth()->user()->accessibleUkm())
                     <!-- Dedicated menu for members & delegated uploaders -->
@@ -718,16 +821,22 @@
                     </div>
                 </div>
 
-                <!-- 1-Click Role Switcher for Testing -->
-                <div class="hidden xl:flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl text-xs font-medium border border-slate-200">
-                    <span class="text-slate-500 px-2 font-semibold">Demo Role Switch:</span>
-                    <a href="{{ route('quick-login', 'admin') }}" class="px-2.5 py-1 rounded-lg {{ auth()->user()->isAdmin() ? 'bg-emerald-800 text-white font-bold shadow-xs' : 'hover:bg-white text-slate-700' }} transition">Admin</a>
-                    <a href="{{ route('quick-login', 'dosen') }}" class="px-2.5 py-1 rounded-lg {{ auth()->user()->isLecturer() ? 'bg-amber-600 text-white font-bold shadow-xs' : 'hover:bg-white text-slate-700' }} transition">Dosen</a>
-                    <a href="{{ route('quick-login', 'mahasiswa') }}" class="px-2.5 py-1 rounded-lg {{ auth()->user()->isStudent() ? 'bg-emerald-800 text-white font-bold shadow-xs' : 'hover:bg-white text-slate-700' }} transition">Mahasiswa (Ketua)</a>
+                <!-- 1-Click Role Switcher & Roles Overview (Clean White Theme) -->
+                <div class="hidden xl:flex items-center gap-1.5 p-1 bg-white rounded-xl text-xs font-medium border border-slate-200 shadow-2xs">
+                    <a href="{{ route('roles.index') }}"
+                       class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold flex items-center gap-1 transition"
+                       title="Buka Halaman Rekapan Seluruh 8 Peran">
+                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <span>Rekapan Peran</span>
+                    </a>
+                    <span class="text-slate-300">|</span>
+                    <a href="{{ route('quick-login', 'admin') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->isAdmin() ? 'bg-white text-emerald-800 border-2 border-emerald-600 font-bold shadow-2xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Admin</a>
+                    <a href="{{ route('quick-login', 'dosen') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->isLecturer() ? 'bg-white text-amber-800 border-2 border-amber-600 font-bold shadow-2xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Dosen</a>
+                    <a href="{{ route('quick-login', 'mahasiswa') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->isStudent() ? 'bg-white text-teal-800 border-2 border-teal-600 font-bold shadow-2xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Mahasiswa</a>
                 </div>
 
-                <!-- Web Portal Link -->
-                <a href="{{ route('home') }}" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition inline-flex items-center gap-1.5 border border-slate-200">
+                <!-- Web Portal Link (Clean White) -->
+                <a href="{{ route('home') }}" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 transition inline-flex items-center gap-1.5 border border-slate-200 shadow-2xs">
                     <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     <span class="hidden sm:inline">Portal Publik</span>
                 </a>

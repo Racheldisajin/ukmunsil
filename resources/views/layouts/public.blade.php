@@ -47,6 +47,16 @@
                             <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-emerald-600 to-amber-500 rounded-full"></span>
                         @endif
                     </a>
+                    <a href="{{ route('oprec.index') }}" id="nav-link-oprec"
+                       class="relative py-1 transition {{ request()->routeIs('oprec.*') ? 'text-emerald-800 font-bold' : 'text-slate-600 hover:text-emerald-800' }}">
+                        <span class="inline-flex items-center gap-1.5">
+                            <span>Oprec UKM</span>
+                            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        </span>
+                        @if(request()->routeIs('oprec.*'))
+                            <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-emerald-600 to-amber-500 rounded-full"></span>
+                        @endif
+                    </a>
                     <a href="{{ route('home') }}#kontak-layanan" id="nav-link-kontak"
                        class="relative py-1 transition text-slate-600 hover:text-emerald-800">
                         <span>Kontak & Layanan</span>
@@ -109,6 +119,10 @@
                 <a href="{{ route('facilities.index') }}" id="mobile-nav-link-facilities" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition {{ request()->routeIs('facilities.*') ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/70 shadow-2xs' : 'text-slate-700 hover:bg-slate-50' }}">
                     <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                     <span>Fasilitas & Sarpras</span>
+                </a>
+                <a href="{{ route('oprec.index') }}" id="mobile-nav-link-oprec" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition {{ request()->routeIs('oprec.*') ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/70 shadow-2xs' : 'text-slate-700 hover:bg-slate-50' }}">
+                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                    <span>Oprec UKM (Pendaftaran Baru)</span>
                 </a>
                 <a href="{{ route('home') }}#kontak-layanan" id="mobile-nav-link-kontak" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-700 hover:bg-slate-50">
                     <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>

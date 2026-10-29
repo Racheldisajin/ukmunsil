@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AppNotification;
+use App\Models\ApprovalLog;
 use App\Models\Category;
 use App\Models\Period;
 use App\Models\Ukm;
@@ -10,6 +12,8 @@ use App\Models\UkmPeriodRepresentative;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -38,7 +42,16 @@ class UkmManagementController extends Controller
         $ukms = $query->latest()->paginate(10)->withQueryString();
         $categories = Category::all();
 
-        return view('admin.ukms.index', compact('ukms', 'categories'));
+        $stats = [
+            'total' => Ukm::count(),
+            'active' => Ukm::where('status', Ukm::STATUS_PUBLISHED)->count(),
+            'inactive' => Ukm::where('status', Ukm::STATUS_INACTIVE)->count(),
+            'pending' => Ukm::whereIn('status', [Ukm::STATUS_SUBMITTED_TO_LECTURER, Ukm::STATUS_APPROVED_BY_LECTURER])->count(),
+        ];
+
+        $availableStatuses = Ukm::availableStatuses();
+
+        return view('admin.ukms.index', compact('ukms', 'categories', 'stats', 'availableStatuses'));
     }
 
     /**
@@ -70,7 +83,7 @@ class UkmManagementController extends Controller
             'room_location' => ['nullable', 'string', 'max:100'],
             'email' => ['nullable', 'email', 'max:100'],
             'phone' => ['nullable', 'string', 'max:50'],
-            'status' => ['required', 'in:draft,submitted_to_lecturer,revision_required,approved_by_lecturer,published'],
+            'status' => ['required', 'in:draft,submitted_to_lecturer,revision_required,approved_by_lecturer,published,inactive'],
         ]);
 
         $advisorIds = $request->input('advisor_ids', []);
@@ -153,7 +166,7 @@ class UkmManagementController extends Controller
             'room_location' => ['nullable', 'string', 'max:100'],
             'email' => ['nullable', 'email', 'max:100'],
             'phone' => ['nullable', 'string', 'max:50'],
-            'status' => ['required', 'in:draft,submitted_to_lecturer,revision_required,approved_by_lecturer,published'],
+            'status' => ['required', 'in:draft,submitted_to_lecturer,revision_required,approved_by_lecturer,published,inactive'],
         ]);
 
         $advisorIds = $request->input('advisor_ids', []);
@@ -215,5 +228,146 @@ class UkmManagementController extends Controller
         $ukm->delete();
 
         return redirect()->route('admin.ukms.index')->with('success', "UKM {$name} berhasil dihapus.");
+    }
+
+    /**
+     * Quick toggle UKM status between Published (Active) and Inactive (Disabled).
+     */
+    public function toggleStatus(Request $request, Ukm $ukm): RedirectResponse
+    {
+        $fromStatus = $ukm->status;
+        $toStatus = ($fromStatus === Ukm::STATUS_PUBLISHED)
+            ? Ukm::STATUS_INACTIVE
+            : Ukm::STATUS_PUBLISHED;
+
+        $action = ($toStatus === Ukm::STATUS_PUBLISHED) ? 'admin_activate' : 'admin_deactivate';
+        $note = $request->input('notes') ?: ($toStatus === Ukm::STATUS_PUBLISHED
+            ? 'Diaktifkan kembali oleh Admin Kemahasiswaan.'
+            : 'Dinonaktifkan / dibekukan sementara oleh Admin Kemahasiswaan.');
+
+        DB::transaction(function () use ($ukm, $fromStatus, $toStatus, $action, $note) {
+            $ukm->status = $toStatus;
+            if ($toStatus === Ukm::STATUS_PUBLISHED && ! $ukm->published_at) {
+                $ukm->published_at = now();
+            }
+            $ukm->save();
+
+            ApprovalLog::create([
+                'ukm_id' => $ukm->id,
+                'user_id' => Auth::id(),
+                'from_status' => $fromStatus,
+                'to_status' => $toStatus,
+                'action' => $action,
+                'notes' => $note,
+            ]);
+
+            $isNowActive = $toStatus === Ukm::STATUS_PUBLISHED;
+            $title = $isNowActive
+                ? "Status UKM Diaktifkan: {$ukm->name}"
+                : "Status UKM Dinonaktifkan: {$ukm->name}";
+            $message = $isNowActive
+                ? "Selamat! Status operasional UKM {$ukm->name} telah diaktifkan kembali oleh Admin Kemahasiswaan dan kini tayang di portal publik."
+                : "Status operasional UKM {$ukm->name} telah dinonaktifkan / dibekukan sementara oleh Admin Kemahasiswaan.";
+
+            if ($ukm->leader_id) {
+                AppNotification::send(
+                    $ukm->leader_id,
+                    $title,
+                    $message,
+                    'approval',
+                    route('mahasiswa.dashboard')
+                );
+            }
+
+            $advisors = $ukm->advisors()->exists() ? $ukm->advisors : ($ukm->advisor ? collect([$ukm->advisor]) : collect());
+            foreach ($advisors as $advisor) {
+                AppNotification::send(
+                    $advisor->id,
+                    $title,
+                    $message,
+                    'approval',
+                    route('dosen.dashboard')
+                );
+            }
+        });
+
+        $statusLabel = $toStatus === Ukm::STATUS_PUBLISHED ? 'Dipublikasikan (Aktif)' : 'Non-Aktif / Dibekukan';
+
+        return redirect()->back()->with('success', "Status UKM {$ukm->name} berhasil diubah menjadi {$statusLabel}.");
+    }
+
+    /**
+     * Explicitly assign any status to an UKM with optional evaluation notes.
+     */
+    public function updateStatus(Request $request, Ukm $ukm): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:draft,submitted_to_lecturer,revision_required,approved_by_lecturer,published,inactive'],
+            'admin_notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $fromStatus = $ukm->status;
+        $toStatus = $validated['status'];
+        $notes = $validated['admin_notes'] ?? null;
+
+        if ($fromStatus === $toStatus && $notes === $ukm->admin_notes) {
+            return redirect()->back()->with('info', 'Tidak ada perubahan pada status maupun catatan UKM.');
+        }
+
+        DB::transaction(function () use ($ukm, $fromStatus, $toStatus, $notes) {
+            $ukm->status = $toStatus;
+            $ukm->admin_notes = $notes;
+            if ($toStatus === Ukm::STATUS_PUBLISHED && ! $ukm->published_at) {
+                $ukm->published_at = now();
+            }
+            $ukm->save();
+
+            $action = match ($toStatus) {
+                Ukm::STATUS_PUBLISHED => 'admin_publish',
+                Ukm::STATUS_INACTIVE => 'admin_deactivate',
+                default => 'admin_set_status',
+            };
+
+            ApprovalLog::create([
+                'ukm_id' => $ukm->id,
+                'user_id' => Auth::id(),
+                'from_status' => $fromStatus,
+                'to_status' => $toStatus,
+                'action' => $action,
+                'notes' => $notes ?: 'Status ditetapkan oleh Admin Kemahasiswaan.',
+            ]);
+
+            $availableStatuses = Ukm::availableStatuses();
+            $statusLabel = $availableStatuses[$toStatus]['label'] ?? ucfirst($toStatus);
+
+            $title = "Pembaruan Status UKM: {$ukm->name}";
+            $message = "Admin Kemahasiswaan menetapkan status UKM menjadi '{$statusLabel}'.".($notes ? " Catatan: {$notes}" : '');
+
+            if ($ukm->leader_id) {
+                AppNotification::send(
+                    $ukm->leader_id,
+                    $title,
+                    $message,
+                    'approval',
+                    route('mahasiswa.dashboard')
+                );
+            }
+
+            $advisors = $ukm->advisors()->exists() ? $ukm->advisors : ($ukm->advisor ? collect([$ukm->advisor]) : collect());
+            foreach ($advisors as $advisor) {
+                AppNotification::send(
+                    $advisor->id,
+                    $title,
+                    $message,
+                    'approval',
+                    route('dosen.dashboard')
+                );
+            }
+        });
+
+        $availableStatuses = Ukm::availableStatuses();
+        $statusLabel = $availableStatuses[$toStatus]['label'] ?? ucfirst($toStatus);
+
+        return redirect()->back()->with('success', "Status UKM {$ukm->name} berhasil ditetapkan menjadi {$statusLabel}.");
     }
 }
