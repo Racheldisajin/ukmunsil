@@ -26,11 +26,24 @@ class ReviewController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
+        $activePeriod = Period::where('is_active', true)->first() ?? Period::latest()->first();
+        $allPeriods = Period::orderByDesc('start_year')->get();
+
+        $selectedPeriodId = $request->filled('period_id') ? $request->integer('period_id') : ($activePeriod?->id);
+        $selectedPeriod = Period::find($selectedPeriodId) ?? $activePeriod;
+
         $baseQuery = Ukm::with(['category', 'leader', 'advisors'])
             ->withCount(['members', 'activities'])
-            ->where(function ($q) use ($user) {
-                $q->whereHas('advisors', fn ($advisorQuery) => $advisorQuery->where('users.id', $user->id))
-                    ->orWhere('advisor_id', $user->id);
+            ->where(function ($q) use ($user, $selectedPeriod) {
+                $q->whereHas('advisors', function ($advisorQuery) use ($user, $selectedPeriod) {
+                    $advisorQuery->where('users.id', $user->id);
+                    if ($selectedPeriod) {
+                        $advisorQuery->where(function ($sq) use ($selectedPeriod) {
+                            $sq->where('ukm_advisors.period_id', $selectedPeriod->id)
+                                ->orWhereNull('ukm_advisors.period_id');
+                        });
+                    }
+                })->orWhere('advisor_id', $user->id);
             });
 
         $allGuided = (clone $baseQuery)->get();
@@ -40,18 +53,23 @@ class ReviewController extends Controller
             ->where('status', Ukm::STATUS_SUBMITTED_TO_LECTURER)
             ->get();
 
-        // Pending RAB proposals awaiting Pembina approval
-        $pendingProposals = FundingProposal::with(['ukm', 'activity', 'user'])
+        // Pending RAB proposals awaiting Pembina approval (filtered by period)
+        $pendingProposalsQuery = FundingProposal::with(['ukm', 'activity', 'user'])
             ->whereIn('ukm_id', $supervisedUkmIds)
-            ->where('status', FundingProposal::STATUS_SUBMITTED)
-            ->latest()
-            ->get();
+            ->where('status', FundingProposal::STATUS_SUBMITTED);
 
-        $allProposals = FundingProposal::with(['ukm', 'activity'])
-            ->whereIn('ukm_id', $supervisedUkmIds)
-            ->latest()
-            ->take(6)
-            ->get();
+        if ($selectedPeriod) {
+            $pendingProposalsQuery->where('period_id', $selectedPeriod->id);
+        }
+        $pendingProposals = $pendingProposalsQuery->latest()->get();
+
+        $allProposalsQuery = FundingProposal::with(['ukm', 'activity'])
+            ->whereIn('ukm_id', $supervisedUkmIds);
+
+        if ($selectedPeriod) {
+            $allProposalsQuery->where('period_id', $selectedPeriod->id);
+        }
+        $allProposals = $allProposalsQuery->latest()->take(6)->get();
 
         $stats = [
             'total_guided' => $allGuided->count(),
@@ -85,7 +103,10 @@ class ReviewController extends Controller
             'pendingProposals',
             'allProposals',
             'stats',
-            'status'
+            'status',
+            'activePeriod',
+            'allPeriods',
+            'selectedPeriod'
         ));
     }
 
@@ -97,11 +118,24 @@ class ReviewController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
+        $activePeriod = Period::where('is_active', true)->first() ?? Period::latest()->first();
+        $allPeriods = Period::orderByDesc('start_year')->get();
+
+        $selectedPeriodId = $request->filled('period_id') ? $request->integer('period_id') : ($activePeriod?->id);
+        $selectedPeriod = Period::find($selectedPeriodId) ?? $activePeriod;
+
         $baseQuery = Ukm::with(['category', 'leader', 'advisors'])
             ->withCount(['members', 'activities'])
-            ->where(function ($q) use ($user) {
-                $q->whereHas('advisors', fn ($advisorQuery) => $advisorQuery->where('users.id', $user->id))
-                    ->orWhere('advisor_id', $user->id);
+            ->where(function ($q) use ($user, $selectedPeriod) {
+                $q->whereHas('advisors', function ($advisorQuery) use ($user, $selectedPeriod) {
+                    $advisorQuery->where('users.id', $user->id);
+                    if ($selectedPeriod) {
+                        $advisorQuery->where(function ($sq) use ($selectedPeriod) {
+                            $sq->where('ukm_advisors.period_id', $selectedPeriod->id)
+                                ->orWhereNull('ukm_advisors.period_id');
+                        });
+                    }
+                })->orWhere('advisor_id', $user->id);
             });
 
         $allGuided = (clone $baseQuery)->get();
@@ -139,7 +173,15 @@ class ReviewController extends Controller
             'revision' => $allGuided->where('status', Ukm::STATUS_REVISION_REQUIRED)->count(),
         ];
 
-        return view('dosen.ukms.index', compact('ukms', 'categories', 'counts', 'status'));
+        return view('dosen.ukms.index', compact(
+            'ukms',
+            'categories',
+            'counts',
+            'status',
+            'activePeriod',
+            'allPeriods',
+            'selectedPeriod'
+        ));
     }
 
     /**
@@ -150,14 +192,31 @@ class ReviewController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        $supervisedUkmIds = Ukm::where(function ($q) use ($user) {
-            $q->whereHas('advisors', fn ($advisorQuery) => $advisorQuery->where('users.id', $user->id))
-                ->orWhere('advisor_id', $user->id);
+        $activePeriod = Period::where('is_active', true)->first() ?? Period::latest()->first();
+        $allPeriods = Period::orderByDesc('start_year')->get();
+
+        $selectedPeriodId = $request->filled('period_id') ? $request->integer('period_id') : ($activePeriod?->id);
+        $selectedPeriod = Period::find($selectedPeriodId) ?? $activePeriod;
+
+        $supervisedUkmIds = Ukm::where(function ($q) use ($user, $selectedPeriod) {
+            $q->whereHas('advisors', function ($advisorQuery) use ($user, $selectedPeriod) {
+                $advisorQuery->where('users.id', $user->id);
+                if ($selectedPeriod) {
+                    $advisorQuery->where(function ($sq) use ($selectedPeriod) {
+                        $sq->where('ukm_advisors.period_id', $selectedPeriod->id)
+                            ->orWhereNull('ukm_advisors.period_id');
+                    });
+                }
+            })->orWhere('advisor_id', $user->id);
         })->pluck('id');
 
         $query = FundingProposal::with(['ukm.category', 'activity', 'user'])
             ->whereIn('ukm_id', $supervisedUkmIds)
             ->latest();
+
+        if ($selectedPeriod) {
+            $query->where('period_id', $selectedPeriod->id);
+        }
 
         $status = $request->query('status', 'all');
         if ($status && $status !== 'all') {
@@ -175,18 +234,30 @@ class ReviewController extends Controller
 
         $proposals = $query->paginate(10)->withQueryString();
 
+        $countQuery = FundingProposal::whereIn('ukm_id', $supervisedUkmIds);
+        if ($selectedPeriod) {
+            $countQuery->where('period_id', $selectedPeriod->id);
+        }
+
         $counts = [
-            'all' => FundingProposal::whereIn('ukm_id', $supervisedUkmIds)->count(),
-            'pending' => FundingProposal::whereIn('ukm_id', $supervisedUkmIds)->where('status', FundingProposal::STATUS_SUBMITTED)->count(),
-            'approved' => FundingProposal::whereIn('ukm_id', $supervisedUkmIds)->whereIn('status', [
+            'all' => (clone $countQuery)->count(),
+            'pending' => (clone $countQuery)->where('status', FundingProposal::STATUS_SUBMITTED)->count(),
+            'approved' => (clone $countQuery)->whereIn('status', [
                 FundingProposal::STATUS_REVIEWED_BY_LECTURER,
                 FundingProposal::STATUS_APPROVED_BY_ADMIN,
                 FundingProposal::STATUS_COMPLETED,
             ])->count(),
-            'revision' => FundingProposal::whereIn('ukm_id', $supervisedUkmIds)->where('status', FundingProposal::STATUS_REVISION_REQUIRED)->count(),
+            'revision' => (clone $countQuery)->where('status', FundingProposal::STATUS_REVISION_REQUIRED)->count(),
         ];
 
-        return view('dosen.funding.index', compact('proposals', 'counts', 'status'));
+        return view('dosen.funding.index', compact(
+            'proposals',
+            'counts',
+            'status',
+            'activePeriod',
+            'allPeriods',
+            'selectedPeriod'
+        ));
     }
 
     /**
@@ -197,11 +268,11 @@ class ReviewController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        if (! $ukm->hasAdvisor($user)) {
-            return redirect()->route('dosen.dashboard')->with('error', 'Anda bukan dosen pembimbing dari UKM ini.');
-        }
-
         $activePeriod = Period::where('is_active', true)->first() ?? Period::latest()->first();
+
+        if (! $ukm->hasAdvisor($user, $activePeriod)) {
+            return redirect()->route('dosen.dashboard')->with('error', 'Akses dibatasi. Anda bukan dosen pembimbing dari UKM ini pada periode aktif.');
+        }
 
         $members = $ukm->members()
             ->when($activePeriod, fn ($q) => $q->where('period_id', $activePeriod->id))
@@ -223,8 +294,10 @@ class ReviewController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        if (! $ukm->hasAdvisor($user)) {
-            abort(403, 'Akses tidak sah.');
+        $activePeriod = Period::where('is_active', true)->first() ?? Period::latest()->first();
+
+        if (! $ukm->hasAdvisor($user, $activePeriod)) {
+            abort(403, 'Akses tidak sah. Anda bukan pembina UKM ini pada periode aktif.');
         }
 
         if ($ukm->status !== Ukm::STATUS_SUBMITTED_TO_LECTURER) {
@@ -285,8 +358,10 @@ class ReviewController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        if (! $ukm->hasAdvisor($user)) {
-            abort(403, 'Akses tidak sah.');
+        $activePeriod = Period::where('is_active', true)->first() ?? Period::latest()->first();
+
+        if (! $ukm->hasAdvisor($user, $activePeriod)) {
+            abort(403, 'Akses tidak sah. Anda bukan pembina UKM ini pada periode aktif.');
         }
 
         $request->validate([
@@ -338,25 +413,25 @@ class ReviewController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        if (! $proposal->ukm->hasAdvisor($user)) {
-            return redirect()->route('dosen.dashboard')->with('error', 'Anda bukan dosen pembimbing dari UKM ini.');
+        if (! $proposal->ukm->hasAdvisor($user, $proposal->period)) {
+            return redirect()->route('dosen.dashboard')->with('error', 'Akses dibatasi. Anda bukan dosen pembimbing dari UKM ini untuk periode usulan tersebut.');
         }
 
-        $proposal->load(['ukm', 'activity', 'user', 'receipts']);
+        $proposal->load(['ukm', 'activity', 'user', 'receipts', 'period']);
 
         return view('dosen.funding.show', compact('proposal'));
     }
 
     /**
-     * Pembina menyetujui proposal RAB dan meneruskannya ke Operator Kemahasiswaan.
+     * Pembina menyetujui proposal RAB dan meneruskannya ke Ketua Kemahasiswaan.
      */
     public function approveProposal(Request $request, FundingProposal $proposal): RedirectResponse
     {
         /** @var User $user */
         $user = Auth::user();
 
-        if (! $proposal->ukm->hasAdvisor($user)) {
-            abort(403, 'Akses tidak sah.');
+        if (! $proposal->ukm->hasAdvisor($user, $proposal->period)) {
+            abort(403, 'Akses tidak sah. Anda bukan dosen pembimbing dari UKM ini untuk periode usulan tersebut.');
         }
 
         if ($proposal->status !== FundingProposal::STATUS_SUBMITTED) {
@@ -408,8 +483,8 @@ class ReviewController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        if (! $proposal->ukm->hasAdvisor($user)) {
-            abort(403, 'Akses tidak sah.');
+        if (! $proposal->ukm->hasAdvisor($user, $proposal->period)) {
+            abort(403, 'Akses tidak sah. Anda bukan dosen pembimbing dari UKM ini untuk periode usulan tersebut.');
         }
 
         $request->validate([

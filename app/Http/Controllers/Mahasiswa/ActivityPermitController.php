@@ -1,0 +1,293 @@
+<?php
+
+namespace App\Http\Controllers\Mahasiswa;
+
+use App\Http\Controllers\Controller;
+use App\Models\Activity;
+use App\Models\ActivityPermit;
+use App\Models\AppNotification;
+use App\Models\Period;
+use App\Models\Ukm;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class ActivityPermitController extends Controller
+{
+    /**
+     * Display list of SIK (Surat Izin Kegiatan) for the UKM or student applicant.
+     */
+    public function index(Request $request): View
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $ukm = $user->activeRepresentedUkm();
+
+        $query = ActivityPermit::with(['ukm', 'user', 'activity', 'reviewer']);
+
+        if ($ukm) {
+            $query->where(function ($q) use ($user, $ukm) {
+                $q->where('ukm_id', $ukm->id)
+                    ->orWhere('user_id', $user->id);
+            });
+        } else {
+            $query->where('user_id', $user->id);
+        }
+
+        if ($request->filled('type') && in_array($request->type, [ActivityPermit::TYPE_INTERNAL, ActivityPermit::TYPE_EXTERNAL])) {
+            $query->where('type', $request->type);
+        }
+
+        if ($request->filled('status') && in_array($request->status, [
+            ActivityPermit::STATUS_PENDING,
+            ActivityPermit::STATUS_APPROVED,
+            ActivityPermit::STATUS_REJECTED,
+            ActivityPermit::STATUS_COMPLETED,
+            ActivityPermit::STATUS_CANCELLED,
+        ])) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('q')) {
+            $search = $request->q;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('permit_number', 'like', "%{$search}%")
+                    ->orWhere('location', 'like', "%{$search}%")
+                    ->orWhere('person_in_charge_name', 'like', "%{$search}%")
+                    ->orWhere('organizer_name', 'like', "%{$search}%");
+            });
+        }
+
+        $permits = $query->latest()->paginate(10)->withQueryString();
+
+        $statsQuery = ActivityPermit::query();
+        if ($ukm) {
+            $statsQuery->where(function ($q) use ($user, $ukm) {
+                $q->where('ukm_id', $ukm->id)
+                    ->orWhere('user_id', $user->id);
+            });
+        } else {
+            $statsQuery->where('user_id', $user->id);
+        }
+
+        $stats = [
+            'total' => (clone $statsQuery)->count(),
+            'pending' => (clone $statsQuery)->where('status', ActivityPermit::STATUS_PENDING)->count(),
+            'approved' => (clone $statsQuery)->where('status', ActivityPermit::STATUS_APPROVED)->count(),
+            'internal' => (clone $statsQuery)->where('type', ActivityPermit::TYPE_INTERNAL)->count(),
+            'external' => (clone $statsQuery)->where('type', ActivityPermit::TYPE_EXTERNAL)->count(),
+        ];
+
+        return view('mahasiswa.permits.index', compact('ukm', 'permits', 'stats'));
+    }
+
+    /**
+     * Show form to submit new SIK.
+     */
+    public function create(Request $request): View
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $ukm = $user->activeRepresentedUkm();
+        $allUkms = Ukm::where('is_active', true)->orderBy('name')->get(['id', 'name']);
+
+        $upcomingActivities = $ukm
+            ? Activity::where('ukm_id', $ukm->id)
+                ->where('end_date', '>=', now()->startOfDay())
+                ->orderBy('start_date')
+                ->get()
+            : collect();
+
+        $defaultType = $request->query('type', ActivityPermit::TYPE_INTERNAL);
+
+        return view('mahasiswa.permits.create', compact('ukm', 'allUkms', 'upcomingActivities', 'defaultType'));
+    }
+
+    /**
+     * Store new SIK submission.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $representedUkm = $user->activeRepresentedUkm();
+
+        $validated = $request->validate([
+            'organizer_type' => ['nullable', 'in:my_ukm,ukm,non_ukm,kepanitiaan,ormawa_lain'],
+            'ukm_id' => ['nullable', 'exists:ukms,id'],
+            'organizer_name' => ['nullable', 'string', 'max:255'],
+            'type' => ['required', 'in:internal,external'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'activity_id' => ['nullable', 'exists:activities,id'],
+            'location' => ['required', 'string', 'max:255'],
+            'start_date' => ['required', 'date'],
+            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+            'start_time' => ['nullable', 'string', 'max:10'],
+            'end_time' => ['nullable', 'string', 'max:10'],
+            'participant_count' => ['required', 'integer', 'min:1'],
+            'target_audience' => ['nullable', 'string', 'max:255'],
+            'person_in_charge_name' => ['required', 'string', 'max:255'],
+            'person_in_charge_nim' => ['nullable', 'string', 'max:50'],
+            'person_in_charge_phone' => ['required', 'string', 'max:30'],
+            'proposal_file' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
+            'cover_letter_file' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
+            'external_invitation_file' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
+        ]);
+
+        $proposalPath = null;
+        if ($request->hasFile('proposal_file')) {
+            $proposalPath = $request->file('proposal_file')->store('permits/proposals', 'public');
+        }
+
+        $coverLetterPath = null;
+        if ($request->hasFile('cover_letter_file')) {
+            $coverLetterPath = $request->file('cover_letter_file')->store('permits/letters', 'public');
+        }
+
+        $externalInvitationPath = null;
+        if ($request->hasFile('external_invitation_file')) {
+            $externalInvitationPath = $request->file('external_invitation_file')->store('permits/invitations', 'public');
+        }
+
+        $activePeriod = Period::where('is_active', true)->first();
+
+        $ukmId = null;
+        $organizerName = null;
+        $organizerType = $validated['organizer_type'] ?? ($representedUkm ? 'my_ukm' : 'non_ukm');
+
+        if ($organizerType === 'my_ukm' && $representedUkm) {
+            $ukmId = $representedUkm->id;
+            $organizerName = $representedUkm->name;
+            $organizerType = ActivityPermit::ORGANIZER_UKM;
+        } elseif ($organizerType === 'ukm' && ! empty($validated['ukm_id'])) {
+            $selectedUkm = Ukm::find($validated['ukm_id']);
+            $ukmId = $selectedUkm?->id;
+            $organizerName = $selectedUkm?->name;
+            $organizerType = ActivityPermit::ORGANIZER_UKM;
+        } else {
+            $ukmId = null;
+            $organizerName = $validated['organizer_name'] ?? ($representedUkm?->name ?? 'Non-UKM / Lembaga Mahasiswa');
+        }
+
+        $permit = ActivityPermit::create([
+            'ukm_id' => $ukmId,
+            'organizer_name' => $organizerName,
+            'organizer_type' => $organizerType,
+            'period_id' => $activePeriod?->id,
+            'user_id' => $user->id,
+            'activity_id' => $validated['activity_id'] ?? null,
+            'type' => $validated['type'],
+            'title' => $validated['title'],
+            'description' => $validated['description'] ?? null,
+            'location' => $validated['location'],
+            'start_date' => $validated['start_date'],
+            'end_date' => $validated['end_date'],
+            'start_time' => $validated['start_time'] ?? null,
+            'end_time' => $validated['end_time'] ?? null,
+            'participant_count' => $validated['participant_count'],
+            'target_audience' => $validated['target_audience'] ?? null,
+            'person_in_charge_name' => $validated['person_in_charge_name'],
+            'person_in_charge_nim' => $validated['person_in_charge_nim'] ?? null,
+            'person_in_charge_phone' => $validated['person_in_charge_phone'],
+            'proposal_file' => $proposalPath,
+            'cover_letter_file' => $coverLetterPath,
+            'external_invitation_file' => $externalInvitationPath,
+            'status' => ActivityPermit::STATUS_PENDING,
+        ]);
+
+        // Send notification to Kemahasiswaan administrators
+        $admins = User::whereIn('role', [User::ROLE_ADMIN, User::ROLE_OPERATOR])->get();
+        $organizerText = $permit->organizer_display;
+        foreach ($admins as $admin) {
+            AppNotification::create([
+                'user_id' => $admin->id,
+                'type' => 'sik_submission',
+                'title' => 'Permohonan SIK Baru',
+                'message' => "Pengajuan SIK {$permit->getTypeBadge()['label']}: '{$permit->title}' dari {$organizerText} menunggu peninjauan.",
+                'data' => [
+                    'permit_id' => $permit->id,
+                    'ukm_id' => $permit->ukm_id,
+                    'type' => $permit->type,
+                ],
+            ]);
+        }
+
+        return redirect()->route('mahasiswa.permits.show', $permit->id)
+            ->with('success', 'Permohonan SIK berhasil diajukan dan sedang menunggu peninjauan dari Biro Kemahasiswaan.');
+    }
+
+    /**
+     * Show detail of an SIK.
+     */
+    public function show(ActivityPermit $permit): View|RedirectResponse
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $ukm = $user->activeRepresentedUkm();
+
+        $canAccess = ($permit->user_id === $user->id) || ($ukm && $permit->ukm_id === $ukm->id);
+
+        if (! $canAccess) {
+            return redirect()->route('mahasiswa.permits.index')
+                ->with('error', 'Anda tidak memiliki hak akses untuk melihat permohonan SIK ini.');
+        }
+
+        $permit->load(['ukm', 'user', 'activity', 'reviewer']);
+
+        return view('mahasiswa.permits.show', compact('ukm', 'permit'));
+    }
+
+    /**
+     * Cancel a pending SIK.
+     */
+    public function cancel(ActivityPermit $permit): RedirectResponse
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $ukm = $user->activeRepresentedUkm();
+
+        $canAccess = ($permit->user_id === $user->id) || ($ukm && $permit->ukm_id === $ukm->id);
+
+        if (! $canAccess) {
+            return redirect()->route('mahasiswa.permits.index')
+                ->with('error', 'Akses ditolak.');
+        }
+
+        if (! $permit->isPending()) {
+            return redirect()->route('mahasiswa.permits.show', $permit->id)
+                ->with('error', 'Hanya permohonan SIK yang masih berstatus menunggu peninjauan yang dapat dibatalkan.');
+        }
+
+        $permit->update([
+            'status' => ActivityPermit::STATUS_CANCELLED,
+            'admin_notes' => 'Dibatalkan oleh pihak pemohon/penyelenggara pada '.now()->translatedFormat('d F Y H:i'),
+        ]);
+
+        return redirect()->route('mahasiswa.permits.index')
+            ->with('success', 'Permohonan SIK berhasil dibatalkan.');
+    }
+
+    /**
+     * Printable view of official SIK.
+     */
+    public function printSlip(ActivityPermit $permit): View|RedirectResponse
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $ukm = $user->activeRepresentedUkm();
+
+        $canAccess = ($permit->user_id === $user->id) || ($ukm && $permit->ukm_id === $ukm->id);
+
+        if (! $canAccess) {
+            return redirect()->route('mahasiswa.permits.index')
+                ->with('error', 'Akses ditolak.');
+        }
+
+        $permit->load(['ukm', 'user', 'activity', 'reviewer']);
+
+        return view('mahasiswa.permits.print', compact('ukm', 'permit'));
+    }
+}

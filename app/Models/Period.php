@@ -38,6 +38,14 @@ class Period extends Model
     }
 
     /**
+     * Get the currently active period.
+     */
+    public static function getActivePeriod(): ?self
+    {
+        return self::where('is_active', true)->first();
+    }
+
+    /**
      * Get members associated with this period.
      */
     public function organizationMembers(): HasMany

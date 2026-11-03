@@ -52,6 +52,8 @@ class FundingProposal extends Model
 
     public const STATUS_APPROVED_BY_KATIM = 'approved_by_katim';
 
+    public const STATUS_REVIEWED_BY_KATIM = 'approved_by_katim';
+
     public const STATUS_APPROVED_BY_ADMIN = 'approved_by_admin';
 
     public const STATUS_APPROVED_BY_WR3 = 'approved_by_admin';

@@ -20,6 +20,10 @@ class UserController extends Controller
      */
     public function index(Request $request): View
     {
+        if (! Auth::user()?->canManageUsers()) {
+            abort(403, 'Akses dibatasi. Pengelolaan akun pengguna hanya dapat dilakukan oleh Super Administrator.');
+        }
+
         $role = $request->query('role');
         $query = User::with(['ukmAsLeader', 'ukmsAsAdvisor', 'advisedUkms']);
 
@@ -79,6 +83,10 @@ class UserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if (! Auth::user()?->canManageUsers()) {
+            abort(403, 'Akses dibatasi. Hanya Super Administrator yang berwenang menambahkan pengguna baru.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
@@ -140,6 +148,10 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user): RedirectResponse
     {
+        if (! Auth::user()?->canManageUsers()) {
+            abort(403, 'Akses dibatasi. Hanya Super Administrator yang berwenang mengubah data akun pengguna.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email,'.$user->id],
@@ -220,6 +232,10 @@ class UserController extends Controller
      */
     public function destroy(User $user): RedirectResponse
     {
+        if (! Auth::user()?->canManageUsers()) {
+            abort(403, 'Akses dibatasi. Hanya Super Administrator yang berwenang menghapus akun pengguna.');
+        }
+
         if ($user->id === Auth::id()) {
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
         }

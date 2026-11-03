@@ -61,6 +61,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user is Super Administrator (Admin Kemahasiswaan full privilege)
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    /**
      * Check if user is operator kemahasiswaan
      */
     public function isOperator(): bool
@@ -197,8 +205,17 @@ class User extends Authenticatable
 
     /**
      * Check if user can manage users and system accounts.
+     * Strictly restricted to Super Administrator only (Operator cannot manage users).
      */
     public function canManageUsers(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    /**
+     * Check if user can add, delete, and manage digital archives (Dokumen Ormawa, Foto Kegiatan, Arsip Periode).
+     */
+    public function canManageArchives(): bool
     {
         return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_OPERATOR], true);
     }
@@ -212,19 +229,19 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user can evaluate and approve RAB at Katim Kemahasiswaan stage.
+     * Check if user can evaluate and approve RAB at Katim Kemahasiswaan stage (Tahap 2).
      */
     public function canApproveKatim(): bool
     {
-        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_OPERATOR, self::ROLE_KATIM], true);
+        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_KATIM], true);
     }
 
     /**
-     * Check if user can review and grant final approval at WR 3 stage.
+     * Check if user can review and grant final approval at WR 3 stage (Tahap 3).
      */
     public function canApproveWr3(): bool
     {
-        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_OPERATOR, self::ROLE_WR3], true);
+        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_WR3], true);
     }
 
     /**
@@ -260,16 +277,27 @@ class User extends Authenticatable
     }
 
     /**
-     * Get UKMs advised by this lecturer
+     * Get UKMs advised by this lecturer (with pivot period_id).
      */
-    public function advisedUkms(): BelongsToMany
+    public function advisedUkms(?Period $period = null): BelongsToMany
     {
-        return $this->belongsToMany(Ukm::class, 'ukm_advisors', 'user_id', 'ukm_id')->withTimestamps();
+        $relation = $this->belongsToMany(Ukm::class, 'ukm_advisors', 'user_id', 'ukm_id')
+            ->withPivot('period_id')
+            ->withTimestamps();
+
+        if ($period) {
+            $relation->where(function ($q) use ($period) {
+                $q->where('ukm_advisors.period_id', $period->id)
+                    ->orWhereNull('ukm_advisors.period_id');
+            });
+        }
+
+        return $relation;
     }
 
-    public function ukmsAsAdvisor(): BelongsToMany
+    public function ukmsAsAdvisor(?Period $period = null): BelongsToMany
     {
-        return $this->advisedUkms();
+        return $this->advisedUkms($period);
     }
 
     /**
@@ -318,6 +346,14 @@ class User extends Authenticatable
     public function facilityBookings(): HasMany
     {
         return $this->hasMany(FacilityBooking::class);
+    }
+
+    /**
+     * Get SIK activity permits submitted by this user
+     */
+    public function activityPermits(): HasMany
+    {
+        return $this->hasMany(ActivityPermit::class)->latest();
     }
 
     /**
@@ -633,41 +669,49 @@ class User extends Authenticatable
                 self::ROLE_WR3 => [
                     'title' => 'Wakil Rektor 3 (Bidang Kemahasiswaan & Alumni)',
                     'short_badge' => 'WAKIL REKTOR 3',
-                    'position' => 'Pimpinan Universitas / Pengarah Ormawa',
+                    'position' => 'Pimpinan Universitas / Disposisi Akhir',
                     'badge_classes' => 'bg-purple-100 text-purple-900 border-purple-300',
                     'dot_class' => 'bg-purple-600',
-                    'permissions_summary' => 'Monitoring Eksekutif, Kebijakan Kemahasiswaan & Laporan Realisasi Anggaran Tahunan',
+                    'permissions_summary' => 'Disposisi Akhir Pencairan Dana, Pengawasan Eksekutif & Laporan Realisasi Tahunan',
                 ],
                 self::ROLE_KATIM => [
                     'title' => 'Ketua Tim Kemahasiswaan Universitas',
                     'short_badge' => 'KATIM KEMAHASISWAAN',
-                    'position' => 'Koordinator Kemahasiswaan Universitas',
-                    'badge_classes' => 'bg-teal-100 text-teal-900 border-teal-300',
-                    'dot_class' => 'bg-teal-600',
-                    'permissions_summary' => 'Monitoring Program Kerja, Monev Ormawa & Rekap Realisasi Akhir Tahun',
+                    'position' => 'Koordinator Kemahasiswaan / Evaluasi Tahap 2',
+                    'badge_classes' => 'bg-indigo-100 text-indigo-900 border-indigo-300',
+                    'dot_class' => 'bg-indigo-600',
+                    'permissions_summary' => 'Evaluasi & Persetujuan Tahap 2 RAB, Monitoring Program Kerja & Supervisi Ormawa',
                 ],
                 self::ROLE_BENDAHARA => [
-                    'title' => 'Bendahara Universitas (Pengawas Anggaran)',
-                    'short_badge' => 'BENDAHARA UNIV',
-                    'position' => 'Pengelolaan & Audit Keuangan Universitas',
-                    'badge_classes' => 'bg-amber-100 text-amber-900 border-amber-300',
-                    'dot_class' => 'bg-amber-600',
-                    'permissions_summary' => 'Audit Dana Bantuan UKM, Verifikasi Kuitansi LPJ & Rekapitulasi Realisasi Akhir Tahun',
+                    'title' => 'Bendahara Universitas (PIC Pelaporan Kegiatan & Realisasi)',
+                    'short_badge' => 'BENDAHARA (PIC LAPORAN)',
+                    'position' => 'PIC Pelaporan Kegiatan & Audit SPJ/LPJ',
+                    'badge_classes' => 'bg-blue-100 text-blue-900 border-blue-300',
+                    'dot_class' => 'bg-blue-600',
+                    'permissions_summary' => 'Penanggung Jawab Utama Pelaporan Kegiatan Ormawa: Verifikasi LPJ, Kuitansi SPJ Pembelanjaan, Audit Bukti Dokumentasi Kegiatan, & Laporan Realisasi Anggaran Tahunan',
                 ],
-                self::ROLE_OPERATOR, self::ROLE_ADMIN => [
+                self::ROLE_OPERATOR => [
                     'title' => 'Operator Kemahasiswaan Universitas',
                     'short_badge' => 'OPERATOR KEMAHASISWAAN',
-                    'position' => 'Operator Pengelola Sistem & Verifikasi Ormawa',
+                    'position' => 'Operator Data & Pagu Kemahasiswaan',
+                    'badge_classes' => 'bg-cyan-100 text-cyan-900 border-cyan-300',
+                    'dot_class' => 'bg-cyan-600',
+                    'permissions_summary' => 'Verifikasi Usulan Baru, Rasionalisasi Pagu Anggaran, Sarpras Kampus, dan Master Kategori/Periode',
+                ],
+                self::ROLE_ADMIN => [
+                    'title' => 'Administrator Sistem Kemahasiswaan',
+                    'short_badge' => 'ADMIN KEMAHASISWAAN',
+                    'position' => 'Super Admin & Validasi Publikasi',
                     'badge_classes' => 'bg-emerald-100 text-emerald-900 border-emerald-300',
                     'dot_class' => 'bg-emerald-600',
-                    'permissions_summary' => 'Verifikasi & Penetapan Nominal Anggaran RAB, Validasi Ormawa, dan Verifikasi LPJ',
+                    'permissions_summary' => 'Akses Penuh: Kelola Status Aktif/Non-aktif UKM, Manajemen Akun Pengguna, Master Data, dan Validasi Publikasi',
                 ],
                 self::ROLE_DOSEN, self::ROLE_PEMBINA => [
                     'title' => 'Dosen Pembimbing / Pembina UKM',
-                    'short_badge' => 'PEMBINA UKM',
+                    'short_badge' => 'DOSEN PEMBIMBING',
                     'position' => 'Pembina Unit Kegiatan Mahasiswa',
-                    'badge_classes' => 'bg-blue-100 text-blue-900 border-blue-300',
-                    'dot_class' => 'bg-blue-600',
+                    'badge_classes' => 'bg-amber-100 text-amber-900 border-amber-300',
+                    'dot_class' => 'bg-amber-600',
                     'permissions_summary' => 'Persetujuan Tahap 1 Usulan RAB, Bimbingan Program Kerja & Pengawasan LPJ',
                 ],
                 default => [

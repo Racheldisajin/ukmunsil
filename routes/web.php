@@ -1,9 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityManagementController as AdminActivityController;
+use App\Http\Controllers\Admin\ActivityPermitManagementController as AdminPermitController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\FacilityManagementController as AdminFacilityController;
+use App\Http\Controllers\Admin\DocumentManagementController as AdminDocumentController;
 use App\Http\Controllers\Admin\FundingController as AdminFundingController;
 use App\Http\Controllers\Admin\PeriodController as AdminPeriodController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -13,9 +14,9 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dosen\ReviewController as DosenReviewController;
 use App\Http\Controllers\Mahasiswa\ActivityController as MahasiswaActivityController;
+use App\Http\Controllers\Mahasiswa\ActivityPermitController as MahasiswaPermitController;
 use App\Http\Controllers\Mahasiswa\ApplicantController as MahasiswaApplicantController;
 use App\Http\Controllers\Mahasiswa\DocumentController as MahasiswaDocumentController;
-use App\Http\Controllers\Mahasiswa\FacilityBookingController as MahasiswaFacilityController;
 use App\Http\Controllers\Mahasiswa\FinanceController as MahasiswaFinanceController;
 use App\Http\Controllers\Mahasiswa\FundingController as MahasiswaFundingController;
 use App\Http\Controllers\Mahasiswa\StructureController as MahasiswaStructureController;
@@ -35,7 +36,8 @@ Route::get('/ukm/{slug}', [PublicController::class, 'ukmDetail'])->name('ukm.sho
 Route::post('/ukm/{slug}/apply', [PublicController::class, 'applyUkm'])->name('ukm.apply');
 Route::get('/event', [PublicController::class, 'activities'])->name('events.index');
 Route::get('/kegiatan', [PublicController::class, 'activities'])->name('activities.index');
-Route::get('/fasilitas', [PublicController::class, 'facilitiesSchedule'])->name('facilities.index');
+Route::get('/sik/verifikasi/{permitNumber?}', [PublicController::class, 'verifyPermit'])->name('sik.verify');
+Route::get('/fasilitas', fn () => redirect()->route('sik.verify'))->name('facilities.index');
 Route::get('/oprec', [PublicController::class, 'oprecIndex'])->name('oprec.index');
 Route::get('/oprec/cek-status', [PublicController::class, 'checkApplicantStatus'])->name('oprec.check-status');
 Route::get('/oprec/{slug}', [PublicController::class, 'oprecDetail'])->name('oprec.show');
@@ -117,13 +119,17 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::post('/funding/{proposal}/receipts', [MahasiswaFundingController::class, 'storeReceipt'])->name('funding.receipts.store');
         Route::post('/funding/{proposal}/lpj', [MahasiswaFundingController::class, 'submitLpj'])->name('funding.lpj');
 
-        // Peminjaman Sarana & Prasarana Kampus (Anti-Bentrok)
-        Route::get('/facilities', [MahasiswaFacilityController::class, 'index'])->name('facilities.index');
-        Route::get('/facilities/create', [MahasiswaFacilityController::class, 'create'])->name('facilities.create');
-        Route::post('/facilities', [MahasiswaFacilityController::class, 'store'])->name('facilities.store');
-        Route::get('/facilities/{booking}', [MahasiswaFacilityController::class, 'show'])->name('facilities.show');
-        Route::post('/facilities/{booking}/cancel', [MahasiswaFacilityController::class, 'cancel'])->name('facilities.cancel');
-        Route::get('/facilities/{booking}/print', [MahasiswaFacilityController::class, 'printSlip'])->name('facilities.print');
+        // Pengajuan & Manajemen SIK (Surat Izin Kegiatan) - Internal & External
+        Route::get('/sik', [MahasiswaPermitController::class, 'index'])->name('permits.index');
+        Route::get('/sik/ajukan', [MahasiswaPermitController::class, 'create'])->name('permits.create');
+        Route::post('/sik', [MahasiswaPermitController::class, 'store'])->name('permits.store');
+        Route::get('/sik/{permit}', [MahasiswaPermitController::class, 'show'])->name('permits.show');
+        Route::post('/sik/{permit}/batal', [MahasiswaPermitController::class, 'cancel'])->name('permits.cancel');
+        Route::get('/sik/{permit}/cetak', [MahasiswaPermitController::class, 'printSlip'])->name('permits.print');
+
+        // Legacy facility aliases
+        Route::get('/facilities', fn () => redirect()->route('mahasiswa.permits.index'))->name('facilities.index');
+        Route::get('/facilities/create', fn () => redirect()->route('mahasiswa.permits.create'))->name('facilities.create');
 
         // Buku Kas & Iuran Internal UKM (Manajemen Keuangan Bendahara)
         Route::get('/finance', [MahasiswaFinanceController::class, 'index'])->name('finance.index');
@@ -225,14 +231,23 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/activities/photos/{photo}/download', [AdminActivityController::class, 'downloadPhoto'])->name('activities.photos.download');
         Route::delete('/activities/{activity}/photos/{photo}', [AdminActivityController::class, 'destroyPhoto'])->name('activities.photos.destroy');
 
-        // Pengelolaan Fasilitas & Verifikasi Peminjaman Sarpras Kampus
-        Route::get('/facilities/bookings', [AdminFacilityController::class, 'bookings'])->name('facilities.bookings');
-        Route::post('/facilities/bookings/{booking}/approve', [AdminFacilityController::class, 'approve'])->name('facilities.approve');
-        Route::post('/facilities/bookings/{booking}/reject', [AdminFacilityController::class, 'reject'])->name('facilities.reject');
-        Route::post('/facilities/bookings/{booking}/complete', [AdminFacilityController::class, 'complete'])->name('facilities.complete');
-        Route::get('/facilities', [AdminFacilityController::class, 'index'])->name('facilities.index');
-        Route::post('/facilities', [AdminFacilityController::class, 'storeFacility'])->name('facilities.store');
-        Route::put('/facilities/{facility}', [AdminFacilityController::class, 'updateFacility'])->name('facilities.update');
-        Route::post('/facilities/{facility}/toggle', [AdminFacilityController::class, 'toggleFacilityStatus'])->name('facilities.toggle');
-        Route::delete('/facilities/{facility}', [AdminFacilityController::class, 'destroyFacility'])->name('facilities.destroy');
+        // Arsip Dokumen Digital Ormawa (SK, AD/ART, Surat Keputusan, Proposal, LPJ) - Tambah & Hapus Arsip
+        Route::get('/documents', [AdminDocumentController::class, 'index'])->name('documents.index');
+        Route::post('/documents', [AdminDocumentController::class, 'store'])->name('documents.store');
+        Route::delete('/documents/{document}', [AdminDocumentController::class, 'destroy'])->name('documents.destroy');
+        Route::get('/documents/{document}/download', [AdminDocumentController::class, 'download'])->name('documents.download');
+
+        // Manajemen SIK (Surat Izin Kegiatan) & Telaah Kemahasiswaan (Internal & External)
+        Route::get('/sik', [AdminPermitController::class, 'index'])->name('permits.index');
+        Route::get('/sik/tambah', [AdminPermitController::class, 'create'])->name('permits.create');
+        Route::post('/sik', [AdminPermitController::class, 'store'])->name('permits.store');
+        Route::get('/sik/{permit}', [AdminPermitController::class, 'show'])->name('permits.show');
+        Route::post('/sik/{permit}/approve', [AdminPermitController::class, 'approve'])->name('permits.approve');
+        Route::post('/sik/{permit}/reject', [AdminPermitController::class, 'reject'])->name('permits.reject');
+        Route::post('/sik/{permit}/complete', [AdminPermitController::class, 'complete'])->name('permits.complete');
+        Route::get('/sik/{permit}/cetak', [AdminPermitController::class, 'printPermit'])->name('permits.print');
+
+        // Legacy facility aliases
+        Route::get('/facilities/bookings', fn () => redirect()->route('admin.permits.index'))->name('facilities.bookings');
+        Route::get('/facilities', fn () => redirect()->route('admin.permits.index'))->name('facilities.index');
     });

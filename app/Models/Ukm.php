@@ -131,24 +131,29 @@ class Ukm extends Model
      */
     public function advisors(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'ukm_advisors', 'ukm_id', 'user_id')->withTimestamps();
+        return $this->belongsToMany(User::class, 'ukm_advisors', 'ukm_id', 'user_id')
+            ->withPivot('period_id')
+            ->withTimestamps();
     }
 
     /**
-     * Check if a specific user is one of the designated advisors/lecturers for this UKM.
+     * Check if a specific user is one of the designated advisors/lecturers for this UKM (period-aware).
      */
-    public function hasAdvisor(int|User $user): bool
+    public function hasAdvisor(int|User $user, ?Period $period = null): bool
     {
         $userId = $user instanceof User ? $user->id : $user;
 
-        if ($this->relationLoaded('advisors')) {
-            if ($this->advisors->contains('id', $userId)) {
-                return true;
-            }
-        } else {
-            if ($this->advisors()->where('users.id', $userId)->exists()) {
-                return true;
-            }
+        $query = $this->advisors()->where('users.id', $userId);
+
+        if ($period) {
+            $query->where(function ($q) use ($period) {
+                $q->where('ukm_advisors.period_id', $period->id)
+                    ->orWhereNull('ukm_advisors.period_id');
+            });
+        }
+
+        if ($query->exists()) {
+            return true;
         }
 
         return (int) $this->advisor_id === (int) $userId;
@@ -216,6 +221,14 @@ class Ukm extends Model
     public function fundingReceipts(): HasMany
     {
         return $this->hasMany(FundingReceipt::class)->latest();
+    }
+
+    /**
+     * Get SIK (Surat Izin Kegiatan) activity permits
+     */
+    public function activityPermits(): HasMany
+    {
+        return $this->hasMany(ActivityPermit::class)->latest();
     }
 
     /**

@@ -57,14 +57,32 @@ class AuthController extends Controller
     {
         $user = null;
 
-        if ($role === 'mahasiswa' && $identifier) {
-            $ukm = Ukm::where('slug', $identifier)->orWhere('id', $identifier)->first();
-            if ($ukm && $ukm->leader) {
-                $user = $ukm->leader;
-            } else {
-                $user = User::where('email', $identifier)->first();
+        if ($identifier) {
+            $user = User::where('email', $identifier)
+                ->orWhere('nip_nim', $identifier)
+                ->orWhere('id', $identifier)
+                ->first();
+
+            if (! $user && in_array($role, ['mahasiswa', 'ketua'])) {
+                $ukm = Ukm::where('slug', $identifier)->orWhere('id', $identifier)->first();
+                if ($ukm && $ukm->leader) {
+                    $user = $ukm->leader;
+                }
             }
-        } else {
+        }
+
+        if (! $user) {
+            $dbRole = match ($role) {
+                'katim', User::ROLE_KATIM => User::ROLE_KATIM,
+                'wr3', User::ROLE_WR3 => User::ROLE_WR3,
+                'bendahara', User::ROLE_BENDAHARA => User::ROLE_BENDAHARA,
+                'operator', User::ROLE_OPERATOR => User::ROLE_OPERATOR,
+                'dosen', 'pembina', User::ROLE_DOSEN, User::ROLE_PEMBINA => User::ROLE_DOSEN,
+                'mahasiswa', User::ROLE_MAHASISWA => User::ROLE_MAHASISWA,
+                'admin', User::ROLE_ADMIN => User::ROLE_ADMIN,
+                default => $role,
+            };
+
             $targetEmail = match ($role) {
                 'admin' => 'admin@ukm.ac.id',
                 'operator' => 'operator@ukm.ac.id',
@@ -76,11 +94,18 @@ class AuthController extends Controller
                 default => null,
             };
 
-            if (! $targetEmail) {
-                return redirect()->route('login')->with('error', 'Role demo tidak valid.');
+            if ($targetEmail) {
+                $user = User::where('email', $targetEmail)->first();
             }
 
-            $user = User::where('email', $targetEmail)->first();
+            if (! $user) {
+                if ($role === 'ketua') {
+                    $user = User::whereHas('ukmAsLeader')->first()
+                        ?? User::where('role', User::ROLE_MAHASISWA)->first();
+                } else {
+                    $user = User::where('role', $dbRole)->first();
+                }
+            }
         }
 
         if (! $user) {
@@ -92,7 +117,17 @@ class AuthController extends Controller
 
         $info = $user->ukmAsLeader ? " ({$user->ukmAsLeader->name})" : '';
 
-        return $this->redirectBasedOnRole($user)
+        $targetRoute = match ($user->role) {
+            User::ROLE_ADMIN,
+            User::ROLE_OPERATOR,
+            User::ROLE_BENDAHARA,
+            User::ROLE_KATIM,
+            User::ROLE_WR3 => 'admin.dashboard',
+            User::ROLE_DOSEN, User::ROLE_PEMBINA => 'dosen.dashboard',
+            default => 'mahasiswa.dashboard',
+        };
+
+        return redirect()->route($targetRoute)
             ->with('success', 'Masuk sebagai '.$user->name.' ('.strtoupper($user->role).')'.$info);
     }
 
@@ -164,8 +199,11 @@ class AuthController extends Controller
     protected function redirectBasedOnRole(User $user): RedirectResponse
     {
         return match ($user->role) {
-            User::ROLE_ADMIN, User::ROLE_OPERATOR => redirect()->intended(route('admin.dashboard')),
-            User::ROLE_BENDAHARA, User::ROLE_KATIM, User::ROLE_WR3 => redirect()->intended(route('admin.reports.index')),
+            User::ROLE_ADMIN,
+            User::ROLE_OPERATOR,
+            User::ROLE_BENDAHARA,
+            User::ROLE_KATIM,
+            User::ROLE_WR3 => redirect()->intended(route('admin.dashboard')),
             User::ROLE_DOSEN, User::ROLE_PEMBINA => redirect()->intended(route('dosen.dashboard')),
             default => redirect()->intended(route('mahasiswa.dashboard')),
         };

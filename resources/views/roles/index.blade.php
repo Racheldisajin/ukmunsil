@@ -26,8 +26,7 @@
                 @auth
                     @php
                         $userDashboard = match(auth()->user()->role) {
-                            'admin', 'operator' => route('admin.dashboard'),
-                            'bendahara_univ', 'katim_kemahasiswaan', 'wr_3' => route('admin.reports.index'),
+                            'admin', 'operator', 'bendahara_univ', 'katim_kemahasiswaan', 'wr_3' => route('admin.dashboard'),
                             'dosen', 'pembina' => route('dosen.dashboard'),
                             default => route('mahasiswa.dashboard'),
                         };
@@ -98,14 +97,14 @@
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-50 text-cyan-800 border border-cyan-200">
-                                Operasional Sarpras
+                                Semi Super Admin
                             </span>
                             <span class="text-xs font-bold text-slate-400">{{ $stats['operator'] }} Akun</span>
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Operator Kemahasiswaan</h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Verifikasi peminjaman ruangan kampus, inventaris fasilitas sarpras, dan monitoring kegiatan.
+                                Validasi berkas pendaftaran UKM, telaah &amp; penerbitan SIK, audit kuitansi/LPJ, serta tambah dan hapus arsip digital ormawa. Data master UKM bersifat read-only dan tidak mengelola akun pengguna.
                             </p>
                         </div>
                         <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1 font-mono">
@@ -134,7 +133,7 @@
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Ketua Tim Kemahasiswaan</h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Verifikasi administrasi proposal anggaran dan memberikan rekomendasi kelayakan ke Wakil Rektor III.
+                                Supervisi seluruh modul ormawa (Read-Only pada arsip &amp; master data). Memiliki hierarki validasi lebih tinggi dari Operator: Evaluasi Usulan RAB Tahap 2, telaah SIK Kegiatan, dan validasi ormawa menuju persetujuan Rektorat.
                             </p>
                         </div>
                         <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1 font-mono">
@@ -163,7 +162,7 @@
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Wakil Rektor III</h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Otorisasi final alokasi dana bantuan ormawa dan penetapan nominal pagu universitas.
+                                Pengawasan eksekutif seluruh modul kampus dalam mode Read-Only dengan kewenangan penuh pada fitur validasi (Disposisi Dana Bantuan Ormawa, Validasi SIK Kegiatan, dan Validasi Pengesahan UKM).
                             </p>
                         </div>
                         <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1 font-mono">
@@ -180,19 +179,19 @@
                     </div>
                 </div>
 
-                <!-- 5. Bendahara Universitas -->
+                <!-- 5. Bendahara Universitas (PIC Pelaporan Kegiatan) -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:border-blue-300 hover:shadow-md transition flex flex-col justify-between">
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
-                                Pencairan Dana
+                                PIC Pelaporan Kegiatan &amp; LPJ
                             </span>
                             <span class="text-xs font-bold text-slate-400">{{ $stats['bendahara'] }} Akun</span>
                         </div>
                         <div>
-                            <h3 class="text-sm font-bold text-slate-900">Bendahara Universitas</h3>
+                            <h3 class="text-sm font-bold text-slate-900">Bendahara Universitas (PIC Pelaporan Kegiatan)</h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Memproses pencairan dana proposal yang disetujui WR III, upload bukti transfer, dan audit kuitansi LPJ.
+                                Penanggung Jawab Utama (PIC) penelaahan dan audit pelaporan kegiatan ormawa. Bertugas memverifikasi kuitansi SPJ pembelanjaan, memvalidasi berkas LPJ, memantau bukti dokumentasi pelaksanaan kegiatan ormawa, serta menyusun rekapitulasi realisasi anggaran tahunan.
                             </p>
                         </div>
                         <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1 font-mono">
@@ -203,7 +202,7 @@
                     <div class="pt-4 mt-3 border-t border-slate-100">
                         <a href="{{ route('quick-login', 'bendahara') }}"
                            class="w-full py-2 px-3 rounded-xl bg-white hover:bg-blue-50 text-blue-800 border border-blue-300 hover:border-blue-400 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs">
-                            <span>Masuk Sebagai Bendahara</span>
+                            <span>Masuk Sebagai PIC Bendahara</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                         </a>
                     </div>
@@ -221,7 +220,7 @@
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Dosen Pembina / Pembimbing</h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Meninjau usulan proposal kegiatan, memberikan arahan revisi, dan menyetujui pengajuan profil UKM.
+                                Membimbing khusus UKM binaan sesuai periode kepengurusan aktif. Berwenang memvalidasi legalitas profil UKM dan persetujuan usulan RAB Tahap 1 (Pembina).
                             </p>
                         </div>
                         <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1 font-mono">
@@ -356,23 +355,33 @@
                             <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
                         </tr>
                         <tr class="hover:bg-slate-50/50">
-                            <td class="py-3 px-6 font-semibold text-slate-900">Verifikasi Berkas Administrasi (Tahap 2)</td>
+                            <td class="py-3 px-6 font-semibold text-slate-900">Evaluasi Usulan RAB Tahap 2 (Ketua Kemahasiswaan)</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-indigo-700 font-bold text-base">&check;</td>
+                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-slate-300" title="Operator tidak dapat menyetujui Tahap Katim">&minus;</td>
                             <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="py-3 px-6 font-semibold text-slate-900">Pengesahan Akhir &amp; Disposisi WR 3 (Tahap 3)</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-purple-700 font-bold text-base">&check;</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
                             <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
                         </tr>
                         <tr class="hover:bg-slate-50/50">
-                            <td class="py-3 px-6 font-semibold text-slate-900">Persetujuan Akhir &amp; Penetapan Pagu WR 3 (Tahap 3)</td>
+                            <td class="py-3 px-6 font-semibold text-slate-900">Kelola Data Master (Kategori &amp; Periode Kepengurusan)</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-indigo-700 font-semibold text-[10px]">Read-Only</td>
+                            <td class="py-3 px-3 text-center text-purple-700 font-semibold text-[10px]">Read-Only</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
-                            <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
-                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
-                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-cyan-700 font-bold text-base">&check;</td>
                             <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
                         </tr>
                         <tr class="hover:bg-slate-50/50">
@@ -386,8 +395,18 @@
                             <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
                         </tr>
                         <tr class="hover:bg-slate-50/50">
-                            <td class="py-3 px-6 font-semibold text-slate-900">Pengajuan &amp; Slip Peminjaman Sarpras Kampus</td>
+                            <td class="py-3 px-6 font-semibold text-slate-900">Validasi &amp; Penerbitan SIK (Surat Izin Kegiatan) Ormawa</td>
+                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
                             <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
+                            <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
+                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
+                            <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="py-3 px-6 font-semibold text-slate-900">Kelola &amp; Tambah/Hapus Arsip Dokumen Digital Ormawa</td>
+                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
@@ -396,7 +415,37 @@
                             <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
                         </tr>
                         <tr class="hover:bg-slate-50/50">
-                            <td class="py-3 px-6 font-semibold text-slate-900">Kelola Pengguna, Akun &amp; Kategori Sistem</td>
+                            <td class="py-3 px-6 font-semibold text-slate-900">Audit LPJ &amp; Verifikasi Kuitansi SPJ Kegiatan (PIC Utama Pelaporan)</td>
+                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
+                            <td class="py-3 px-3 text-center text-blue-700 font-black text-base" title="PIC Utama Audit LPJ">&check;</td>
+                            <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
+                            <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="py-3 px-6 font-semibold text-slate-900">Monitoring Laporan &amp; Bukti Dokumentasi Kegiatan Ormawa</td>
+                            <td class="py-3 px-3 text-center text-slate-400 text-[10px]">Unggah Bukti</td>
+                            <td class="py-3 px-3 text-center text-slate-400 text-[10px]">Pengawasan</td>
+                            <td class="py-3 px-3 text-center text-indigo-700 font-semibold text-[10px]">Read-Only</td>
+                            <td class="py-3 px-3 text-center text-purple-700 font-semibold text-[10px]">Read-Only</td>
+                            <td class="py-3 px-3 text-center text-blue-700 font-black text-base" title="PIC Penelaahan Dokumentasi">&check;</td>
+                            <td class="py-3 px-3 text-center text-cyan-700 font-semibold text-[10px]">Read-Only</td>
+                            <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="py-3 px-6 font-semibold text-slate-900">Pengawasan Modul (UKM, Galeri, Arsip, Laporan Realisasi)</td>
+                            <td class="py-3 px-3 text-center text-slate-400 text-[10px]">UKM Sendiri</td>
+                            <td class="py-3 px-3 text-center text-slate-400 text-[10px]">Bimbingan</td>
+                            <td class="py-3 px-3 text-center text-emerald-700 font-bold text-[10px]">Read-Only</td>
+                            <td class="py-3 px-3 text-center text-purple-700 font-black text-[10px]">Read-Only</td>
+                            <td class="py-3 px-3 text-center text-blue-700 font-bold text-[10px]" title="PIC Pelaporan Kegiatan & Realisasi">PIC Laporan</td>
+                            <td class="py-3 px-3 text-center text-cyan-700 font-bold text-[10px]">Read-Only</td>
+                            <td class="py-3 px-3 text-center text-emerald-600 font-bold text-base">&check;</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="py-3 px-6 font-semibold text-slate-900">Kelola Pengguna, Akun &amp; Hak Akses Sistem (Super Admin Only)</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>
                             <td class="py-3 px-3 text-center text-slate-300">&minus;</td>

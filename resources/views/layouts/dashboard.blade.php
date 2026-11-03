@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
 @section('body')
+@php
+    $sidebarRoleDetails = auth()->user()->getStudentRoleDetails();
+@endphp
 <div class="min-h-screen flex bg-slate-50 relative">
 
     <!-- ========================================================================= -->
@@ -20,7 +23,7 @@
                     <span class="font-extrabold text-slate-900 text-xs tracking-tight block truncate">Universitas Siliwangi</span>
                     <span class="text-[10px] text-emerald-800 font-bold uppercase tracking-wider block truncate flex items-center gap-1">
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                        Portal {{ ucfirst(auth()->user()->role) }} UKM
+                        Portal {{ $sidebarRoleDetails['short_badge'] }}
                     </span>
                 </div>
             </div>
@@ -29,10 +32,6 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
-
-        @php
-            $sidebarRoleDetails = auth()->user()->getStudentRoleDetails();
-        @endphp
         <!-- User Quick Card in Mobile Drawer -->
         <div class="p-3 mx-3 my-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
             <img src="{{ auth()->user()->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode(auth()->user()->name) . '&background=059669&color=fff' }}"
@@ -51,56 +50,270 @@
 
         <!-- Mobile Navigation Links -->
         <nav class="flex-1 px-3 py-2 space-y-1 overflow-y-auto text-xs font-semibold">
-            @if(auth()->user()->isAdmin() || auth()->user()->isUniversityStaff())
-                <div class="px-3 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                    <span>
-                        @if(auth()->user()->isBendahara())
-                            Menu Keuangan Universitas
-                        @elseif(auth()->user()->isWr3())
-                            Menu Eksekutif Rektorat (WR 3)
-                        @elseif(auth()->user()->isKatim())
-                            Menu Supervisi Kemahasiswaan
-                        @elseif(auth()->user()->isOperator())
-                            Menu Operator Kemahasiswaan
-                        @else
-                            Menu Utama Admin
-                        @endif
-                    </span>
+            @if(auth()->user()->isBendahara())
+                <div class="px-3 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+                    <span>PIC Pelaporan Kegiatan &amp; Realisasi</span>
                 </div>
                 <a href="{{ route('admin.dashboard') }}"
                    class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.dashboard') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('admin.dashboard') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                    <span>Dashboard</span>
+                    <span>Dashboard PIC Pelaporan</span>
                 </a>
 
-                @if(auth()->user()->isAdmin() || auth()->user()->isOperator() || auth()->user()->isKatim())
-                    @php
-                        $pendingAdminCount = \App\Models\Ukm::where('status', \App\Models\Ukm::STATUS_APPROVED_BY_LECTURER)->count();
-                    @endphp
-                    <a href="{{ route('admin.submissions.index') }}"
-                       class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.submissions.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-4 h-4 {{ request()->routeIs('admin.submissions.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            <span>Validasi Pengajuan</span>
-                        </div>
-                        @if($pendingAdminCount > 0)
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.submissions.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingAdminCount }}</span>
-                        @endif
-                    </a>
-                @endif
-
                 @php
-                    $pendingFundingCount = \App\Models\FundingProposal::whereIn('status', [
-                        \App\Models\FundingProposal::STATUS_REVIEWED_BY_LECTURER,
-                        \App\Models\FundingProposal::STATUS_SUBMITTED,
-                    ])->count();
+                    $pendingBendaharaCount = \App\Models\FundingReceipt::where('status', \App\Models\FundingReceipt::STATUS_PENDING)->count();
                 @endphp
                 <a href="{{ route('admin.funding.index') }}"
                    class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.funding.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                     <div class="flex items-center gap-3">
                         <svg class="w-4 h-4 {{ request()->routeIs('admin.funding.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span>Dana & LPJ UKM</span>
+                        <span>Audit LPJ &amp; SPJ Kegiatan</span>
+                    </div>
+                    @if($pendingBendaharaCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.funding.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingBendaharaCount }} Kuitansi</span>
+                    @endif
+                </a>
+
+                <a href="{{ route('admin.activities.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.activities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.activities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>Bukti &amp; Dokumentasi Kegiatan</span>
+                </a>
+
+                <a href="{{ route('admin.reports.realization') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.reports.realization*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.reports.realization*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span>Laporan Realisasi &amp; Anggaran</span>
+                </a>
+
+                <a href="{{ route('admin.reports.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ (request()->routeIs('admin.reports.index') || request()->routeIs('admin.reports.print')) ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ (request()->routeIs('admin.reports.index') || request()->routeIs('admin.reports.print')) ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Rekap Kinerja Pelaporan</span>
+                </a>
+
+                <a href="{{ route('admin.documents.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.documents.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.documents.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    <span>Arsip Dokumen Ormawa</span>
+                </a>
+
+            @elseif(auth()->user()->isWr3())
+                <div class="px-3 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-purple-700 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                    <span>Menu Eksekutif Rektorat (WR 3)</span>
+                </div>
+                <a href="{{ route('admin.dashboard') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.dashboard') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.dashboard') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span>Dashboard Eksekutif</span>
+                </a>
+
+                @php
+                    $pendingWr3SubmissionCount = \App\Models\Ukm::where('status', \App\Models\Ukm::STATUS_APPROVED_BY_LECTURER)->count();
+                    $pendingWr3FundingCount = \App\Models\FundingProposal::where('status', \App\Models\FundingProposal::STATUS_APPROVED_BY_KATIM)->count();
+                    $pendingWr3PermitCount = \App\Models\ActivityPermit::where('status', \App\Models\ActivityPermit::STATUS_PENDING)->count();
+                @endphp
+
+                <a href="{{ route('admin.submissions.index') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.submissions.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('admin.submissions.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Validasi Pengajuan UKM</span>
+                    </div>
+                    @if($pendingWr3SubmissionCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.submissions.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingWr3SubmissionCount }}</span>
+                    @endif
+                </a>
+
+                <a href="{{ route('admin.funding.index') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.funding.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('admin.funding.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Disposisi Dana Bantuan</span>
+                    </div>
+                    @if($pendingWr3FundingCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.funding.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingWr3FundingCount }}</span>
+                    @endif
+                </a>
+
+                <a href="{{ route('admin.permits.index') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.permits.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('admin.permits.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Validasi SIK Kegiatan</span>
+                    </div>
+                    @if($pendingWr3PermitCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.permits.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingWr3PermitCount }}</span>
+                    @endif
+                </a>
+
+                <a href="{{ route('admin.reports.realization') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.reports.realization*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.reports.realization*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span>Laporan Realisasi Akhir Tahun</span>
+                </a>
+
+                <a href="{{ route('admin.reports.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ (request()->routeIs('admin.reports.index') || request()->routeIs('admin.reports.print')) ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ (request()->routeIs('admin.reports.index') || request()->routeIs('admin.reports.print')) ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Laporan Kinerja Ormawa</span>
+                </a>
+
+                <a href="{{ route('admin.activities.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.activities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.activities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>Galeri &amp; Foto Kegiatan</span>
+                </a>
+
+                <a href="{{ route('admin.documents.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.documents.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.documents.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    <span>Arsip Dokumen Ormawa</span>
+                </a>
+
+                <a href="{{ route('admin.ukms.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.ukms.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.ukms.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span>Direktori &amp; Monitoring UKM</span>
+                </a>
+
+            @elseif(auth()->user()->isKatim())
+                <div class="px-3 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+                    <span>Menu Katim Kemahasiswaan</span>
+                </div>
+                <a href="{{ route('admin.dashboard') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.dashboard') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.dashboard') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span>Dashboard Supervisi</span>
+                </a>
+
+                @php
+                    $pendingKatimCount = \App\Models\FundingProposal::where('status', \App\Models\FundingProposal::STATUS_REVIEWED_BY_LECTURER)->count();
+                    $pendingAdminCount = \App\Models\Ukm::where('status', \App\Models\Ukm::STATUS_APPROVED_BY_LECTURER)->count();
+                @endphp
+                <a href="{{ route('admin.funding.index') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.funding.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('admin.funding.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Evaluasi Usulan RAB</span>
+                    </div>
+                    @if($pendingKatimCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.funding.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingKatimCount }}</span>
+                    @endif
+                </a>
+
+                <a href="{{ route('admin.submissions.index') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.submissions.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('admin.submissions.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Validasi Pengajuan</span>
+                    </div>
+                    @if($pendingAdminCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.submissions.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingAdminCount }}</span>
+                    @endif
+                </a>
+
+                <a href="{{ route('admin.reports.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ (request()->routeIs('admin.reports.index') || request()->routeIs('admin.reports.print')) ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ (request()->routeIs('admin.reports.index') || request()->routeIs('admin.reports.print')) ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Rekap &amp; Kinerja Ormawa</span>
+                </a>
+
+                <a href="{{ route('admin.reports.realization') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.reports.realization*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.reports.realization*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span>Laporan Realisasi Akhir Tahun</span>
+                </a>
+
+                <a href="{{ route('admin.activities.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.activities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.activities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>Galeri &amp; Foto Kegiatan</span>
+                </a>
+
+                <a href="{{ route('admin.documents.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.documents.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.documents.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    <span>Arsip Dokumen Ormawa</span>
+                </a>
+
+                <a href="{{ route('admin.ukms.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.ukms.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.ukms.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span>Direktori UKM Kampus</span>
+                </a>
+
+                @php
+                    $pendingPermitKatim = \App\Models\ActivityPermit::where('status', \App\Models\ActivityPermit::STATUS_PENDING)->count();
+                @endphp
+                <a href="{{ route('admin.permits.index') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.permits.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('admin.permits.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Manajemen SIK Kegiatan</span>
+                    </div>
+                    @if($pendingPermitKatim > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.permits.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingPermitKatim }}</span>
+                    @endif
+                </a>
+
+                <div class="px-3 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        <span>Data Master</span>
+                    </div>
+                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-1.5 py-0.5 rounded">Read-Only</span>
+                </div>
+                <a href="{{ route('admin.categories.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.categories.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.categories.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                    <span>Kategori UKM</span>
+                </a>
+                <a href="{{ route('admin.periods.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.periods.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.periods.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>Periode Kepengurusan</span>
+                </a>
+
+            @elseif(auth()->user()->isAdmin() || auth()->user()->isOperator())
+                <!-- Admin & Operator Kemahasiswaan -->
+                @php
+                    $pendingAdminCount = \App\Models\Ukm::where('status', \App\Models\Ukm::STATUS_APPROVED_BY_LECTURER)->count();
+                    $pendingFundingCount = \App\Models\FundingProposal::whereIn('status', [
+                        \App\Models\FundingProposal::STATUS_REVIEWED_BY_LECTURER,
+                        \App\Models\FundingProposal::STATUS_SUBMITTED,
+                    ])->count();
+                    $pendingPermitCount = \App\Models\ActivityPermit::where('status', \App\Models\ActivityPermit::STATUS_PENDING)->count();
+                @endphp
+                <div class="px-3 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full {{ auth()->user()->role === 'operator' ? 'bg-cyan-600' : 'bg-emerald-600' }}"></span>
+                    <span>{{ auth()->user()->role === 'operator' ? 'Menu Operator Kemahasiswaan' : 'Menu Super Admin Kemahasiswaan' }}</span>
+                </div>
+                <a href="{{ route('admin.dashboard') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.dashboard') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.dashboard') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span>Dashboard {{ auth()->user()->role === 'operator' ? 'Operasional' : 'Utama' }}</span>
+                </a>
+
+                <a href="{{ route('admin.submissions.index') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.submissions.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('admin.submissions.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Validasi Pengajuan UKM</span>
+                    </div>
+                    @if($pendingAdminCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.submissions.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingAdminCount }}</span>
+                    @endif
+                </a>
+
+                <a href="{{ route('admin.funding.index') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.funding.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('admin.funding.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Dana &amp; LPJ UKM</span>
                     </div>
                     @if($pendingFundingCount > 0)
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.funding.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingFundingCount }}</span>
@@ -110,7 +323,7 @@
                 <a href="{{ route('admin.reports.index') }}"
                    class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ (request()->routeIs('admin.reports.index') || request()->routeIs('admin.reports.print')) ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                     <svg class="w-4 h-4 {{ (request()->routeIs('admin.reports.index') || request()->routeIs('admin.reports.print')) ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    <span>Rekap & Kinerja</span>
+                    <span>Rekap &amp; Kinerja</span>
                 </a>
 
                 <a href="{{ route('admin.reports.realization') }}"
@@ -122,35 +335,36 @@
                 <a href="{{ route('admin.activities.index') }}"
                    class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.activities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('admin.activities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <span>Galeri & Foto Kegiatan</span>
+                    <span>Galeri &amp; Foto Kegiatan</span>
                 </a>
 
-                @if(!auth()->user()->isBendahara())
-                    <a href="{{ route('admin.ukms.index') }}"
-                       class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.ukms.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('admin.ukms.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                        <span>Kelola Data UKM</span>
-                    </a>
+                <a href="{{ route('admin.documents.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.documents.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.documents.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    <span>Arsip Dokumen Ormawa</span>
+                </a>
 
-                    @php
-                        $pendingFacilityCount = \App\Models\FacilityBooking::where('status', \App\Models\FacilityBooking::STATUS_PENDING)->count();
-                    @endphp
-                    <a href="{{ route('admin.facilities.bookings') }}"
-                       class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.facilities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-4 h-4 {{ request()->routeIs('admin.facilities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
-                            <span>Peminjaman Sarpras</span>
-                        </div>
-                        @if($pendingFacilityCount > 0)
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.facilities.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingFacilityCount }}</span>
-                        @endif
-                    </a>
-                @endif
+                <a href="{{ route('admin.ukms.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.ukms.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.ukms.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span>Kelola Data UKM</span>
+                </a>
+
+                <a href="{{ route('admin.permits.index') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.permits.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('admin.permits.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Manajemen SIK Kegiatan</span>
+                    </div>
+                    @if($pendingPermitCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.permits.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingPermitCount }}</span>
+                    @endif
+                </a>
 
                 @if(auth()->user()->canManageMasterData())
                     <div class="px-3 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                        <span>Data Master & Akun</span>
+                        <span>Data Master &amp; Sistem</span>
                     </div>
                     <a href="{{ route('admin.categories.index') }}"
                        class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.categories.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
@@ -162,12 +376,6 @@
                        class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.periods.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                         <svg class="w-4 h-4 {{ request()->routeIs('admin.periods.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         <span>Periode Kepengurusan</span>
-                    </a>
-
-                    <a href="{{ route('admin.facilities.index') }}"
-                       class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.facilities.index') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('admin.facilities.index') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                        <span>Master Sarpras Kampus</span>
                     </a>
 
                     @if(auth()->user()->canManageUsers())
@@ -186,9 +394,17 @@
                 @endif
 
             @elseif(auth()->user()->isLecturer())
-                <div class="px-3 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                    <span>Menu Pembimbing</span>
+                <div class="px-3 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        <span>Menu Pembimbing</span>
+                    </div>
+                    @php
+                        $activePeriodBadge = \App\Models\Period::getActivePeriod();
+                    @endphp
+                    @if($activePeriodBadge)
+                        <span class="text-[9px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded">{{ $activePeriodBadge->name }}</span>
+                    @endif
                 </div>
                 <a href="{{ route('dosen.dashboard') }}"
                    class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('dosen.dashboard') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
@@ -312,10 +528,10 @@
                         <span>Pengajuan Dana & LPJ</span>
                     </a>
 
-                    <a href="{{ route('mahasiswa.facilities.index') }}"
-                       class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('mahasiswa.facilities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('mahasiswa.facilities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                        <span>Peminjaman Fasilitas</span>
+                    <a href="{{ route('mahasiswa.permits.index') }}"
+                       class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('mahasiswa.permits.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                        <svg class="w-4 h-4 {{ request()->routeIs('mahasiswa.permits.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Izin Kegiatan (SIK)</span>
                     </a>
 
                     <a href="{{ route('mahasiswa.finance.index') }}"
@@ -386,7 +602,7 @@
                 </a>
                 <span class="text-[11px] text-emerald-800 font-bold uppercase tracking-wider block truncate flex items-center gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                    Portal {{ ucfirst(auth()->user()->role) }} UKM
+                    Portal {{ $sidebarRoleDetails['short_badge'] }}
                 </span>
             </div>
         </div>
@@ -411,10 +627,10 @@
         <nav class="flex-1 px-3 py-2 space-y-1 overflow-y-auto text-xs font-semibold">
             @if(auth()->user()->isAdmin() || auth()->user()->isUniversityStaff())
                 <div class="px-3 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                    <span class="w-1.5 h-1.5 rounded-full {{ auth()->user()->isBendahara() ? 'bg-blue-600' : 'bg-emerald-600' }}"></span>
                     <span>
                         @if(auth()->user()->isBendahara())
-                            Menu Keuangan Universitas
+                            PIC Pelaporan Kegiatan &amp; Realisasi
                         @elseif(auth()->user()->isWr3())
                             Menu Eksekutif Rektorat (WR 3)
                         @elseif(auth()->user()->isKatim())
@@ -429,10 +645,10 @@
                 <a href="{{ route('admin.dashboard') }}"
                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('admin.dashboard') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('admin.dashboard') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                    <span>Dashboard</span>
+                    <span>{{ auth()->user()->isBendahara() ? 'Dashboard PIC Pelaporan' : 'Dashboard' }}</span>
                 </a>
 
-                @if(auth()->user()->isAdmin() || auth()->user()->isOperator() || auth()->user()->isKatim())
+                @if(auth()->user()->isAdmin() || auth()->user()->isOperator() || auth()->user()->isKatim() || auth()->user()->isWr3())
                     @php
                         $pendingAdminCount = \App\Models\Ukm::where('status', \App\Models\Ukm::STATUS_APPROVED_BY_LECTURER)->count();
                     @endphp
@@ -458,29 +674,35 @@
                    class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('admin.funding.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                     <div class="flex items-center gap-3">
                         <svg class="w-4 h-4 {{ request()->routeIs('admin.funding.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span>Dana & LPJ UKM</span>
+                        <span>{{ auth()->user()->isBendahara() ? 'Audit LPJ & SPJ Kegiatan' : 'Dana & LPJ UKM' }}</span>
                     </div>
                     @if($pendingFundingDesktopCount > 0)
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.funding.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingFundingDesktopCount }}</span>
                     @endif
                 </a>
 
-                <a href="{{ route('admin.reports.index') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ (request()->routeIs('admin.reports.index') || request()->routeIs('admin.reports.print')) ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
-                    <svg class="w-4 h-4 {{ (request()->routeIs('admin.reports.index') || request()->routeIs('admin.reports.print')) ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    <span>Rekap & Kinerja</span>
+                <a href="{{ route('admin.activities.index') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('admin.activities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.activities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>{{ auth()->user()->isBendahara() ? 'Bukti & Dokumentasi Kegiatan' : 'Galeri & Foto Kegiatan' }}</span>
                 </a>
 
                 <a href="{{ route('admin.reports.realization') }}"
                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('admin.reports.realization*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('admin.reports.realization*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                    <span>Rekap Realisasi Akhir Tahun</span>
+                    <span>{{ auth()->user()->isBendahara() ? 'Laporan Realisasi & Anggaran' : 'Rekap Realisasi Akhir Tahun' }}</span>
                 </a>
 
-                <a href="{{ route('admin.activities.index') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('admin.activities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
-                    <svg class="w-4 h-4 {{ request()->routeIs('admin.activities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <span>Galeri & Foto Kegiatan</span>
+                <a href="{{ route('admin.reports.index') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ (request()->routeIs('admin.reports.index') || request()->routeIs('admin.reports.print')) ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ (request()->routeIs('admin.reports.index') || request()->routeIs('admin.reports.print')) ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>{{ auth()->user()->isBendahara() ? 'Rekap Kinerja Pelaporan' : 'Rekap & Kinerja' }}</span>
+                </a>
+
+                <a href="{{ route('admin.documents.index') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('admin.documents.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.documents.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    <span>Arsip Dokumen Ormawa</span>
                 </a>
 
                 @if(!auth()->user()->isBendahara())
@@ -490,22 +712,30 @@
                         <span>Kelola Data UKM</span>
                     </a>
 
-                    <a href="{{ route('admin.facilities.bookings') }}"
-                       class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('admin.facilities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    @php
+                        $pendingPermitDesktopCount = \App\Models\ActivityPermit::where('status', \App\Models\ActivityPermit::STATUS_PENDING)->count();
+                    @endphp
+                    <a href="{{ route('admin.permits.index') }}"
+                       class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('admin.permits.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                         <div class="flex items-center gap-3">
-                            <svg class="w-4 h-4 {{ request()->routeIs('admin.facilities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
-                            <span>Peminjaman Sarpras</span>
+                            <svg class="w-4 h-4 {{ request()->routeIs('admin.permits.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <span>Manajemen SIK Kegiatan</span>
                         </div>
-                        @if($pendingFacilityCount > 0)
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.facilities.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingFacilityCount }}</span>
+                        @if($pendingPermitDesktopCount > 0)
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.permits.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingPermitDesktopCount }}</span>
                         @endif
                     </a>
                 @endif
 
-                @if(auth()->user()->canManageMasterData())
-                    <div class="px-3 pt-4 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                        <span>Data Master & Akun</span>
+                @if(auth()->user()->canManageMasterData() || auth()->user()->isKatim())
+                    <div class="px-3 pt-4 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                            <span>Data Master & Akun</span>
+                        </div>
+                        @if(auth()->user()->isKatim())
+                            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-1.5 py-0.5 rounded">Read-Only</span>
+                        @endif
                     </div>
                     <a href="{{ route('admin.categories.index') }}"
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('admin.categories.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
@@ -517,12 +747,6 @@
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('admin.periods.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                         <svg class="w-4 h-4 {{ request()->routeIs('admin.periods.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         <span>Periode Kepengurusan</span>
-                    </a>
-
-                    <a href="{{ route('admin.facilities.index') }}"
-                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('admin.facilities.index') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('admin.facilities.index') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                        <span>Master Sarpras Kampus</span>
                     </a>
 
                     @if(auth()->user()->canManageUsers())
@@ -541,9 +765,17 @@
                 @endif
 
             @elseif(auth()->user()->isLecturer())
-                <div class="px-3 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                    <span>Menu Pembimbing</span>
+                <div class="px-3 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        <span>Menu Pembimbing</span>
+                    </div>
+                    @php
+                        $activePeriodBadgeDesktop = \App\Models\Period::getActivePeriod();
+                    @endphp
+                    @if($activePeriodBadgeDesktop)
+                        <span class="text-[9px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded">{{ $activePeriodBadgeDesktop->name }}</span>
+                    @endif
                 </div>
                 <a href="{{ route('dosen.dashboard') }}"
                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('dosen.dashboard') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
@@ -645,10 +877,10 @@
                         <span>Pengajuan Dana & LPJ</span>
                     </a>
 
-                    <a href="{{ route('mahasiswa.facilities.index') }}"
-                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('mahasiswa.facilities.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('mahasiswa.facilities.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                        <span>Peminjaman Fasilitas</span>
+                    <a href="{{ route('mahasiswa.permits.index') }}"
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('mahasiswa.permits.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                        <svg class="w-4 h-4 {{ request()->routeIs('mahasiswa.permits.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Izin Kegiatan (SIK)</span>
                     </a>
 
                     <a href="{{ route('mahasiswa.finance.index') }}"
@@ -733,7 +965,7 @@
                                 &bull; {{ $sidebarRoleDetails['ukm_name'] }}
                             @endif
                         @else
-                            {{ strtoupper(auth()->user()->role) }}
+                            {{ $sidebarRoleDetails['short_badge'] }}
                         @endif
                     </span>
                 </span>
@@ -827,12 +1059,16 @@
                        class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold flex items-center gap-1 transition"
                        title="Buka Halaman Rekapan Seluruh 8 Peran">
                         <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                        <span>Rekapan Peran</span>
+                        <span>8 Peran Sistem</span>
                     </a>
                     <span class="text-slate-300">|</span>
-                    <a href="{{ route('quick-login', 'admin') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->isAdmin() ? 'bg-white text-emerald-800 border-2 border-emerald-600 font-bold shadow-2xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Admin</a>
-                    <a href="{{ route('quick-login', 'dosen') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->isLecturer() ? 'bg-white text-amber-800 border-2 border-amber-600 font-bold shadow-2xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Dosen</a>
-                    <a href="{{ route('quick-login', 'mahasiswa') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->isStudent() ? 'bg-white text-teal-800 border-2 border-teal-600 font-bold shadow-2xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Mahasiswa</a>
+                    <a href="{{ route('quick-login', 'admin') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->role === 'admin' ? 'bg-emerald-700 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Admin</a>
+                    <a href="{{ route('quick-login', 'operator') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->role === 'operator' ? 'bg-cyan-700 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Operator</a>
+                    <a href="{{ route('quick-login', 'katim') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->role === 'katim_kemahasiswaan' ? 'bg-indigo-700 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Katim</a>
+                    <a href="{{ route('quick-login', 'wr3') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->role === 'wr_3' ? 'bg-purple-700 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition">WR 3</a>
+                    <a href="{{ route('quick-login', 'bendahara') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->role === 'bendahara_univ' ? 'bg-blue-700 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition" title="Bendahara Universitas (PIC Pelaporan Kegiatan)">Bendahara (PIC Laporan)</a>
+                    <a href="{{ route('quick-login', 'dosen') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->isLecturer() ? 'bg-amber-600 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Dosen</a>
+                    <a href="{{ route('quick-login', 'mahasiswa') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->isStudent() ? 'bg-teal-700 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Mahasiswa</a>
                 </div>
 
                 <!-- Web Portal Link (Clean White) -->

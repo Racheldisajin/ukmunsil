@@ -30,6 +30,8 @@ class FundingReceipt extends Model
 
     public const STATUS_VERIFIED = 'verified';
 
+    public const STATUS_APPROVED = 'verified';
+
     public const STATUS_REVISION_REQUIRED = 'revision_required';
 
     /**

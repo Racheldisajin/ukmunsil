@@ -81,11 +81,6 @@ class ActivityManagementController extends Controller
             'lainnya' => '📅 Kegiatan Rutin / Umum',
         ];
 
-        // All activities list for quick picker modal in header
-        $allActivitiesForPicker = Activity::with('ukm:id,name')
-            ->orderBy('title')
-            ->get(['id', 'ukm_id', 'title', 'category', 'status']);
-
         return view('admin.activities.index', compact(
             'activities',
             'totalActivities',
@@ -93,8 +88,7 @@ class ActivityManagementController extends Controller
             'totalPhotos',
             'activeUkmsWithPhotos',
             'ukms',
-            'categories',
-            'allActivitiesForPicker'
+            'categories'
         ));
     }
 

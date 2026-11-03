@@ -1,0 +1,2 @@
+@include('mahasiswa.permits.print')
+

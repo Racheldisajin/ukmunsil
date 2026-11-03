@@ -57,8 +57,13 @@ class UkmManagementController extends Controller
     /**
      * Show form for creating a new UKM.
      */
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
+        if (! Auth::user()?->isSuperAdmin()) {
+            return redirect()->route('admin.ukms.index')
+                ->with('error', 'Akses dibatasi. Pendaftaran master UKM secara langsung hanya dapat dilakukan oleh Super Administrator. Gunakan menu Validasi Pengajuan UKM untuk telaah ormawa.');
+        }
+
         $categories = Category::all();
         $lecturers = User::where('role', User::ROLE_DOSEN)->orderBy('name')->get();
         $students = User::where('role', User::ROLE_MAHASISWA)->with('ukmAsLeader')->orderBy('name')->get();
@@ -71,6 +76,11 @@ class UkmManagementController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if (! Auth::user()?->isSuperAdmin()) {
+            return redirect()->route('admin.ukms.index')
+                ->with('error', 'Akses dibatasi. Pendaftaran master UKM secara langsung hanya dapat dilakukan oleh Super Administrator.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:200', 'unique:ukms,name'],
             'category_id' => ['required', 'exists:categories,id'],
@@ -224,6 +234,11 @@ class UkmManagementController extends Controller
      */
     public function destroy(Ukm $ukm): RedirectResponse
     {
+        if (! Auth::user()?->isSuperAdmin()) {
+            return redirect()->route('admin.ukms.index')
+                ->with('error', 'Akses dibatasi. Penghapusan data master UKM secara permanen hanya dapat dilakukan oleh Super Administrator.');
+        }
+
         $name = $ukm->name;
         $ukm->delete();
 
@@ -235,6 +250,11 @@ class UkmManagementController extends Controller
      */
     public function toggleStatus(Request $request, Ukm $ukm): RedirectResponse
     {
+        if (! Auth::user()?->isSuperAdmin()) {
+            return redirect()->back()
+                ->with('error', 'Akses dibatasi. Pengaktifan atau pembekuan status operasional UKM hanya dapat dilakukan oleh Super Administrator.');
+        }
+
         $fromStatus = $ukm->status;
         $toStatus = ($fromStatus === Ukm::STATUS_PUBLISHED)
             ? Ukm::STATUS_INACTIVE
@@ -301,6 +321,11 @@ class UkmManagementController extends Controller
      */
     public function updateStatus(Request $request, Ukm $ukm): RedirectResponse
     {
+        if (! Auth::user()?->isSuperAdmin()) {
+            return redirect()->back()
+                ->with('error', 'Akses dibatasi. Penetapan status operasional UKM hanya dapat dilakukan oleh Super Administrator.');
+        }
+
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:draft,submitted_to_lecturer,revision_required,approved_by_lecturer,published,inactive'],
             'admin_notes' => ['nullable', 'string', 'max:1000'],

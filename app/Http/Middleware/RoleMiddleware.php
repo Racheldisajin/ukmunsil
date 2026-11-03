@@ -46,8 +46,7 @@ class RoleMiddleware
             if (! $allowed) {
                 // Redirect to appropriate dashboard based on their role
                 $dashboardRoute = match ($userRole) {
-                    'admin', 'operator' => 'admin.dashboard',
-                    'bendahara_univ', 'katim_kemahasiswaan', 'wr_3' => 'admin.reports.index',
+                    'admin', 'operator', 'katim_kemahasiswaan', 'wr_3', 'bendahara_univ' => 'admin.dashboard',
                     'dosen', 'pembina' => 'dosen.dashboard',
                     default => 'mahasiswa.dashboard',
                 };
@@ -60,14 +59,44 @@ class RoleMiddleware
         if ($request->user()->isUniversityStaff() && $request->routeIs('admin.*')) {
             $user = $request->user();
 
-            // 1. User Account Management: Only Admin & Operator Kemahasiswaan
+            // 1. User Account Management: Only Super Administrator (Operator, Katim, WR 3, Bendahara cannot manage users)
             if ($request->routeIs('admin.users.*') && ! $user->canManageUsers()) {
-                return redirect()->route('admin.reports.index')->with('error', 'Akses dibatasi. Manajemen pengguna dan akun sistem hanya dapat dikelola oleh Admin & Operator Kemahasiswaan.');
+                return redirect()->route('admin.dashboard')->with('error', 'Akses dibatasi. Manajemen pengguna dan akun sistem hanya dapat dikelola oleh Super Administrator.');
             }
 
-            // 2. Data Master (Kategori & Periode): Only Admin & Operator Kemahasiswaan
-            if (($request->routeIs('admin.categories.*') || $request->routeIs('admin.periods.*')) && ! $user->canManageMasterData()) {
-                return redirect()->route('admin.reports.index')->with('error', 'Akses dibatasi. Pengaturan data master kategori dan periode merupakan kewenangan Operator Kemahasiswaan.');
+            // 2. UKM Master Mutating Actions (Create, Store, Edit, Update, Delete, Toggle Status, Update Status): Super Admin Only
+            // Non-SuperAdmin roles (Operator, Warek, Katim, Bendahara) are read-only on UKM master records
+            if ($request->routeIs(['admin.ukms.create', 'admin.ukms.store', 'admin.ukms.edit', 'admin.ukms.update', 'admin.ukms.destroy', 'admin.ukms.toggle-status', 'admin.ukms.update-status']) && ! $user->isSuperAdmin()) {
+                return redirect()->route('admin.ukms.index')->with('error', 'Akses dibatasi. Pengelolaan dan penetapan data master UKM hanya dapat dilakukan oleh Super Administrator. Gunakan menu Validasi Pengajuan UKM untuk telaah ormawa.');
+            }
+
+            // 3. Centralized Ormawa Document Archives (Store & Destroy): Only Super Admin & Operator Kemahasiswaan
+            // Katim, Warek & other executive roles have read-only oversight (view & download)
+            if ($request->routeIs(['admin.documents.store', 'admin.documents.destroy']) && ! $user->canManageArchives()) {
+                return redirect()->route('admin.documents.index')->with('error', 'Akses dibatasi. Pengelolaan berkas arsip ormawa (tambah & hapus) merupakan tugas operasional Staf Kemahasiswaan.');
+            }
+
+            // 4. Data Master (Kategori & Periode): Mutating actions only for Admin & Operator Kemahasiswaan
+            // Katim and Warek have Read-Only view access to index, but cannot mutate records
+            if ($request->routeIs(['admin.categories.store', 'admin.categories.update', 'admin.categories.destroy', 'admin.periods.store', 'admin.periods.update', 'admin.periods.destroy', 'admin.periods.set-active']) && ! $user->canManageMasterData()) {
+                return redirect()->route($request->routeIs('admin.categories.*') ? 'admin.categories.index' : 'admin.periods.index')
+                    ->with('error', 'Akses dibatasi. Modifikasi data master kategori dan periode merupakan kewenangan Operator Kemahasiswaan.');
+            }
+
+            // Bendahara doesn't need to view categories or periods (focussed on financial & activity report audit)
+            if (($request->routeIs('admin.categories.*') || $request->routeIs('admin.periods.*')) && $user->isBendahara()) {
+                return redirect()->route('admin.dashboard')->with('error', 'Akses dibatasi. Bendahara Universitas berfokus sebagai PIC pelaporan kegiatan, audit pendanaan, dan verifikasi LPJ.');
+            }
+
+            // 5. Input Manual SIK Kegiatan: Super Admin, Operator, & Katim Kemahasiswaan
+            // Warek is Read-Only on creation; Bendahara focuses on financial & activity audit
+            if ($request->routeIs(['admin.permits.create', 'admin.permits.store'])) {
+                if ($user->isWr3()) {
+                    return redirect()->route('admin.permits.index')->with('error', 'Akses dibatasi. Pimpinan Rektorat (WR 3) berfokus pada pengawasan eksekutif dan validasi.');
+                }
+                if ($user->isBendahara()) {
+                    return redirect()->route('admin.funding.index')->with('error', 'Akses dibatasi. Bendahara Universitas berfokus pada audit pendanaan, verifikasi LPJ, dan pelaporan kegiatan.');
+                }
             }
 
             // 3. Evaluasi & Persetujuan RAB Bertingkat (Katim & WR 3)
@@ -98,7 +127,7 @@ class RoleMiddleware
             }
         }
 
-        if ($request->user()->isStudent() && $request->routeIs('mahasiswa.*') && ! $request->routeIs('mahasiswa.dashboard')) {
+        if ($request->user()->isStudent() && $request->routeIs('mahasiswa.*') && ! $request->routeIs(['mahasiswa.dashboard', 'mahasiswa.permits.*'])) {
             $ukm = $request->user()->accessibleUkm();
             $isRep = $request->user()->isCurrentPeriodRepresentative();
             $hasUpload = $request->user()->hasUploadAccess();

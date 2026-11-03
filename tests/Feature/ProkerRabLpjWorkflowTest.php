@@ -290,12 +290,12 @@ class ProkerRabLpjWorkflowTest extends TestCase
         // 1. Bendahara Universitas CANNOT access User Management or Master Data
         $this->actingAs($this->bendahara)
             ->get(route('admin.users.index'))
-            ->assertRedirect(route('admin.reports.index'))
+            ->assertRedirect(route('admin.dashboard'))
             ->assertSessionHas('error');
 
         $this->actingAs($this->bendahara)
             ->get(route('admin.categories.index'))
-            ->assertRedirect(route('admin.reports.index'))
+            ->assertRedirect(route('admin.dashboard'))
             ->assertSessionHas('error');
 
         // Bendahara CANNOT approve initial funding disbursement or Katim/WR3 approvals

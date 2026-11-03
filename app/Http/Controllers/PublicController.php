@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
+use App\Models\ActivityPermit;
 use App\Models\AppNotification;
 use App\Models\Category;
 use App\Models\Facility;
@@ -324,5 +325,35 @@ class PublicController extends Controller
         $approvedBookings = $bookingsQuery->orderBy('start_time')->paginate(12)->withQueryString();
 
         return view('public.facilities', compact('facilities', 'approvedBookings', 'type', 'facilityId'));
+    }
+
+    /**
+     * Public verification portal for SIK (Surat Izin Kegiatan).
+     */
+    public function verifyPermit(Request $request, ?string $permitNumber = null): View
+    {
+        $search = $permitNumber ?? $request->query('q');
+        $permit = null;
+        $searched = false;
+
+        if ($search) {
+            $searched = true;
+            $permit = ActivityPermit::with(['ukm.category', 'ukm.leader', 'reviewer'])
+                ->where(function ($q) use ($search) {
+                    $q->where('permit_number', $search)
+                        ->orWhere('permit_number', 'like', "%{$search}%")
+                        ->orWhere('title', 'like', "%{$search}%");
+                })
+                ->where('status', ActivityPermit::STATUS_APPROVED)
+                ->first();
+        }
+
+        $recentApprovedPermits = ActivityPermit::with(['ukm'])
+            ->where('status', ActivityPermit::STATUS_APPROVED)
+            ->latest('approved_at')
+            ->take(6)
+            ->get();
+
+        return view('public.permits.verify', compact('permit', 'search', 'searched', 'recentApprovedPermits'));
     }
 }
