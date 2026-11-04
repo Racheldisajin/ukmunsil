@@ -62,15 +62,30 @@
                 </div>
             </div>
 
-            @if($permit->isApproved())
-                <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                @if(in_array(auth()->user()->role, ['super_admin', 'admin', 'operator', 'katim_kemahasiswaan', 'wr_3']))
+                    <a href="{{ route('admin.permits.letter.edit', $permit->id) }}"
+                       class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold text-xs transition flex items-center gap-2 shadow-2xs">
+                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        <span>{{ $permit->isLetterSent() ? 'Edit Surat Balasan' : 'Atur Surat Balasan' }}</span>
+                    </a>
+                    @if($permit->isLetterSent())
+                        <a href="{{ route('admin.permits.letter.print', $permit->id) }}" target="_blank"
+                           class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white font-bold text-xs shadow-md transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                            <span>Cetak Surat Balasan</span>
+                        </a>
+                    @endif
+                @endif
+
+                @if($permit->isApproved())
                     <a href="{{ route('admin.permits.print', $permit->id) }}" target="_blank"
                        class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md shadow-emerald-700/20 transition flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                        <span>Cetak Surat Izin</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Cetak Lembar SIK</span>
                     </a>
-                </div>
-            @endif
+                @endif
+            </div>
         </div>
 
         <!-- Official Registration Banner if Approved -->
@@ -223,6 +238,78 @@
             </div>
         </div>
     </div>
+
+    @if(in_array(auth()->user()->role, ['super_admin', 'admin', 'operator', 'katim_kemahasiswaan', 'wr_3']))
+        <!-- Official Response Letter Management Card -->
+        <div class="bg-white rounded-3xl border border-indigo-200 p-6 sm:p-8 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-indigo-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-700 text-white flex items-center justify-center font-bold text-lg shadow-sm shadow-indigo-700/20 shrink-0">
+                        ✉️
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-800">Dokumen Dinas Universitas</span>
+                            @if($permit->isLetterSent())
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                    Telah Diterbitkan &amp; Dikirim
+                                </span>
+                            @else
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                                    Draft Belum Dikirim
+                                </span>
+                            @endif
+                        </div>
+                        <h2 class="text-base font-bold text-slate-900 mt-0.5">Surat Balasan Izin Kegiatan Resmi (Format Dinas)</h2>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('admin.permits.letter.edit', $permit->id) }}"
+                       class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm shadow-indigo-700/20">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        <span>{{ $permit->isLetterSent() ? 'Edit Surat Balasan' : 'Buka Editor Surat Balasan' }}</span>
+                    </a>
+                    @if($permit->isLetterSent())
+                        <a href="{{ route('admin.permits.letter.print', $permit->id) }}" target="_blank"
+                           class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                            <span>Cetak Format Surat Dinas</span>
+                        </a>
+                    @endif
+                </div>
+            </div>
+
+            @if($permit->isLetterSent())
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-1">
+                    <div class="p-3 rounded-2xl bg-indigo-50/50 border border-indigo-100">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Nomor Surat Dinas</span>
+                        <p class="text-xs font-mono font-bold text-indigo-950 mt-0.5">{{ $permit->letter_number }}</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-indigo-50/50 border border-indigo-100">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Tanggal Surat</span>
+                        <p class="text-xs font-bold text-indigo-950 mt-0.5">{{ $permit->letter_date ? $permit->letter_date->translatedFormat('d F Y') : '-' }}</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-indigo-50/50 border border-indigo-100">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Penandatangan</span>
+                        <p class="text-xs font-bold text-indigo-950 mt-0.5">{{ $permit->signatory_name }}</p>
+                        <p class="text-[10px] text-slate-500">{{ $permit->signatory_title }}</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-indigo-50/50 border border-indigo-100">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Dikirim ke Mahasiswa</span>
+                        <p class="text-xs font-bold text-emerald-800 mt-0.5">{{ $permit->letter_sent_at ? $permit->letter_sent_at->translatedFormat('d F Y H:i') : '-' }}</p>
+                    </div>
+                </div>
+            @else
+                <div class="p-4 rounded-2xl bg-indigo-50/40 border border-dashed border-indigo-200 text-xs text-indigo-950 space-y-1">
+                    <p class="font-bold">Surat balasan resmi belum dikirimkan kepada mahasiswa pemohon.</p>
+                    <p class="text-slate-600 leading-relaxed">
+                        Anda dapat mengatur nomor surat dinas (.../UN58/KM.01.00/2026), tanggal, tujuan, jadwal kegiatan, serta 8 butir ketentuan izin langsung melalui editor surat terintegrasi.
+                    </p>
+                </div>
+            @endif
+        </div>
+    @endif
 
     <!-- Kemahasiswaan Decision Action Box -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

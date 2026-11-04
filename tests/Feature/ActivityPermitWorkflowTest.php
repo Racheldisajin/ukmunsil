@@ -465,4 +465,147 @@ class ActivityPermitWorkflowTest extends TestCase
         $response->assertRedirect(route('admin.permits.index'));
         $response->assertSessionHas('error');
     }
+
+    /**
+     * Test SIK manager can access official letter editor and update draft.
+     */
+    public function test_sik_manager_can_access_official_letter_editor_and_update_draft(): void
+    {
+        $permit = ActivityPermit::create([
+            'ukm_id' => $this->ukm->id,
+            'user_id' => $this->student->id,
+            'period_id' => $this->period->id,
+            'type' => ActivityPermit::TYPE_INTERNAL,
+            'title' => 'Gebyar Teater Tahunan 2026',
+            'location' => 'Gedung Rektorat Lt. 2',
+            'start_date' => now()->addDays(10)->toDateString(),
+            'end_date' => now()->addDays(11)->toDateString(),
+            'start_time' => '08:00',
+            'end_time' => '17:00',
+            'participant_count' => 150,
+            'person_in_charge_name' => 'Budi Santoso',
+            'person_in_charge_phone' => '081234567890',
+            'status' => ActivityPermit::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($this->admin);
+
+        // 1. Can view editor
+        $response = $this->get(route('admin.permits.letter.edit', $permit->id));
+        $response->assertStatus(200);
+        $response->assertSee('Surat Balasan Izin Kegiatan (SIK)');
+        $response->assertSee('Nurul Hiron');
+
+        // 2. Can update draft
+        $updateData = [
+            'letter_number' => '0192/UN58/KM.01.00/2026',
+            'letter_date' => now()->toDateString(),
+            'letter_attachment' => '-',
+            'letter_subject' => 'Izin Kegiatan Gebyar Teater',
+            'letter_recipient' => 'Ketua Umum Forum KIP-K di Universitas Siliwangi',
+            'reference_letter_number' => '019/B/SPM/RK-UNSIL/IX/2026',
+            'letter_schedule_day_date' => 'Sabtu, 28 September 2026',
+            'letter_schedule_time' => '08.00 s.d. selesai',
+            'letter_schedule_place' => 'Gedung Rektorat Lt. 2 Universitas Siliwangi',
+            'letter_conditions' => implode("\n", ActivityPermit::defaultConditions()),
+            'signatory_title' => 'Wakil Rektor Bidang Kemahasiswaan dan Alumni',
+            'signatory_name' => 'Nurul Hiron',
+            'signatory_nip' => '197508192021211003',
+        ];
+
+        $updateResponse = $this->put(route('admin.permits.letter.update', $permit->id), $updateData);
+        $updateResponse->assertRedirect();
+        $updateResponse->assertSessionHas('success');
+
+        $permit->refresh();
+        $this->assertEquals('0192/UN58/KM.01.00/2026', $permit->letter_number);
+        $this->assertEquals('Izin Kegiatan Gebyar Teater', $permit->letter_subject);
+        $this->assertEquals(ActivityPermit::LETTER_STATUS_DRAFT, $permit->letter_status);
+    }
+
+    /**
+     * Test SIK manager can send official letter and student can print it.
+     */
+    public function test_sik_manager_can_send_official_letter_and_student_can_print_it(): void
+    {
+        $permit = ActivityPermit::create([
+            'ukm_id' => $this->ukm->id,
+            'user_id' => $this->student->id,
+            'period_id' => $this->period->id,
+            'type' => ActivityPermit::TYPE_INTERNAL,
+            'title' => 'Lomba Puisi Nasional',
+            'location' => 'Gedung Rektorat Lt. 2',
+            'start_date' => now()->addDays(5)->toDateString(),
+            'end_date' => now()->addDays(5)->toDateString(),
+            'participant_count' => 100,
+            'person_in_charge_name' => 'Budi Santoso',
+            'person_in_charge_phone' => '081234567890',
+            'status' => ActivityPermit::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($this->admin);
+
+        $sendData = [
+            'letter_number' => '0250/UN58/KM.01.00/2026',
+            'letter_date' => now()->toDateString(),
+            'letter_attachment' => '-',
+            'letter_subject' => 'Izin Kegiatan',
+            'letter_recipient' => 'Ketua Pelaksana Lomba Puisi',
+            'reference_letter_number' => '005/LP/UNSIL/2026',
+            'letter_schedule_day_date' => 'Senin, 10 November 2026',
+            'letter_schedule_time' => '08.00 s.d. selesai',
+            'letter_schedule_place' => 'Auditorium Unsil',
+            'letter_conditions' => implode("\n", ActivityPermit::defaultConditions()),
+            'signatory_title' => 'Wakil Rektor Bidang Kemahasiswaan dan Alumni',
+            'signatory_name' => 'Nurul Hiron',
+            'signatory_nip' => '197508192021211003',
+        ];
+
+        $sendResponse = $this->post(route('admin.permits.letter.send', $permit->id), $sendData);
+        $sendResponse->assertRedirect(route('admin.permits.show', $permit->id));
+        $sendResponse->assertSessionHas('success');
+
+        $permit->refresh();
+        $this->assertEquals(ActivityPermit::LETTER_STATUS_SENT, $permit->letter_status);
+        $this->assertEquals(ActivityPermit::STATUS_APPROVED, $permit->status);
+        $this->assertNotNull($permit->letter_sent_at);
+
+        // Student can now access the print view
+        $this->actingAs($this->student);
+        $printResponse = $this->get(route('mahasiswa.permits.letter.print', $permit->id));
+        $printResponse->assertStatus(200);
+        $printResponse->assertSee('0250/UN58/KM.01.00/2026');
+        $printResponse->assertSee('Nurul Hiron');
+        $printResponse->assertSee('Ketua Pelaksana Lomba Puisi');
+    }
+
+    /**
+     * Test unauthorized roles cannot access SIK letter editor.
+     */
+    public function test_bendahara_cannot_access_sik_letter_editor(): void
+    {
+        $bendahara = User::factory()->create([
+            'role' => User::ROLE_BENDAHARA,
+            'name' => 'Bendahara Universitas',
+        ]);
+
+        $permit = ActivityPermit::create([
+            'ukm_id' => $this->ukm->id,
+            'user_id' => $this->student->id,
+            'period_id' => $this->period->id,
+            'type' => ActivityPermit::TYPE_INTERNAL,
+            'title' => 'Festival Musik Kampus',
+            'location' => 'Stadion Unsil',
+            'start_date' => now()->addDays(7)->toDateString(),
+            'end_date' => now()->addDays(8)->toDateString(),
+            'participant_count' => 300,
+            'person_in_charge_name' => 'Budi Santoso',
+            'person_in_charge_phone' => '081234567890',
+            'status' => ActivityPermit::STATUS_PENDING,
+        ]);
+
+        $response = $this->actingAs($bendahara)->get(route('admin.permits.letter.edit', $permit->id));
+        $response->assertRedirect(route('admin.funding.index'));
+        $response->assertSessionHas('error');
+    }
 }

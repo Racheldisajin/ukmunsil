@@ -99,6 +99,13 @@ class RoleMiddleware
                 }
             }
 
+            // 6. Atur & Kirim Surat Balasan Resmi SIK: Hanya Pengelola SIK (Admin, Operator, Katim, WR 3)
+            if ($request->routeIs(['admin.permits.letter.edit', 'admin.permits.letter.update', 'admin.permits.letter.send'])) {
+                if ($user->isBendahara()) {
+                    return redirect()->route('admin.funding.index')->with('error', 'Akses dibatasi. Pengelolaan surat balasan resmi SIK merupakan kewenangan Pengelola SIK Kemahasiswaan.');
+                }
+            }
+
             // 3. Evaluasi & Persetujuan RAB Bertingkat (Katim & WR 3)
             if ($request->routeIs('admin.funding.katim.approve') && ! $user->canApproveKatim()) {
                 return redirect()->route('admin.funding.index')->with('error', 'Akses dibatasi. Evaluasi dan persetujuan RAB tahap 2 merupakan wewenang Ketua Kemahasiswaan.');

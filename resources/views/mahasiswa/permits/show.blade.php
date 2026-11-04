@@ -49,15 +49,23 @@
                 </p>
             </div>
 
-            @if($permit->isApproved())
-                <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                @if($permit->isLetterSent())
+                    <a href="{{ route('mahasiswa.permits.letter.print', $permit->id) }}" target="_blank"
+                       class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white font-bold text-xs shadow-md transition flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Cetak Surat Balasan Resmi</span>
+                    </a>
+                @endif
+
+                @if($permit->isApproved())
                     <a href="{{ route('mahasiswa.permits.print', $permit->id) }}" target="_blank"
                        class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md shadow-emerald-700/20 transition flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                        <span>Cetak Surat Izin Resmi</span>
+                        <span>Cetak Bukti SIK</span>
                     </a>
-                </div>
-            @endif
+                @endif
+            </div>
         </div>
 
         <!-- Official Permit Registration Badge if Approved -->
@@ -134,6 +142,81 @@
             <div class="pt-3 border-t border-slate-100">
                 <span class="text-xs font-bold text-slate-900 block mb-1">Deskripsi &amp; Ringkasan Kegiatan:</span>
                 <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">{{ $permit->description }}</p>
+            </div>
+        @endif
+    </div>
+
+    <!-- Surat Balasan Resmi Kemahasiswaan Card -->
+    <div class="bg-white rounded-3xl border {{ $permit->isLetterSent() ? 'border-emerald-300 shadow-sm' : 'border-slate-200 shadow-xs' }} p-6 sm:p-8 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl {{ $permit->isLetterSent() ? 'bg-emerald-700 text-white shadow-emerald-700/20' : 'bg-slate-100 text-slate-500' }} shadow-sm flex items-center justify-center font-bold text-xl shrink-0">
+                    📄
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Surat Dinas Rektorat / Kemahasiswaan</span>
+                        @if($permit->isLetterSent())
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                Resmi Diterbitkan
+                            </span>
+                        @else
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                                Dalam Proses
+                            </span>
+                        @endif
+                    </div>
+                    <h2 class="text-base font-bold text-slate-900 mt-0.5">Surat Balasan Izin Kegiatan Resmi (Format UNSIL)</h2>
+                </div>
+            </div>
+
+            @if($permit->isLetterSent())
+                <a href="{{ route('mahasiswa.permits.letter.print', $permit->id) }}" target="_blank"
+                   class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md shadow-emerald-700/20 transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Unduh / Cetak Surat Balasan (PDF)</span>
+                </a>
+            @endif
+        </div>
+
+        @if($permit->isLetterSent())
+            <div class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Nomor Surat Dinas</span>
+                        <p class="text-xs font-mono font-bold text-slate-900 mt-0.5">{{ $permit->letter_number }}</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Tanggal Surat</span>
+                        <p class="text-xs font-bold text-slate-900 mt-0.5">{{ $permit->letter_date ? $permit->letter_date->translatedFormat('d F Y') : '-' }}</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Penandatangan</span>
+                        <p class="text-xs font-bold text-slate-900 mt-0.5">{{ $permit->signatory_name }}</p>
+                        <p class="text-[10px] text-slate-500">{{ $permit->signatory_title }}</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Diterbitkan Pada</span>
+                        <p class="text-xs font-bold text-emerald-800 mt-0.5">{{ $permit->letter_sent_at ? $permit->letter_sent_at->translatedFormat('d F Y H:i') : '-' }}</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-xs text-emerald-950 space-y-2">
+                    <div class="flex items-center gap-2 font-bold text-emerald-900">
+                        <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <span>Surat balasan resmi berkop Universitas Siliwangi telah siap digunakan.</span>
+                    </div>
+                    <p class="text-emerald-800 leading-relaxed">
+                        Surat ini merupakan dokumen resmi izin kegiatan yang diterbitkan oleh Wakil Rektor Bidang Kemahasiswaan dan Alumni. Silakan cetak atau simpan sebagai lampiran izin penggunaan fasilitas kampus atau kepanitiaan.
+                    </p>
+                </div>
+            </div>
+        @else
+            <div class="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-600 space-y-1">
+                <p class="font-bold text-slate-800">Surat balasan dinas resmi saat ini belum diterbitkan.</p>
+                <p class="leading-relaxed text-slate-500">
+                    Biro Kemahasiswaan dan Pimpinan akan menelaah berkas permohonan terlebih dahulu. Setelah disetujui, surat balasan resmi format universitas beserta nomor surat dinas akan langsung tersedia untuk diunduh di halaman ini.
+                </p>
             </div>
         @endif
     </div>

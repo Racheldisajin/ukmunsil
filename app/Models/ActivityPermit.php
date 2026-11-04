@@ -37,6 +37,21 @@ use Illuminate\Support\Facades\Storage;
     'reviewed_by',
     'reviewed_at',
     'approved_at',
+    'letter_number',
+    'letter_date',
+    'letter_attachment',
+    'letter_subject',
+    'letter_recipient',
+    'reference_letter_number',
+    'letter_schedule_day_date',
+    'letter_schedule_time',
+    'letter_schedule_place',
+    'letter_conditions',
+    'signatory_title',
+    'signatory_name',
+    'signatory_nip',
+    'letter_status',
+    'letter_sent_at',
 ])]
 class ActivityPermit extends Model
 {
@@ -64,13 +79,19 @@ class ActivityPermit extends Model
 
     public const STATUS_CANCELLED = 'cancelled';
 
+    public const LETTER_STATUS_DRAFT = 'draft';
+
+    public const LETTER_STATUS_SENT = 'sent';
+
     protected function casts(): array
     {
         return [
             'start_date' => 'date',
             'end_date' => 'date',
+            'letter_date' => 'date',
             'reviewed_at' => 'datetime',
             'approved_at' => 'datetime',
+            'letter_sent_at' => 'datetime',
             'participant_count' => 'integer',
         ];
     }
@@ -253,5 +274,109 @@ class ActivityPermit extends Model
     public function getExternalInvitationUrl(): ?string
     {
         return $this->external_invitation_file ? Storage::url($this->external_invitation_file) : null;
+    }
+
+    /**
+     * Check if official response letter has been sent to student.
+     */
+    public function isLetterSent(): bool
+    {
+        return $this->letter_status === self::LETTER_STATUS_SENT;
+    }
+
+    /**
+     * Default standard 8 conditions from Universitas Siliwangi template.
+     *
+     * @return array<int, string>
+     */
+    public static function defaultConditions(): array
+    {
+        return [
+            'Berkoordinasi dengan pihak terkait sebelum dan selama pelaksanaan kegiatan;',
+            'Mematuhi peraturan dan ketentuan yang berlaku di Universitas Siliwangi serta ketentuan yang ditetapkan oleh penyelenggara kegiatan;',
+            'Menjaga kesehatan dan keselamatan seluruh peserta selama perjalanan dan pelaksanaan kegiatan;',
+            'Menjaga nama baik Universitas Siliwangi selama mengikuti kegiatan;',
+            'Menjaga keamanan, ketertiban, dan kedisiplinan selama kegiatan berlangsung;',
+            'Ketua pelaksana/ketua kontingen bertanggung jawab atas pelaksanaan kegiatan dan seluruh peserta yang mengikuti kegiatan;',
+            'Pelaksanaan kegiatan tidak dibebankan kepada DIPA Universitas Siliwangi; dan',
+            'Kegiatan yang menggunakan dana DIPA Universitas Siliwangi wajib menyampaikan laporan pelaksanaan kegiatan dan pertanggungjawaban keuangan kepada Wakil Rektor Bidang Kemahasiswaan dan Alumni paling lambat 7 (tujuh) hari kerja setelah kegiatan selesai.',
+        ];
+    }
+
+    /**
+     * Get conditions as structured array for listing and display.
+     *
+     * @return array<int, string>
+     */
+    public function getConditionsArray(): array
+    {
+        if (empty($this->letter_conditions)) {
+            return self::defaultConditions();
+        }
+
+        $lines = preg_split('/\r\n|\r|\n/', trim($this->letter_conditions));
+        $cleaned = [];
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line !== '') {
+                $line = preg_replace('/^\d+[\.\)]\s*/', '', $line);
+                $cleaned[] = $line;
+            }
+        }
+
+        return ! empty($cleaned) ? $cleaned : self::defaultConditions();
+    }
+
+    /**
+     * Get default recipient string (Yth. ... di Universitas Siliwangi).
+     */
+    public function getDefaultRecipient(): string
+    {
+        $orgName = $this->organizer_display;
+
+        return "Ketua Umum {$orgName}\ndi Universitas Siliwangi";
+    }
+
+    /**
+     * Get default schedule day and date formatted.
+     */
+    public function getDefaultScheduleDayDate(): string
+    {
+        if (! $this->start_date) {
+            return '-';
+        }
+
+        $formatted = $this->start_date->translatedFormat('l, d F Y');
+        if ($this->end_date && $this->end_date->ne($this->start_date)) {
+            $formatted .= ' s.d '.$this->end_date->translatedFormat('l, d F Y');
+        }
+
+        return $formatted;
+    }
+
+    /**
+     * Get default schedule time string.
+     */
+    public function getDefaultScheduleTime(): string
+    {
+        if ($this->start_time && $this->end_time) {
+            return "{$this->start_time} s.d {$this->end_time} WIB";
+        } elseif ($this->start_time) {
+            return "{$this->start_time} WIB s.d Selesai";
+        }
+
+        return '18.00 WIB s.d Selesai';
+    }
+
+    /**
+     * Generate standard official university letter number.
+     */
+    public static function generateOfficialLetterNumber(): string
+    {
+        $year = now()->year;
+        $count = static::whereNotNull('letter_number')->count() + 1;
+        $padded = str_pad((string) $count, 3, '0', STR_PAD_LEFT);
+
+        return "{$padded}/UN58/KM.01.00/{$year}";
     }
 }

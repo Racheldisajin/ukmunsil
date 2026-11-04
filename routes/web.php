@@ -126,6 +126,7 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::get('/sik/{permit}', [MahasiswaPermitController::class, 'show'])->name('permits.show');
         Route::post('/sik/{permit}/batal', [MahasiswaPermitController::class, 'cancel'])->name('permits.cancel');
         Route::get('/sik/{permit}/cetak', [MahasiswaPermitController::class, 'printSlip'])->name('permits.print');
+        Route::get('/sik/{permit}/surat-balasan/cetak', [MahasiswaPermitController::class, 'printOfficialLetter'])->name('permits.letter.print');
 
         // Legacy facility aliases
         Route::get('/facilities', fn () => redirect()->route('mahasiswa.permits.index'))->name('facilities.index');
@@ -246,6 +247,10 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/sik/{permit}/reject', [AdminPermitController::class, 'reject'])->name('permits.reject');
         Route::post('/sik/{permit}/complete', [AdminPermitController::class, 'complete'])->name('permits.complete');
         Route::get('/sik/{permit}/cetak', [AdminPermitController::class, 'printPermit'])->name('permits.print');
+        Route::get('/sik/{permit}/surat-balasan', [AdminPermitController::class, 'editLetter'])->name('permits.letter.edit');
+        Route::put('/sik/{permit}/surat-balasan', [AdminPermitController::class, 'updateLetter'])->name('permits.letter.update');
+        Route::post('/sik/{permit}/surat-balasan/kirim', [AdminPermitController::class, 'sendLetter'])->name('permits.letter.send');
+        Route::get('/sik/{permit}/surat-balasan/cetak', [AdminPermitController::class, 'printOfficialLetter'])->name('permits.letter.print');
 
         // Legacy facility aliases
         Route::get('/facilities/bookings', fn () => redirect()->route('admin.permits.index'))->name('facilities.bookings');

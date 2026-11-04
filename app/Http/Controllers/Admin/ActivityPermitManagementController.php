@@ -274,4 +274,151 @@ class ActivityPermitManagementController extends Controller
 
         return view('admin.permits.print', compact('permit'));
     }
+
+    /**
+     * Show official response letter editor.
+     */
+    public function editLetter(ActivityPermit $permit): View
+    {
+        $permit->load(['ukm.category', 'ukm.leader', 'user', 'activity', 'reviewer']);
+
+        // Initialize defaults if not yet customized
+        if (! $permit->letter_number) {
+            $permit->letter_number = ActivityPermit::generateOfficialLetterNumber();
+        }
+        if (! $permit->letter_date) {
+            $permit->letter_date = now();
+        }
+        if (! $permit->letter_recipient) {
+            $permit->letter_recipient = $permit->getDefaultRecipient();
+        }
+        if (! $permit->letter_subject) {
+            $permit->letter_subject = 'Izin Kegiatan';
+        }
+        if (! $permit->letter_attachment) {
+            $permit->letter_attachment = '-';
+        }
+        if (! $permit->reference_letter_number) {
+            $monthRoman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][(int) date('n') - 1];
+            $permit->reference_letter_number = '019/B/SPM/RK-UNSIL/'.$monthRoman.'/'.date('Y');
+        }
+        if (! $permit->letter_schedule_day_date) {
+            $permit->letter_schedule_day_date = $permit->getDefaultScheduleDayDate();
+        }
+        if (! $permit->letter_schedule_time) {
+            $permit->letter_schedule_time = $permit->getDefaultScheduleTime();
+        }
+        if (! $permit->letter_schedule_place) {
+            $permit->letter_schedule_place = $permit->location;
+        }
+        if (! $permit->letter_conditions) {
+            $permit->letter_conditions = implode("\n", ActivityPermit::defaultConditions());
+        }
+        if (! $permit->signatory_title) {
+            $permit->signatory_title = 'Wakil Rektor Bidang Kemahasiswaan dan Alumni';
+        }
+        if (! $permit->signatory_name) {
+            $permit->signatory_name = 'Nurul Hiron';
+        }
+        if (! $permit->signatory_nip) {
+            $permit->signatory_nip = '197508192021211003';
+        }
+
+        return view('admin.permits.letter-editor', compact('permit'));
+    }
+
+    /**
+     * Update draft of official response letter.
+     */
+    public function updateLetter(Request $request, ActivityPermit $permit): RedirectResponse
+    {
+        $validated = $request->validate([
+            'letter_number' => ['required', 'string', 'max:100'],
+            'letter_date' => ['required', 'date'],
+            'letter_attachment' => ['nullable', 'string', 'max:50'],
+            'letter_subject' => ['required', 'string', 'max:100'],
+            'letter_recipient' => ['required', 'string', 'max:255'],
+            'reference_letter_number' => ['nullable', 'string', 'max:150'],
+            'letter_schedule_day_date' => ['required', 'string', 'max:150'],
+            'letter_schedule_time' => ['required', 'string', 'max:100'],
+            'letter_schedule_place' => ['required', 'string', 'max:255'],
+            'letter_conditions' => ['required', 'string', 'max:5000'],
+            'signatory_title' => ['required', 'string', 'max:150'],
+            'signatory_name' => ['required', 'string', 'max:150'],
+            'signatory_nip' => ['required', 'string', 'max:50'],
+        ]);
+
+        $permit->update($validated);
+
+        return redirect()->back()
+            ->with('success', 'Draft surat balasan resmi berhasil diperbarui dan disimpan.');
+    }
+
+    /**
+     * Send official response letter directly to student/applicant.
+     */
+    public function sendLetter(Request $request, ActivityPermit $permit): RedirectResponse
+    {
+        $validated = $request->validate([
+            'letter_number' => ['required', 'string', 'max:100'],
+            'letter_date' => ['required', 'date'],
+            'letter_attachment' => ['nullable', 'string', 'max:50'],
+            'letter_subject' => ['required', 'string', 'max:100'],
+            'letter_recipient' => ['required', 'string', 'max:255'],
+            'reference_letter_number' => ['nullable', 'string', 'max:150'],
+            'letter_schedule_day_date' => ['required', 'string', 'max:150'],
+            'letter_schedule_time' => ['required', 'string', 'max:100'],
+            'letter_schedule_place' => ['required', 'string', 'max:255'],
+            'letter_conditions' => ['required', 'string', 'max:5000'],
+            'signatory_title' => ['required', 'string', 'max:150'],
+            'signatory_name' => ['required', 'string', 'max:150'],
+            'signatory_nip' => ['required', 'string', 'max:50'],
+        ]);
+
+        $permitNumber = $permit->permit_number ?: ActivityPermit::generatePermitNumber();
+
+        $updateData = array_merge($validated, [
+            'letter_status' => ActivityPermit::LETTER_STATUS_SENT,
+            'letter_sent_at' => now(),
+            'permit_number' => $permitNumber,
+        ]);
+
+        if ($permit->status === ActivityPermit::STATUS_PENDING) {
+            $updateData['status'] = ActivityPermit::STATUS_APPROVED;
+            $updateData['approved_at'] = now();
+            $updateData['reviewed_by'] = auth()->id();
+            $updateData['reviewed_at'] = now();
+            if (empty($permit->admin_notes)) {
+                $updateData['admin_notes'] = 'Permohonan SIK disetujui dan Surat Balasan Resmi telah diterbitkan oleh Wakil Rektor Bidang Kemahasiswaan dan Alumni.';
+            }
+        }
+
+        $permit->update($updateData);
+
+        if ($permit->user_id) {
+            AppNotification::create([
+                'user_id' => $permit->user_id,
+                'type' => 'sik_official_letter_sent',
+                'title' => 'Surat Balasan Izin Kegiatan Telah Diterbitkan',
+                'message' => "Surat balasan resmi Nomor {$permit->letter_number} untuk kegiatan '{$permit->title}' telah diterbitkan dan dapat langsung diunduh/dicetak.",
+                'data' => [
+                    'permit_id' => $permit->id,
+                    'letter_number' => $permit->letter_number,
+                ],
+            ]);
+        }
+
+        return redirect()->route('admin.permits.show', $permit->id)
+            ->with('success', "Surat balasan resmi berhasil dikirimkan langsung kepada mahasiswa. Nomor Surat: {$permit->letter_number}.");
+    }
+
+    /**
+     * Print official response letter (Format Surat Dinas Resmi).
+     */
+    public function printOfficialLetter(ActivityPermit $permit): View
+    {
+        $permit->load(['ukm.category', 'ukm.leader', 'user', 'activity', 'reviewer']);
+
+        return view('admin.permits.official-letter-print', compact('permit'));
+    }
 }

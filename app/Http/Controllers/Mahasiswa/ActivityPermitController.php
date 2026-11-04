@@ -290,4 +290,30 @@ class ActivityPermitController extends Controller
 
         return view('mahasiswa.permits.print', compact('ukm', 'permit'));
     }
+
+    /**
+     * Printable view of official Kemahasiswaan response letter (Surat Balasan Dinas).
+     */
+    public function printOfficialLetter(ActivityPermit $permit): View|RedirectResponse
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $ukm = $user->activeRepresentedUkm();
+
+        $canAccess = ($permit->user_id === $user->id) || ($ukm && $permit->ukm_id === $ukm->id);
+
+        if (! $canAccess) {
+            return redirect()->route('mahasiswa.permits.index')
+                ->with('error', 'Akses ditolak.');
+        }
+
+        if (! $permit->isLetterSent()) {
+            return redirect()->route('mahasiswa.permits.show', $permit->id)
+                ->with('error', 'Surat balasan resmi dari Kemahasiswaan belum diterbitkan untuk permohonan ini.');
+        }
+
+        $permit->load(['ukm', 'user', 'activity', 'reviewer']);
+
+        return view('admin.permits.official-letter-print', compact('permit'));
+    }
 }
