@@ -250,6 +250,10 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/sik/{permit}/cetak', [AdminPermitController::class, 'printPermit'])->name('permits.print');
         Route::get('/sik/{permit}/surat-balasan', [AdminPermitController::class, 'editLetter'])->name('permits.letter.edit');
         Route::put('/sik/{permit}/surat-balasan', [AdminPermitController::class, 'updateLetter'])->name('permits.letter.update');
+        Route::post('/sik/{permit}/surat-balasan/kirim-warek', [AdminPermitController::class, 'sendToWr3'])->name('permits.letter.send-wr3');
+        Route::post('/sik/{permit}/surat-balasan/ttd-warek', [AdminPermitController::class, 'signByWr3'])->name('permits.letter.sign-wr3');
+        Route::post('/sik/{permit}/surat-balasan/kembalikan-revisi', [AdminPermitController::class, 'returnRevision'])->name('permits.letter.return-revision');
+        Route::post('/sik/{permit}/surat-balasan/tarik-draft', [AdminPermitController::class, 'recallToDraft'])->name('permits.letter.recall-draft');
         Route::post('/sik/{permit}/surat-balasan/kirim', [AdminPermitController::class, 'sendLetter'])->name('permits.letter.send');
         Route::get('/sik/{permit}/surat-balasan/cetak', [AdminPermitController::class, 'printOfficialLetter'])->name('permits.letter.print');
 

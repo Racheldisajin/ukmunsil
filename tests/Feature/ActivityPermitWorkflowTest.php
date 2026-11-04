@@ -651,4 +651,197 @@ class ActivityPermitWorkflowTest extends TestCase
         $printReqResponse->assertSee('Campus League Futsal 2026');
         $printReqResponse->assertSee('Gor ITB Jatinangor, Jawa Barat');
     }
+
+    /**
+     * Test full Warek 3 signature flow: Operator sends to WR3 -> WR3 signs -> Operator sends to student.
+     */
+    public function test_operator_sends_letter_to_wr3_wr3_signs_and_returns_then_operator_sends_to_student(): void
+    {
+        $operator = User::factory()->create([
+            'role' => User::ROLE_OPERATOR,
+            'name' => 'Operator Kemahasiswaan',
+            'email' => 'operator.sik@unsil.ac.id',
+        ]);
+
+        $wr3 = User::factory()->create([
+            'role' => User::ROLE_WR3,
+            'name' => 'Dr. Nurul Hiron',
+            'email' => 'wr3@unsil.ac.id',
+        ]);
+
+        $permit = ActivityPermit::create([
+            'ukm_id' => $this->ukm->id,
+            'user_id' => $this->student->id,
+            'period_id' => $this->period->id,
+            'type' => ActivityPermit::TYPE_INTERNAL,
+            'title' => 'Campus League Futsal 2026',
+            'reference_letter_number' => '020/KM/UN58.33.4/2026',
+            'location' => 'Gor ITB Jatinangor, Jawa Barat',
+            'start_date' => now()->addDays(5)->toDateString(),
+            'end_date' => now()->addDays(12)->toDateString(),
+            'participant_count' => 120,
+            'person_in_charge_name' => 'Ketua Umum UKM Futsal',
+            'person_in_charge_phone' => '081234567890',
+            'status' => ActivityPermit::STATUS_PENDING,
+        ]);
+
+        // 1. Operator prepares letter and sends to Warek 3
+        $letterData = [
+            'letter_number' => '1933/UN58/KM.01.00/2026',
+            'letter_date' => now()->toDateString(),
+            'letter_attachment' => '-',
+            'letter_subject' => 'Izin Kegiatan',
+            'letter_recipient' => "Yth. Ketua Umum UKM Futsal\ndi Universitas Siliwangi",
+            'reference_letter_number' => '020/KM/UN58.33.4/2026',
+            'letter_schedule_day_date' => 'Kamis s.d Senin, 29 Oktober s.d 9 November 2026',
+            'letter_schedule_time' => 'Sesuai Jadwal',
+            'letter_schedule_place' => 'Gor ITB Jatinangor, Jawa Barat',
+            'letter_conditions' => implode("\n", ActivityPermit::defaultConditions()),
+            'signatory_title' => 'Wakil Rektor Bidang Kemahasiswaan dan Alumni',
+            'signatory_name' => 'Nurul Hiron',
+            'signatory_nip' => '197508192021211003',
+        ];
+
+        $sendWr3Response = $this->actingAs($operator)
+            ->post(route('admin.permits.letter.send-wr3', $permit->id), $letterData);
+
+        $sendWr3Response->assertRedirect();
+        $sendWr3Response->assertSessionHas('success');
+
+        $permit->refresh();
+        $this->assertEquals(ActivityPermit::LETTER_STATUS_SENT_TO_WR3, $permit->letter_status);
+        $this->assertTrue($permit->isLetterWaitingWr3());
+
+        // 2. Warek 3 digitally signs the letter
+        $signResponse = $this->actingAs($wr3)
+            ->post(route('admin.permits.letter.sign-wr3', $permit->id), [
+                'letter_wr3_notes' => 'Disetujui dan ditandatangani secara digital.',
+            ]);
+
+        $signResponse->assertRedirect();
+        $signResponse->assertSessionHas('success');
+
+        $permit->refresh();
+        $this->assertEquals(ActivityPermit::LETTER_STATUS_SIGNED, $permit->letter_status);
+        $this->assertTrue($permit->isLetterSigned());
+        $this->assertEquals($wr3->id, $permit->letter_signed_by);
+        $this->assertNotNull($permit->letter_signed_at);
+        $this->assertEquals(ActivityPermit::STATUS_APPROVED, $permit->status);
+
+        // 3. Operator sends the signed letter to the student
+        $sendMhsResponse = $this->actingAs($operator)
+            ->post(route('admin.permits.letter.send', $permit->id), $letterData);
+
+        $sendMhsResponse->assertRedirect(route('admin.permits.show', $permit->id));
+        $sendMhsResponse->assertSessionHas('success');
+
+        $permit->refresh();
+        $this->assertEquals(ActivityPermit::LETTER_STATUS_SENT, $permit->letter_status);
+        $this->assertNotNull($permit->letter_sent_at);
+
+        // 4. Student can view and print the official signed letter
+        $studentPrintResponse = $this->actingAs($this->student)
+            ->get(route('mahasiswa.permits.letter.print', $permit->id));
+
+        $studentPrintResponse->assertStatus(200);
+        $studentPrintResponse->assertSee('1933/UN58/KM.01.00/2026');
+        $studentPrintResponse->assertSee('Nurul Hiron');
+        $studentPrintResponse->assertSee('Sah &amp; Tervalidasi WR 3', false);
+    }
+
+    /**
+     * Test Warek 3 can return letter for revision and Operator can recall to draft.
+     */
+    public function test_wr3_can_return_letter_with_revision_notes_and_operator_can_recall_draft(): void
+    {
+        $operator = User::factory()->create([
+            'role' => User::ROLE_OPERATOR,
+            'name' => 'Operator Kemahasiswaan',
+        ]);
+
+        $wr3 = User::factory()->create([
+            'role' => User::ROLE_WR3,
+            'name' => 'Wakil Rektor III',
+        ]);
+
+        $permit = ActivityPermit::create([
+            'ukm_id' => $this->ukm->id,
+            'user_id' => $this->student->id,
+            'period_id' => $this->period->id,
+            'type' => ActivityPermit::TYPE_INTERNAL,
+            'title' => 'Latihan Gabungan Beladiri',
+            'location' => 'GOR Siliwangi',
+            'start_date' => now()->addDays(7)->toDateString(),
+            'end_date' => now()->addDays(8)->toDateString(),
+            'participant_count' => 50,
+            'person_in_charge_name' => 'Ketua Pelaksana',
+            'person_in_charge_phone' => '081234567890',
+            'status' => ActivityPermit::STATUS_PENDING,
+            'letter_status' => ActivityPermit::LETTER_STATUS_SENT_TO_WR3,
+        ]);
+
+        // WR3 returns for revision
+        $revisionResponse = $this->actingAs($wr3)
+            ->post(route('admin.permits.letter.return-revision', $permit->id), [
+                'letter_wr3_notes' => 'Mohon sesuaikan nomor surat pengantar dari UKM terkait.',
+            ]);
+
+        $revisionResponse->assertRedirect();
+        $revisionResponse->assertSessionHas('warning');
+
+        $permit->refresh();
+        $this->assertEquals(ActivityPermit::LETTER_STATUS_REVISION, $permit->letter_status);
+        $this->assertTrue($permit->isLetterRevision());
+        $this->assertEquals('Mohon sesuaikan nomor surat pengantar dari UKM terkait.', $permit->letter_wr3_notes);
+
+        // Operator recalls to draft
+        $recallResponse = $this->actingAs($operator)
+            ->post(route('admin.permits.letter.recall-draft', $permit->id));
+
+        $recallResponse->assertRedirect();
+        $recallResponse->assertSessionHas('info');
+
+        $permit->refresh();
+        $this->assertEquals(ActivityPermit::LETTER_STATUS_DRAFT, $permit->letter_status);
+        $this->assertTrue($permit->isLetterDraft());
+    }
+
+    /**
+     * Test regular operator or student cannot sign the letter as WR3.
+     */
+    public function test_non_wr3_cannot_sign_or_return_revision(): void
+    {
+        $operator = User::factory()->create([
+            'role' => User::ROLE_OPERATOR,
+            'name' => 'Operator Biasa',
+        ]);
+
+        $permit = ActivityPermit::create([
+            'ukm_id' => $this->ukm->id,
+            'user_id' => $this->student->id,
+            'period_id' => $this->period->id,
+            'type' => ActivityPermit::TYPE_INTERNAL,
+            'title' => 'Workshop Jurnalistik',
+            'location' => 'Gedung Rektorat Lt 2',
+            'start_date' => now()->addDays(10)->toDateString(),
+            'end_date' => now()->addDays(10)->toDateString(),
+            'participant_count' => 40,
+            'person_in_charge_name' => 'PJ Workshop',
+            'person_in_charge_phone' => '081234567890',
+            'status' => ActivityPermit::STATUS_PENDING,
+            'letter_status' => ActivityPermit::LETTER_STATUS_SENT_TO_WR3,
+        ]);
+
+        $signResponse = $this->actingAs($operator)
+            ->post(route('admin.permits.letter.sign-wr3', $permit->id));
+
+        $signResponse->assertStatus(403);
+
+        $revisionResponse = $this->actingAs($operator)
+            ->post(route('admin.permits.letter.return-revision', $permit->id), [
+                'letter_wr3_notes' => 'Catatan revisi',
+            ]);
+
+        $revisionResponse->assertStatus(403);
+    }
 }

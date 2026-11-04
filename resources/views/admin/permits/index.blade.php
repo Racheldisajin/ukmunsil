@@ -77,20 +77,40 @@
         <a href="{{ route('admin.permits.index', ['letter_status' => 'sent']) }}"
            class="bg-white rounded-3xl border-2 border-emerald-400 p-4 shadow-xs bg-emerald-50/30 hover:border-emerald-500 transition block">
             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-900 block flex items-center gap-1">
-                <span>✉️ Surat Terbit</span>
+                <span>✉️ Terkirim Mhs</span>
             </span>
             <div class="text-2xl font-black text-emerald-800 mt-1">{{ $stats['letter_sent'] }}</div>
             <span class="text-[10px] text-emerald-700 mt-0.5 block font-bold">Siap diunduh ormawa</span>
+        </a>
+
+        <!-- Highlight Menunggu TTD Warek 3 -->
+        <a href="{{ route('admin.permits.index', ['letter_status' => 'sent_to_wr3']) }}"
+           class="bg-white rounded-3xl border-2 border-amber-300 p-4 shadow-xs bg-amber-50/30 hover:border-amber-400 transition block">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-900 block flex items-center gap-1">
+                <span>⏳ TTD Warek 3</span>
+            </span>
+            <div class="text-2xl font-black text-amber-700 mt-1">{{ $stats['letter_waiting_wr3'] ?? 0 }}</div>
+            <span class="text-[10px] text-amber-700 mt-0.5 block font-semibold">Menunggu TTD WR 3</span>
+        </a>
+
+        <!-- Highlight Sudah Di-TTD Warek 3 -->
+        <a href="{{ route('admin.permits.index', ['letter_status' => 'signed']) }}"
+           class="bg-white rounded-3xl border-2 border-purple-300 p-4 shadow-xs bg-purple-50/30 hover:border-purple-400 transition block">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-purple-900 block flex items-center gap-1">
+                <span>✍️ Sudah Di-TTD</span>
+            </span>
+            <div class="text-2xl font-black text-purple-700 mt-1">{{ $stats['letter_signed'] ?? 0 }}</div>
+            <span class="text-[10px] text-purple-700 mt-0.5 block font-semibold">Siap dikirim operator</span>
         </a>
 
         <!-- Highlight Perlu Surat Balasan -->
         <a href="{{ route('admin.permits.index', ['letter_status' => 'pending']) }}"
            class="bg-white rounded-3xl border-2 border-indigo-300 p-4 shadow-xs bg-indigo-50/30 hover:border-indigo-400 transition block">
             <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-900 block flex items-center gap-1">
-                <span>⏳ Perlu Surat</span>
+                <span>📝 Draft Operator</span>
             </span>
             <div class="text-2xl font-black text-indigo-700 mt-1">{{ $stats['letter_pending'] }}</div>
-            <span class="text-[10px] text-indigo-600 mt-0.5 block font-semibold">Belum diterbitkan</span>
+            <span class="text-[10px] text-indigo-600 mt-0.5 block font-semibold">Belum diajukan</span>
         </a>
 
         <a href="{{ route('admin.permits.index', ['type' => 'internal']) }}"
@@ -286,48 +306,51 @@
                                 </td>
 
                                 <td class="py-4 px-4">
-                                    @if($permit->isLetterSent())
-                                        <div class="space-y-1.5">
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                                <span>Resmi Terbit</span>
-                                            </span>
+                                    @php $letterBadge = $permit->letter_status_badge; @endphp
+                                    <div class="space-y-1.5">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $letterBadge['bg'] }}">
+                                            <span class="w-1.5 h-1.5 rounded-full {{ $letterBadge['dot'] }}"></span>
+                                            <span>{{ $letterBadge['label'] }}</span>
+                                        </span>
+
+                                        @if($permit->letter_number)
                                             <p class="text-[10px] font-mono font-bold text-slate-800 truncate max-w-[140px]" title="{{ $permit->letter_number }}">
                                                 {{ $permit->letter_number }}
                                             </p>
-                                            <div class="flex items-center gap-1.5 pt-0.5">
+                                        @endif
+
+                                        <div class="flex items-center gap-1.5 pt-0.5">
+                                            @if($permit->isLetterSent())
                                                 <a href="{{ route('admin.permits.letter.print', $permit->id) }}" target="_blank"
                                                    class="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[10px] flex items-center gap-1 transition shadow-2xs"
                                                    title="Cetak Format Surat Dinas UNSIL">
                                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                                                     <span>Cetak</span>
                                                 </a>
-                                                @if(in_array(auth()->user()->role, ['super_admin', 'admin', 'operator', 'katim_kemahasiswaan', 'wr_3']))
-                                                    <a href="{{ route('admin.permits.letter.edit', $permit->id) }}"
-                                                       class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-[10px] flex items-center gap-1 transition shadow-2xs"
-                                                       title="Edit Data Surat Balasan">
-                                                        <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                                        <span>Edit</span>
-                                                    </a>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    @else
-                                        <div class="space-y-1.5">
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                                                Belum Terbit
-                                            </span>
-                                            @if(in_array(auth()->user()->role, ['super_admin', 'admin', 'operator', 'katim_kemahasiswaan', 'wr_3']))
-                                                <div>
-                                                    <a href="{{ route('admin.permits.letter.edit', $permit->id) }}"
-                                                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-[10px] transition shadow-2xs">
-                                                        <svg class="w-3 h-3 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                                        <span>Buat Surat</span>
-                                                    </a>
-                                                </div>
+                                            @endif
+
+                                            @if($permit->isLetterSigned() && in_array(auth()->user()->role, ['super_admin', 'admin', 'operator']))
+                                                <a href="{{ route('admin.permits.letter.edit', $permit->id) }}"
+                                                   class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] flex items-center gap-1 transition shadow-2xs"
+                                                   title="Kirim ke Mahasiswa">
+                                                    <span>📨 Kirim ke Mhs</span>
+                                                </a>
+                                            @elseif($permit->isLetterWaitingWr3() && auth()->user()->canApproveWr3())
+                                                <a href="{{ route('admin.permits.letter.edit', $permit->id) }}"
+                                                   class="px-2 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-bold text-[10px] flex items-center gap-1 transition shadow-2xs"
+                                                   title="Tandatangani Surat">
+                                                    <span>✍️ TTD Surat</span>
+                                                </a>
+                                            @elseif(in_array(auth()->user()->role, ['super_admin', 'admin', 'operator', 'katim_kemahasiswaan', 'wr_3']))
+                                                <a href="{{ route('admin.permits.letter.edit', $permit->id) }}"
+                                                   class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-[10px] flex items-center gap-1 transition shadow-2xs"
+                                                   title="Kelola Surat Balasan">
+                                                    <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                                    <span>{{ $permit->isLetterDraft() ? 'Buat Surat' : 'Kelola' }}</span>
+                                                </a>
                                             @endif
                                         </div>
-                                    @endif
+                                    </div>
                                 </td>
 
                                 <td class="py-4 px-5 text-right">

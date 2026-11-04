@@ -7,6 +7,7 @@ use App\Models\ActivityPermit;
 use App\Models\AppNotification;
 use App\Models\Period;
 use App\Models\Ukm;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -39,10 +40,16 @@ class ActivityPermitManagementController extends Controller
         if ($request->filled('letter_status')) {
             if ($request->letter_status === 'sent') {
                 $query->where('letter_status', ActivityPermit::LETTER_STATUS_SENT);
+            } elseif ($request->letter_status === 'sent_to_wr3') {
+                $query->where('letter_status', ActivityPermit::LETTER_STATUS_SENT_TO_WR3);
+            } elseif ($request->letter_status === 'signed') {
+                $query->where('letter_status', ActivityPermit::LETTER_STATUS_SIGNED);
+            } elseif ($request->letter_status === 'revision') {
+                $query->where('letter_status', ActivityPermit::LETTER_STATUS_REVISION);
             } elseif ($request->letter_status === 'pending') {
                 $query->where(function ($q) {
                     $q->whereNull('letter_status')
-                        ->orWhere('letter_status', ActivityPermit::LETTER_STATUS_DRAFT);
+                        ->orWhereIn('letter_status', [ActivityPermit::LETTER_STATUS_DRAFT, ActivityPermit::LETTER_STATUS_REVISION]);
                 });
             }
         }
@@ -75,9 +82,11 @@ class ActivityPermitManagementController extends Controller
             'external' => ActivityPermit::where('type', ActivityPermit::TYPE_EXTERNAL)->count(),
             'non_ukm' => ActivityPermit::whereNull('ukm_id')->count(),
             'letter_sent' => ActivityPermit::where('letter_status', ActivityPermit::LETTER_STATUS_SENT)->count(),
+            'letter_waiting_wr3' => ActivityPermit::where('letter_status', ActivityPermit::LETTER_STATUS_SENT_TO_WR3)->count(),
+            'letter_signed' => ActivityPermit::where('letter_status', ActivityPermit::LETTER_STATUS_SIGNED)->count(),
             'letter_pending' => ActivityPermit::where(function ($q) {
                 $q->whereNull('letter_status')
-                    ->orWhere('letter_status', ActivityPermit::LETTER_STATUS_DRAFT);
+                    ->orWhereIn('letter_status', [ActivityPermit::LETTER_STATUS_DRAFT, ActivityPermit::LETTER_STATUS_REVISION]);
             })->where('status', '!=', ActivityPermit::STATUS_REJECTED)->count(),
         ];
 
@@ -408,6 +417,152 @@ class ActivityPermitManagementController extends Controller
 
         return redirect()->back()
             ->with('success', 'Draft surat balasan resmi berhasil diperbarui dan disimpan.');
+    }
+
+    /**
+     * Operator sends official letter draft to Wakil Rektor 3 for signing.
+     */
+    public function sendToWr3(Request $request, ActivityPermit $permit): RedirectResponse
+    {
+        $validated = $request->validate([
+            'letter_number' => ['required', 'string', 'max:100'],
+            'letter_date' => ['required', 'date'],
+            'letter_attachment' => ['nullable', 'string', 'max:50'],
+            'letter_subject' => ['required', 'string', 'max:100'],
+            'letter_recipient' => ['required', 'string', 'max:255'],
+            'reference_letter_number' => ['nullable', 'string', 'max:150'],
+            'letter_schedule_day_date' => ['required', 'string', 'max:150'],
+            'letter_schedule_time' => ['required', 'string', 'max:100'],
+            'letter_schedule_place' => ['required', 'string', 'max:255'],
+            'letter_conditions' => ['required', 'string', 'max:5000'],
+            'signatory_title' => ['required', 'string', 'max:150'],
+            'signatory_name' => ['required', 'string', 'max:150'],
+            'signatory_nip' => ['required', 'string', 'max:50'],
+        ]);
+
+        $permit->update(array_merge($validated, [
+            'letter_status' => ActivityPermit::LETTER_STATUS_SENT_TO_WR3,
+        ]));
+
+        // Notify WR 3 & Admin
+        $wr3Users = User::whereIn('role', [User::ROLE_WR3, User::ROLE_ADMIN])->get();
+        foreach ($wr3Users as $wr3) {
+            AppNotification::create([
+                'user_id' => $wr3->id,
+                'type' => 'sik_letter_needs_signature',
+                'title' => 'Pengajuan TTD Surat Balasan SIK',
+                'message' => "Operator Kemahasiswaan mengajukan Surat Balasan Izin Kegiatan '{$permit->title}' ({$permit->organizer_display}) untuk ditandatangani.",
+                'data' => [
+                    'permit_id' => $permit->id,
+                    'letter_number' => $permit->letter_number,
+                ],
+            ]);
+        }
+
+        return redirect()->back()
+            ->with('success', 'Draft surat balasan resmi berhasil diajukan ke Wakil Rektor III untuk penandatanganan.');
+    }
+
+    /**
+     * Wakil Rektor 3 digitally signs the letter and returns it to Operator.
+     */
+    public function signByWr3(Request $request, ActivityPermit $permit): RedirectResponse
+    {
+        abort_unless(auth()->user()->canApproveWr3(), 403, 'Hanya Wakil Rektor III atau Administrator yang berwenang menandatangani surat dinas ini.');
+
+        $permitNumber = $permit->permit_number ?: ActivityPermit::generatePermitNumber();
+
+        $updateData = [
+            'letter_status' => ActivityPermit::LETTER_STATUS_SIGNED,
+            'letter_signed_at' => now(),
+            'letter_signed_by' => auth()->id(),
+            'letter_wr3_notes' => $request->input('letter_wr3_notes'),
+            'permit_number' => $permitNumber,
+        ];
+
+        // If permit still pending, approve it upon WR 3 signature
+        if ($permit->status === ActivityPermit::STATUS_PENDING) {
+            $updateData['status'] = ActivityPermit::STATUS_APPROVED;
+            $updateData['approved_at'] = now();
+            $updateData['reviewed_by'] = auth()->id();
+            $updateData['reviewed_at'] = now();
+            if (empty($permit->admin_notes)) {
+                $updateData['admin_notes'] = 'Surat Izin Kegiatan telah disetujui dan ditandatangani oleh Wakil Rektor Bidang Kemahasiswaan dan Alumni.';
+            }
+        }
+
+        $permit->update($updateData);
+
+        // Notify Operators
+        $operators = User::whereIn('role', [User::ROLE_OPERATOR, User::ROLE_ADMIN])->get();
+        foreach ($operators as $op) {
+            AppNotification::create([
+                'user_id' => $op->id,
+                'type' => 'sik_letter_signed_by_wr3',
+                'title' => 'Surat Balasan Telah Ditandatangani Warek 3',
+                'message' => "Wakil Rektor III telah menandatangani Surat Balasan SIK untuk '{$permit->title}'. Surat telah dikembalikan ke Operator dan siap dikirimkan ke mahasiswa.",
+                'data' => [
+                    'permit_id' => $permit->id,
+                    'letter_number' => $permit->letter_number,
+                ],
+            ]);
+        }
+
+        return redirect()->back()
+            ->with('success', 'Surat balasan resmi berhasil ditandatangani oleh Wakil Rektor III dan dikembalikan ke Operator Kemahasiswaan.');
+    }
+
+    /**
+     * Wakil Rektor 3 returns the letter to Operator for revision with notes.
+     */
+    public function returnRevision(Request $request, ActivityPermit $permit): RedirectResponse
+    {
+        abort_unless(auth()->user()->canApproveWr3(), 403, 'Hanya Wakil Rektor III atau Administrator yang berwenang mengembalikan surat untuk revisi.');
+
+        $validated = $request->validate([
+            'letter_wr3_notes' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $permit->update([
+            'letter_status' => ActivityPermit::LETTER_STATUS_REVISION,
+            'letter_wr3_notes' => $validated['letter_wr3_notes'],
+        ]);
+
+        // Notify Operators
+        $operators = User::whereIn('role', [User::ROLE_OPERATOR, User::ROLE_ADMIN])->get();
+        foreach ($operators as $op) {
+            AppNotification::create([
+                'user_id' => $op->id,
+                'type' => 'sik_letter_revision_requested',
+                'title' => 'Catatan Revisi Surat Balasan dari Warek 3',
+                'message' => "Wakil Rektor III mengembalikan Surat Balasan SIK '{$permit->title}' untuk direvisi: {$validated['letter_wr3_notes']}",
+                'data' => [
+                    'permit_id' => $permit->id,
+                    'letter_number' => $permit->letter_number,
+                    'notes' => $validated['letter_wr3_notes'],
+                ],
+            ]);
+        }
+
+        return redirect()->back()
+            ->with('warning', 'Surat balasan berhasil dikembalikan ke Operator Kemahasiswaan dengan catatan revisi.');
+    }
+
+    /**
+     * Recall letter back to Operator Draft (if not yet signed).
+     */
+    public function recallToDraft(ActivityPermit $permit): RedirectResponse
+    {
+        if ($permit->isLetterSent()) {
+            return redirect()->back()->with('error', 'Surat balasan yang sudah terkirim ke mahasiswa tidak dapat ditarik ke draft.');
+        }
+
+        $permit->update([
+            'letter_status' => ActivityPermit::LETTER_STATUS_DRAFT,
+        ]);
+
+        return redirect()->back()
+            ->with('info', 'Status surat balasan ditarik kembali menjadi Draft Operator.');
     }
 
     /**

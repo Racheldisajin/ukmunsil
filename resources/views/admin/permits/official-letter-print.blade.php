@@ -432,8 +432,13 @@
                              alt="QR Validasi" class="qr-stamp">
                         <div class="stamp-mark">
                             <span>Tanda Tangan Digital</span><br>
-                            <span style="font-size: 7px; color: #475569;">Biro Kemahasiswaan Unsil</span><br>
-                            <span style="font-size: 7px; color: #047857;">Sah &amp; Tervalidasi</span>
+                            <span style="font-size: 7px; color: #475569;">Biro Kemahasiswaan UNSIL</span><br>
+                            @if($permit->letter_signed_at)
+                                <span style="font-size: 7px; color: #047857; font-weight: bold;">Sah &amp; Tervalidasi WR 3</span><br>
+                                <span style="font-size: 6.5px; color: #64748b;">{{ $permit->letter_signed_at->format('d/m/Y H:i') }} WIB</span>
+                            @else
+                                <span style="font-size: 7px; color: #047857;">Sah &amp; Tervalidasi</span>
+                            @endif
                         </div>
                     </div>
                 </div>

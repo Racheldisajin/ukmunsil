@@ -52,6 +52,9 @@ use Illuminate\Support\Facades\Storage;
     'signatory_nip',
     'letter_status',
     'letter_sent_at',
+    'letter_signed_at',
+    'letter_signed_by',
+    'letter_wr3_notes',
 ])]
 class ActivityPermit extends Model
 {
@@ -81,6 +84,12 @@ class ActivityPermit extends Model
 
     public const LETTER_STATUS_DRAFT = 'draft';
 
+    public const LETTER_STATUS_SENT_TO_WR3 = 'sent_to_wr3';
+
+    public const LETTER_STATUS_SIGNED = 'signed';
+
+    public const LETTER_STATUS_REVISION = 'revision';
+
     public const LETTER_STATUS_SENT = 'sent';
 
     protected function casts(): array
@@ -92,6 +101,7 @@ class ActivityPermit extends Model
             'reviewed_at' => 'datetime',
             'approved_at' => 'datetime',
             'letter_sent_at' => 'datetime',
+            'letter_signed_at' => 'datetime',
             'participant_count' => 'integer',
         ];
     }
@@ -119,6 +129,47 @@ class ActivityPermit extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function letterSigner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'letter_signed_by');
+    }
+
+    /**
+     * Get badge configuration for official letter status.
+     *
+     * @return array{label: string, bg: string, dot: string}
+     */
+    public function getLetterStatusBadgeAttribute(): array
+    {
+        return match ($this->letter_status) {
+            self::LETTER_STATUS_SENT_TO_WR3 => [
+                'label' => 'Menunggu TTD Warek 3',
+                'bg' => 'bg-amber-50 text-amber-800 border-amber-200',
+                'dot' => 'bg-amber-500',
+            ],
+            self::LETTER_STATUS_SIGNED => [
+                'label' => 'Sudah Di-TTD Warek 3',
+                'bg' => 'bg-purple-50 text-purple-800 border-purple-200',
+                'dot' => 'bg-purple-600',
+            ],
+            self::LETTER_STATUS_REVISION => [
+                'label' => 'Revisi dari Warek 3',
+                'bg' => 'bg-rose-50 text-rose-800 border-rose-200',
+                'dot' => 'bg-rose-500',
+            ],
+            self::LETTER_STATUS_SENT => [
+                'label' => 'Terkirim ke Mahasiswa',
+                'bg' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                'dot' => 'bg-emerald-600',
+            ],
+            default => [
+                'label' => 'Draft Operator',
+                'bg' => 'bg-slate-100 text-slate-700 border-slate-300',
+                'dot' => 'bg-slate-500',
+            ],
+        };
     }
 
     public function isInternal(): bool
@@ -282,6 +333,26 @@ class ActivityPermit extends Model
     public function isLetterSent(): bool
     {
         return $this->letter_status === self::LETTER_STATUS_SENT;
+    }
+
+    public function isLetterWaitingWr3(): bool
+    {
+        return $this->letter_status === self::LETTER_STATUS_SENT_TO_WR3;
+    }
+
+    public function isLetterSigned(): bool
+    {
+        return $this->letter_status === self::LETTER_STATUS_SIGNED;
+    }
+
+    public function isLetterRevision(): bool
+    {
+        return $this->letter_status === self::LETTER_STATUS_REVISION;
+    }
+
+    public function isLetterDraft(): bool
+    {
+        return empty($this->letter_status) || $this->letter_status === self::LETTER_STATUS_DRAFT;
     }
 
     /**
