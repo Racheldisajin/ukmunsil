@@ -541,26 +541,8 @@
                         <div style="width: 280px; text-align: left;" class="text-[10pt]">
                             <p x-text="signatoryTitle || 'Wakil Rektor Bidang Kemahasiswaan dan Alumni'"></p>
                             
-                            <!-- Electronic Signature & QR Stamp -->
-                            <div class="my-3 flex items-center gap-3">
-                                <div class="w-16 h-16 p-1 bg-white border border-slate-300 rounded shadow-2xs flex items-center justify-center">
-                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ urlencode(route('admin.permits.show', $permit->id)) }}"
-                                         alt="QR Verifikasi" class="w-14 h-14">
-                                </div>
-                                <div class="text-[8pt] text-slate-600 leading-tight">
-                                    @if($permit->isLetterSigned() || $permit->isLetterSent())
-                                        <span class="font-bold text-emerald-800 uppercase block">Ditandatangani secara dinas</span>
-                                        <span class="text-purple-700 font-bold block">Sah Tervalidasi Warek 3</span>
-                                        <span class="text-[7pt] text-slate-400">{{ $permit->letter_signed_at?->format('d/m/Y H:i') }}</span>
-                                    @elseif($permit->isLetterWaitingWr3())
-                                        <span class="font-bold text-amber-700 uppercase block">Menunggu TTD Warek 3</span>
-                                        <span class="text-[7.5pt] text-slate-500">Biro Kemahasiswaan</span>
-                                    @else
-                                        <span class="font-bold text-slate-500 uppercase block">Draf Operator</span>
-                                        <span class="text-[7.5pt] text-slate-400">Belum Ditandatangani</span>
-                                    @endif
-                                </div>
-                            </div>
+                            <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel -->
+                            <div class="h-24 my-2" aria-hidden="true"></div>
 
                             <p class="font-bold underline text-[10.5pt]" x-text="signatoryName || 'Nurul Hiron'"></p>
                             <p class="text-[9.5pt]">NIP <span x-text="signatoryNip || '197508192021211003'"></span></p>

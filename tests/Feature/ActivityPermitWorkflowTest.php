@@ -746,7 +746,7 @@ class ActivityPermitWorkflowTest extends TestCase
         $studentPrintResponse->assertStatus(200);
         $studentPrintResponse->assertSee('1933/UN58/KM.01.00/2026');
         $studentPrintResponse->assertSee('Nurul Hiron');
-        $studentPrintResponse->assertSee('Sah &amp; Tervalidasi WR 3', false);
+        $studentPrintResponse->assertSee('197508192021211003');
     }
 
     /**

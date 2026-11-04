@@ -423,25 +423,10 @@
         <!-- Tanda Tangan -->
         <div class="signature-section">
             <div class="signature-box">
-                <p>{{ $permit->signatory_title ?: 'Wakil Rektor Bidang Kemahasiswaan' }}</p>
-                <p>dan Alumni,</p>
+                <p>{{ $permit->signatory_title ?: 'Wakil Rektor Bidang Kemahasiswaan dan Alumni' }}</p>
 
-                <div class="sig-space">
-                    <div class="digital-seal-wrap">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode(route('sik.verify', $permit->permit_number ?: $permit->id)) }}"
-                             alt="QR Validasi" class="qr-stamp">
-                        <div class="stamp-mark">
-                            <span>Tanda Tangan Digital</span><br>
-                            <span style="font-size: 7px; color: #475569;">Biro Kemahasiswaan UNSIL</span><br>
-                            @if($permit->letter_signed_at)
-                                <span style="font-size: 7px; color: #047857; font-weight: bold;">Sah &amp; Tervalidasi WR 3</span><br>
-                                <span style="font-size: 6.5px; color: #64748b;">{{ $permit->letter_signed_at->format('d/m/Y H:i') }} WIB</span>
-                            @else
-                                <span style="font-size: 7px; color: #047857;">Sah &amp; Tervalidasi</span>
-                            @endif
-                        </div>
-                    </div>
-                </div>
+                <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel -->
+                <div class="sig-space" style="height: 85px;"></div>
 
                 <p class="signatory-name">{{ $permit->signatory_name ?: 'Nurul Hiron' }}</p>
                 <p>NIP {{ $permit->signatory_nip ?: '197508192021211003' }}</p>
