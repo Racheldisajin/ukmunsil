@@ -441,22 +441,23 @@
                 </div>
 
                 <!-- The Formal White Letter Sheet -->
-                <div class="bg-white rounded-lg shadow-xl p-8 sm:p-10 border border-slate-300 text-black leading-relaxed"
+                <div class="bg-white rounded-lg shadow-xl p-8 sm:p-10 border border-slate-300 text-black leading-relaxed relative"
                      style="font-family: 'Times New Roman', Times, serif; font-size: 11pt; min-height: 850px;">
 
                     <!-- Kop Surat Resmi -->
-                    <div class="flex items-center justify-center gap-4 pb-3 border-b-2 border-black mb-4 text-center">
+                    <div class="flex items-center justify-center gap-4 pb-2 border-b-2 border-black mb-4 text-center">
                         <img src="{{ asset('images/logo-unsil.png') }}"
                              alt="Logo UNSIL"
                              onerror="this.src='https://upload.wikimedia.org/wikipedia/id/8/87/Logo_Universitas_Siliwangi.png'"
                              class="w-16 h-16 object-contain shrink-0">
                         <div class="text-center">
-                            <h3 class="text-[10pt] font-normal uppercase tracking-wide" style="margin: 0; line-height: 1.2;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI</h3>
-                            <h2 class="text-[12pt] font-bold uppercase tracking-wider" style="margin: 0; line-height: 1.2;">UNIVERSITAS SILIWANGI</h2>
-                            <h3 class="text-[10pt] font-bold uppercase tracking-wide" style="margin: 0; line-height: 1.2;">BIRO AKADEMIK, KEMAHASISWAAN, DAN ALUMNI</h3>
-                            <p class="text-[8pt] text-slate-700" style="margin: 0; line-height: 1.2;">
+                            <h3 class="text-[10pt] font-normal uppercase tracking-wide" style="margin: 0; line-height: 1.2;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,<br>DAN TEKNOLOGI</h3>
+                            <h2 class="text-[12pt] font-bold uppercase tracking-wider" style="margin: 2px 0 1px; line-height: 1.2;">UNIVERSITAS SILIWANGI</h2>
+                            <p class="text-[8pt] text-slate-700" style="margin: 0; line-height: 1.25;">
                                 Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115<br>
-                                Telepon (0265) 323532 Fax (0265) 325812 Laman www.unsil.ac.id Pos-el info@unsil.ac.id
+                                Jalan Mugarsari Kecamatan Tamansari 46146<br>
+                                Telepon (0265) 330634, 333092 Faksimil (0265) 325812<br>
+                                Laman: www.unsil.ac.id Posel: info@unsil.ac.id
                             </p>
                         </div>
                     </div>
@@ -466,7 +467,7 @@
                         <tr>
                             <td style="width: 80px; vertical-align: top;">Nomor</td>
                             <td style="width: 15px; vertical-align: top;">:</td>
-                            <td style="vertical-align: top; font-weight: bold;" x-text="letterNumber || '.../UN58/KM.01.00/2026'"></td>
+                            <td style="vertical-align: top;" x-text="letterNumber || '.../UN58/KM.01.00/2026'"></td>
                             <td style="width: 180px; text-align: right; vertical-align: top;" x-text="formattedDate"></td>
                         </tr>
                         <tr>
@@ -477,13 +478,13 @@
                         <tr>
                             <td style="vertical-align: top;">Hal</td>
                             <td style="vertical-align: top;">:</td>
-                            <td colspan="2" style="vertical-align: top; font-weight: bold;" x-text="letterSubject || 'Izin Kegiatan'"></td>
+                            <td colspan="2" style="vertical-align: top;" x-text="letterSubject || 'Izin Kegiatan'"></td>
                         </tr>
                     </table>
 
                     <!-- Recipient -->
                     <div class="mb-4 text-[10pt]">
-                        <p>Yth. <span class="font-bold" x-text="letterRecipient || 'Ketua Ormawa / Panitia Pelaksana'"></span></p>
+                        <p>Yth. <span x-text="letterRecipient || 'Ketua Umum Ormawa'"></span></p>
                         <p>di Universitas Siliwangi</p>
                     </div>
 
@@ -491,28 +492,28 @@
                     <div class="text-justify text-[10.5pt] mb-3 leading-normal">
                         <p>
                             Sehubungan dengan surat Saudara
-                            <span x-show="refLetterNumber">Nomor: <strong x-text="refLetterNumber"></strong></span>
-                            perihal permohonan izin kegiatan <strong class="uppercase text-black">{{ $permit->title }}</strong> yang akan dilaksanakan sesuai jadwal pada:
+                            <span x-show="refLetterNumber">Nomor: <span x-text="refLetterNumber"></span></span>
+                            perihal permohonan izin kegiatan <span class="uppercase font-medium text-black">{{ $permit->title }}</span> yang akan dilaksanakan sesuai jadwal pada,
                         </p>
                     </div>
 
                     <!-- Schedule Sub-Table -->
-                    <div style="margin-left: 20px;" class="mb-3">
+                    <div class="mb-3">
                         <table class="text-[10pt]" style="border-collapse: collapse; width: 100%;">
                             <tr>
-                                <td style="width: 120px; padding: 2px 0;">Hari/Tanggal</td>
-                                <td style="width: 15px; padding: 2px 0;">:</td>
-                                <td style="padding: 2px 0; font-weight: bold;" x-text="scheduleDayDate || '-'"></td>
+                                <td style="width: 120px; padding: 2px 0;">Hari, Tanggal</td>
+                                <td style="width: 15px; padding: 2px 0; text-align: center;">:</td>
+                                <td style="padding: 2px 0;" x-text="scheduleDayDate || '-'"></td>
                             </tr>
-                            <tr>
+                            <tr x-show="scheduleTime && scheduleTime !== 'Sesuai Jadwal'">
                                 <td style="padding: 2px 0;">Waktu</td>
-                                <td style="padding: 2px 0;">:</td>
-                                <td style="padding: 2px 0;" x-text="scheduleTime || '-'"></td>
+                                <td style="padding: 2px 0; text-align: center;">:</td>
+                                <td style="padding: 2px 0;" x-text="scheduleTime"></td>
                             </tr>
                             <tr>
                                 <td style="padding: 2px 0;">Tempat</td>
-                                <td style="padding: 2px 0;">:</td>
-                                <td style="padding: 2px 0; font-weight: bold;" x-text="schedulePlace || '-'"></td>
+                                <td style="padding: 2px 0; text-align: center;">:</td>
+                                <td style="padding: 2px 0;" x-text="schedulePlace || '-'"></td>
                             </tr>
                         </table>
                     </div>
@@ -520,12 +521,12 @@
                     <!-- Body Principle Statement -->
                     <div class="text-justify text-[10.5pt] mb-2 leading-normal">
                         <p>
-                            Pada prinsipnya Wakil Rektor Bidang Kemahasiswaan dan Alumni memberikan izin untuk menyelenggarakan kegiatan tersebut, dengan ketentuan sebagai berikut:
+                            Pada prinsipnya Wakil Rektor Bidang Kemahasiswaan dan Alumni memberikan izin untuk mengikuti kegiatan tersebut, dengan ketentuan sebagai berikut:
                         </p>
                     </div>
 
                     <!-- Numbered Conditions List -->
-                    <ol class="list-decimal text-justify text-[10pt] space-y-1 mb-4" style="margin-left: 25px; line-height: 1.35;">
+                    <ol class="list-decimal text-justify text-[10pt] space-y-1 mb-4" style="margin-left: 20px; line-height: 1.4;">
                         <template x-for="(cond, index) in conditionsList" :key="index">
                             <li x-text="cond" class="pl-1"></li>
                         </template>
@@ -539,15 +540,24 @@
                     <!-- Signature Block -->
                     <div class="flex justify-end pt-4">
                         <div style="width: 320px; text-align: left; line-height: 1.45;" class="text-[10pt]">
-                            <p x-text="signatoryTitle || 'Wakil Rektor Bidang Kemahasiswaan dan Alumni'"></p>
+                            <p>Wakil Rektor Bidang Kemahasiswaan<br>dan Alumni,</p>
                             
                             <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel (Space 3 Kali / ~85px) -->
                             <div style="height: 85px; min-height: 85px;" class="my-2 select-none" aria-hidden="true">
                                 <br><br><br>
                             </div>
 
-                            <p class="font-bold underline text-[10.5pt]" x-text="signatoryName || 'Nurul Hiron'"></p>
-                            <p class="text-[9.5pt]">NIP <span x-text="signatoryNip || '197508192021211003'"></span></p>
+                            <p class="text-[10.5pt]" x-text="signatoryName || 'Nurul Hiron'"></p>
+                            <p class="text-[10pt]">NIP <span x-text="signatoryNip || '197508192021211003'"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- BLU Logo Emblem (Bottom Right) -->
+                    <div style="position: absolute; right: 35px; bottom: 25px;" class="flex items-center justify-center pointer-events-none select-none">
+                        <div class="w-11 h-11 rounded-full border-2 border-sky-200 shadow-xs flex flex-col items-center justify-center text-white"
+                             style="background: radial-gradient(circle at 35% 35%, #38bdf8 0%, #0284c7 50%, #0369a1 100%);">
+                            <span class="font-black text-xs tracking-tight leading-none">BLU</span>
+                            <span class="font-extrabold text-[5.5px] tracking-wider text-sky-100 mt-0.5">SPEED</span>
                         </div>
                     </div>
 

@@ -160,7 +160,7 @@
 
         .letter-body p {
             margin-bottom: 12px;
-            text-indent: 35px;
+            text-indent: 0;
         }
 
         .letter-body p.no-indent {
@@ -169,13 +169,14 @@
 
         /* Schedule Details Table */
         table.schedule-table {
-            margin: 10px 0 14px 45px;
+            margin: 8px 0 12px 0;
             border-collapse: collapse;
             font-size: 11pt;
+            width: 100%;
         }
 
         table.schedule-table td {
-            padding: 2px 6px;
+            padding: 2px 4px;
             vertical-align: top;
         }
 
@@ -186,8 +187,8 @@
 
         /* Ketentuan List */
         ol.conditions-list {
-            margin: 6px 0 16px 50px;
-            padding-left: 0;
+            margin: 6px 0 16px 0;
+            padding-left: 20px;
             font-size: 11pt;
             line-height: 1.45;
         }
@@ -195,6 +196,7 @@
         ol.conditions-list li {
             margin-bottom: 5px;
             text-align: justify;
+            padding-left: 4px;
         }
 
         /* Tanda Tangan */
@@ -250,8 +252,8 @@
         }
 
         .signatory-name {
-            font-weight: bold;
-            text-decoration: underline;
+            font-weight: normal;
+            text-decoration: none;
         }
 
         /* BLU Emblem (Bottom Right) */
@@ -423,7 +425,7 @@
         <!-- Tanda Tangan -->
         <div class="signature-section">
             <div class="signature-box">
-                <p>{{ $permit->signatory_title ?: 'Wakil Rektor Bidang Kemahasiswaan dan Alumni' }}</p>
+                <p>Wakil Rektor Bidang Kemahasiswaan<br>dan Alumni,</p>
 
                 <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel (Space 3 Kali / ~85px) -->
                 <div class="sig-space" style="height: 85px; min-height: 85px;">
