@@ -21,8 +21,8 @@
             background-color: #f1f5f9;
             color: #000000;
             padding: 25px 0;
-            font-size: 11pt;
-            line-height: 1.45;
+            font-size: 12pt;
+            line-height: 1.25;
         }
 
         .no-print {
@@ -83,6 +83,8 @@
             position: relative;
             box-sizing: border-box;
             overflow: hidden;
+            font-size: 12pt;
+            line-height: 1.25;
         }
 
         /* Kop Surat Resmi Universitas */
@@ -90,48 +92,41 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 20px;
-            padding-bottom: 12px;
-            border-bottom: 3px double #000000;
-            margin-bottom: 22px;
+            gap: 16px;
+            padding-bottom: 6px;
+            border-bottom: 2.5px solid #000000;
+            margin-bottom: 14px;
             text-align: center;
         }
 
         .kop-logo {
-            width: 80px;
-            height: 80px;
+            width: 70px;
+            height: 70px;
             object-fit: contain;
             flex-shrink: 0;
         }
 
         .kop-text h3 {
             font-size: 12pt;
-            font-weight: normal;
+            font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 2px;
+            line-height: 1.2;
+            margin: 0;
         }
 
         .kop-text h1 {
-            font-size: 15pt;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 2px;
-        }
-
-        .kop-text h2 {
-            font-size: 12pt;
+            font-size: 14pt;
             font-weight: bold;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            margin-bottom: 3px;
+            line-height: 1.2;
+            margin: 2px 0 1px;
         }
 
         .kop-text p {
-            font-size: 9pt;
-            margin-top: 1px;
+            font-size: 8.5pt;
             line-height: 1.25;
+            margin: 0;
         }
 
         /* Header Info: Nomor, Lampiran, Hal & Tanggal */
@@ -139,8 +134,9 @@
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 18px;
-            font-size: 11pt;
+            margin-bottom: 12px;
+            font-size: 12pt;
+            line-height: 1.25;
         }
 
         .meta-left table {
@@ -148,48 +144,56 @@
         }
 
         .meta-left td {
-            padding: 1px 4px;
+            padding: 1px 0;
             vertical-align: top;
+            font-size: 12pt;
+            line-height: 1.25;
         }
 
         .meta-right {
             text-align: right;
-            padding-top: 2px;
+            padding-top: 1px;
+            font-size: 12pt;
+            line-height: 1.25;
         }
 
         /* Penerima */
         .letter-recipient {
-            margin-bottom: 18px;
-            font-size: 11pt;
-            line-height: 1.4;
+            margin-bottom: 12px;
+            font-size: 12pt;
+            line-height: 1.25;
+        }
+
+        .letter-recipient p {
+            margin: 0;
+            line-height: 1.25;
         }
 
         /* Body Paragraphs */
         .letter-body {
-            font-size: 11pt;
-            line-height: 1.5;
+            font-size: 12pt;
+            line-height: 1.25;
             text-align: justify;
         }
 
         .letter-body p {
-            margin-bottom: 12px;
+            margin-bottom: 8px;
             text-indent: 0;
-        }
-
-        .letter-body p.no-indent {
-            text-indent: 0;
+            text-align: justify;
+            line-height: 1.25;
         }
 
         /* Schedule Details Table */
         table.schedule-table {
-            margin: 8px 0 12px 0;
+            margin: 4px 0 8px 0;
             border-collapse: collapse;
-            font-size: 11pt;
+            font-size: 12pt;
+            line-height: 1.25;
             width: 100%;
         }
 
         table.schedule-table td {
-            padding: 2px 4px;
+            padding: 1px 0;
             vertical-align: top;
         }
 
@@ -200,86 +204,72 @@
 
         /* Ketentuan List */
         ol.conditions-list {
-            margin: 6px 0 16px 0;
+            margin: 4px 0 8px 0;
             padding-left: 20px;
-            font-size: 11pt;
-            line-height: 1.45;
+            font-size: 12pt;
+            line-height: 1.25;
         }
 
         ol.conditions-list li {
-            margin-bottom: 5px;
+            margin-bottom: 2px;
             text-align: justify;
-            padding-left: 4px;
+            padding-left: 2px;
+            line-height: 1.25;
         }
 
         /* Tanda Tangan */
         .signature-section {
-            margin-top: 25px;
-            display: flex;
-            justify-content: flex-end;
+            margin-top: 14px;
+            width: 100%;
         }
 
-        .signature-box {
-            width: 320px;
+        .signature-block {
+            margin-left: 58%;
+            width: 42%;
             text-align: left;
-            font-size: 11pt;
-            line-height: 1.35;
+            font-size: 12pt;
+            line-height: 1.25;
+        }
+
+        .signature-block p {
+            margin: 0;
+            line-height: 1.25;
         }
 
         .sig-space {
-            height: 70px;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .digital-seal-wrap {
-            position: absolute;
-            left: -10px;
-            top: 2px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            opacity: 0.9;
-        }
-
-        .qr-stamp {
-            width: 60px;
-            height: 60px;
-            border: 1px solid #94a3b8;
-            padding: 2px;
-            background: #ffffff;
-            border-radius: 4px;
-        }
-
-        .stamp-mark {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 8px;
-            line-height: 1.2;
-            color: #065f46;
-            font-weight: 700;
-            text-transform: uppercase;
-            border-left: 2px solid #059669;
-            padding-left: 6px;
+            height: 65px;
+            min-height: 65px;
         }
 
         .signatory-name {
+            font-size: 12pt;
             font-weight: normal;
             text-decoration: none;
+            margin: 0;
+            line-height: 1.25;
+        }
+
+        .signatory-nip {
+            font-size: 12pt;
+            font-weight: normal;
+            margin: 0;
+            line-height: 1.25;
         }
 
         /* BLU Emblem (Bottom Right of A4 Page Footer) */
-        .blu-emblem {
+        .blu-footer {
             position: absolute;
             right: 20mm;
-            bottom: 12mm;
+            bottom: 10mm;
+            width: 48px;
+            height: 48px;
             display: flex;
             align-items: center;
             justify-content: center;
+            pointer-events: none;
         }
 
-        .blu-logo-img {
+        .blu-footer img {
             width: 48px;
             height: 48px;
             object-fit: contain;
@@ -310,6 +300,11 @@
             .no-print {
                 display: none !important;
             }
+            .blu-footer {
+                position: absolute !important;
+                right: 20mm !important;
+                bottom: 10mm !important;
+            }
         }
     </style>
 </head>
@@ -332,28 +327,28 @@
     </div>
 
     <div class="page">
-        <!-- Kop Surat Resmi (Sesuai Format Fisik Unsil) -->
+        <!-- Kop Surat Resmi (Sesuai Format Fisik Template UNSIL) -->
         <div class="kop">
             <img src="{{ asset('images/logo-unsil.png') }}" alt="Logo Universitas Siliwangi" class="kop-logo"
                  onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/2/29/Logo_Universitas_Siliwangi.png'">
             <div class="kop-text">
-                <h3 style="font-size: 12.5pt; font-weight: 700; text-transform: uppercase; margin: 0; line-height: 1.25;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,<br>DAN TEKNOLOGI</h3>
-                <h1 style="font-size: 14pt; font-weight: 800; text-transform: uppercase; margin: 3px 0 2px; line-height: 1.25;">UNIVERSITAS SILIWANGI</h1>
-                <p style="font-size: 8.5pt; margin: 2px 0 0; line-height: 1.3;">Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115</p>
-                <p style="font-size: 8.5pt; margin: 0; line-height: 1.3;">Jalan Mugarsari Kecamatan Tamansari 46146</p>
-                <p style="font-size: 8.5pt; margin: 0; line-height: 1.3;">Telepon (0265) 330634, 333092 Faksimil (0265) 325812</p>
-                <p style="font-size: 8.5pt; margin: 0; line-height: 1.3;">Laman: www.unsil.ac.id Posel: info@unsil.ac.id</p>
+                <h3>KEMENTERIAN PENDIDIKAN TINGGI, SAINS,<br>DAN TEKNOLOGI</h3>
+                <h1>UNIVERSITAS SILIWANGI</h1>
+                <p>Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115</p>
+                <p>Jalan Mugarsari Kecamatan Tamansari 46146</p>
+                <p>Telepon (0265) 330634, 333092 Faksimil (0265) 325812</p>
+                <p>Laman: www.unsil.ac.id Posel: info@unsil.ac.id</p>
             </div>
         </div>
 
-        <!-- Meta Header Surat -->
+        <!-- Meta Header Surat: Nomor, Lampiran, Hal & Tanggal -->
         <div class="letter-meta-header">
             <div class="meta-left">
                 <table>
                     <tr>
                         <td style="width: 75px;">Nomor</td>
                         <td style="width: 15px; text-align: center;">:</td>
-                        <td><strong>{{ $permit->letter_number ?? ($permit->permit_number ?: \App\Models\ActivityPermit::generateOfficialLetterNumber()) }}</strong></td>
+                        <td>{{ $permit->letter_number ?? ($permit->permit_number ?: \App\Models\ActivityPermit::generateOfficialLetterNumber()) }}</td>
                     </tr>
                     <tr>
                         <td>Lampiran</td>
@@ -363,7 +358,7 @@
                     <tr>
                         <td>Hal</td>
                         <td style="text-align: center;">:</td>
-                        <td><strong>{{ $permit->letter_subject ?: 'Surat Izin Kegiatan' }}</strong></td>
+                        <td>{{ $permit->letter_subject ?: 'Izin Kegiatan' }}</td>
                     </tr>
                 </table>
             </div>
@@ -375,21 +370,26 @@
         </div>
 
         <!-- Yth. Penerima -->
+        @php
+            $rawRecipient = $permit->letter_recipient ?: $permit->getDefaultRecipient();
+            $recipientName = trim(preg_replace('/\s*di Universitas Siliwangi\s*$/i', '', $rawRecipient));
+        @endphp
         <div class="letter-recipient">
-            <p>Yth. {!! nl2br(e($permit->letter_recipient ?: $permit->getDefaultRecipient())) !!}</p>
+            <p>Yth. {{ $recipientName }}</p>
+            <p>di Universitas Siliwangi</p>
         </div>
 
         <!-- Isi Surat -->
         <div class="letter-body">
             <p>
-                Sehubungan dengan surat Saudara Nomor: {{ $permit->reference_letter_number ?: '019/B/SPM/RK-UNSIL/IX/' . date('Y') }} perihal permohonan izin kegiatan {{ $permit->title }} yang akan dilaksanakan sesuai jadwal pada,
+                Sehubungan dengan surat Saudara Nomor: {{ $permit->reference_letter_number ?: '019/B/SPM/RK-UNSIL/IX/' . date('Y') }} perihal permohonan izin kegiatan <strong>{{ $permit->title }}</strong> yang akan dilaksanakan sesuai jadwal pada,
             </p>
 
             <table class="schedule-table">
                 <tr>
-                    <td style="width: 120px;">Hari, Tanggal</td>
+                    <td style="width: 110px;">Hari, Tanggal</td>
                     <td class="colon">:</td>
-                    <td><strong>{{ $permit->letter_schedule_day_date ?: $permit->getDefaultScheduleDayDate() }}</strong></td>
+                    <td>{{ $permit->letter_schedule_day_date ?: $permit->getDefaultScheduleDayDate() }}</td>
                 </tr>
                 @if($permit->letter_schedule_time && $permit->letter_schedule_time !== 'Sesuai Jadwal')
                 <tr>
@@ -405,43 +405,40 @@
                 </tr>
             </table>
 
-            <p class="no-indent">
+            <p>
                 Pada prinsipnya {{ $permit->signatory_title ?: 'Wakil Rektor Bidang Kemahasiswaan dan Alumni' }} memberikan izin untuk mengikuti kegiatan tersebut, dengan ketentuan sebagai berikut:
             </p>
 
             <ol class="conditions-list">
                 @foreach($permit->getConditionsArray() as $condition)
-                    <li>{{ $condition }}</li>
+                    <li>{!! \App\Models\ActivityPermit::formatConditionWithEmphasis($condition) !!}</li>
                 @endforeach
             </ol>
 
-            <p class="no-indent">
+            <p style="margin-bottom: 14px;">
                 Demikian hal ini disampaikan, atas perhatiannya kami ucapkan terima kasih.
             </p>
         </div>
 
-        <!-- Tanda Tangan -->
+        <!-- Tanda Tangan (Left-aligned at 58% page width, exactly like template) -->
         <div class="signature-section">
-            <div class="signature-box">
+            <div class="signature-block">
                 <p>Wakil Rektor Bidang Kemahasiswaan<br>dan Alumni,</p>
 
-                <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel (Space 3 Kali / ~85px) -->
-                <div class="sig-space" style="height: 85px; min-height: 85px;">
-                    <br><br><br>
-                </div>
+                <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel Resmi (Space 3 Baris / ~65px) -->
+                <div class="sig-space"></div>
 
                 <p class="signatory-name">{{ $permit->signatory_name ?: 'Nurul Hiron' }}</p>
-                <p>NIP {{ $permit->signatory_nip ?: '197508192021211003' }}</p>
+                <p class="signatory-nip">NIP {{ $permit->signatory_nip ?: '197508192021211003' }}</p>
             </div>
         </div>
 
-        <!-- BLU Logo Emblem (Bottom Right) -->
-        <div class="blu-emblem">
-            <img src="{{ asset('images/logo-blu.png') }}" alt="Logo BLU SPEED" class="blu-logo-img">
+        <!-- BLU Logo Emblem (Bottom Right Footer) -->
+        <div class="blu-footer">
+            <img src="{{ asset('images/logo-blu.png') }}" alt="Logo BLU SPEED">
         </div>
 
     </div>
 
 </body>
 </html>
-

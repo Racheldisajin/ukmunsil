@@ -441,19 +441,19 @@
                 </div>
 
                 <!-- The Formal White Letter Sheet (Format Kertas A4: 210mm x 297mm) -->
-                <div class="bg-white rounded-lg shadow-xl border border-slate-300 text-black leading-relaxed relative mx-auto"
-                     style="font-family: 'Times New Roman', Times, serif; font-size: 11pt; width: 100%; max-width: 794px; min-height: 1120px; height: 1120px; padding: 56px 75px 45px 75px; box-sizing: border-box; overflow: hidden; position: relative;">
+                <div class="bg-white rounded-lg shadow-xl border border-slate-300 text-black relative mx-auto"
+                     style="font-family: 'Times New Roman', Times, serif; font-size: 11pt; line-height: 1.25; width: 100%; max-width: 794px; min-height: 1123px; height: 1123px; padding: 56px 75px 45px 75px; box-sizing: border-box; overflow: hidden; position: relative;">
 
-                    <!-- Kop Surat Resmi -->
-                    <div class="flex items-center justify-center gap-4 pb-2 border-b-2 border-black mb-4 text-center">
+                    <!-- Kop Surat Resmi (Format Template UNSIL) -->
+                    <div class="flex items-center justify-center gap-4 pb-2 border-b-2 border-black mb-3.5 text-center">
                         <img src="{{ asset('images/logo-unsil.png') }}"
                              alt="Logo UNSIL"
                              onerror="this.src='https://upload.wikimedia.org/wikipedia/id/8/87/Logo_Universitas_Siliwangi.png'"
                              class="w-16 h-16 object-contain shrink-0">
                         <div class="text-center">
-                            <h3 class="text-[10pt] font-normal uppercase tracking-wide" style="margin: 0; line-height: 1.2;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,<br>DAN TEKNOLOGI</h3>
+                            <h3 class="text-[10pt] font-bold uppercase" style="margin: 0; line-height: 1.2;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,<br>DAN TEKNOLOGI</h3>
                             <h2 class="text-[12pt] font-bold uppercase tracking-wider" style="margin: 2px 0 1px; line-height: 1.2;">UNIVERSITAS SILIWANGI</h2>
-                            <p class="text-[8pt] text-slate-700" style="margin: 0; line-height: 1.25;">
+                            <p class="text-[7.5pt] text-slate-800" style="margin: 0; line-height: 1.25;">
                                 Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115<br>
                                 Jalan Mugarsari Kecamatan Tamansari 46146<br>
                                 Telepon (0265) 330634, 333092 Faksimil (0265) 325812<br>
@@ -463,100 +463,96 @@
                     </div>
 
                     <!-- Letter Meta Table -->
-                    <table class="w-full text-[10pt] mb-3" style="border-collapse: collapse;">
+                    <table class="w-full text-[10pt] mb-3" style="border-collapse: collapse; line-height: 1.25;">
                         <tr>
-                            <td style="width: 80px; vertical-align: top;">Nomor</td>
-                            <td style="width: 15px; vertical-align: top;">:</td>
+                            <td style="width: 75px; vertical-align: top;">Nomor</td>
+                            <td style="width: 15px; vertical-align: top; text-align: center;">:</td>
                             <td style="vertical-align: top;" x-text="letterNumber || '.../UN58/KM.01.00/2026'"></td>
                             <td style="width: 180px; text-align: right; vertical-align: top;" x-text="formattedDate"></td>
                         </tr>
                         <tr>
                             <td style="vertical-align: top;">Lampiran</td>
-                            <td style="vertical-align: top;">:</td>
+                            <td style="vertical-align: top; text-align: center;">:</td>
                             <td colspan="2" style="vertical-align: top;" x-text="letterAttachment || '-'"></td>
                         </tr>
                         <tr>
                             <td style="vertical-align: top;">Hal</td>
-                            <td style="vertical-align: top;">:</td>
+                            <td style="vertical-align: top; text-align: center;">:</td>
                             <td colspan="2" style="vertical-align: top;" x-text="letterSubject || 'Izin Kegiatan'"></td>
                         </tr>
                     </table>
 
                     <!-- Recipient -->
-                    <div class="mb-4 text-[10pt]">
-                        <p>Yth. <span x-text="letterRecipient || 'Ketua Umum Ormawa'"></span></p>
+                    <div class="mb-3 text-[10pt]" style="line-height: 1.25;">
+                        <p>Yth. <span x-text="cleanRecipient"></span></p>
                         <p>di Universitas Siliwangi</p>
                     </div>
 
                     <!-- Paragraph Opening -->
-                    <div class="text-justify text-[10.5pt] mb-3 leading-normal">
+                    <div class="text-justify text-[10.5pt] mb-2" style="line-height: 1.25;">
                         <p>
                             Sehubungan dengan surat Saudara
                             <span x-show="refLetterNumber">Nomor: <span x-text="refLetterNumber"></span></span>
-                            perihal permohonan izin kegiatan <span class="uppercase font-medium text-black">{{ $permit->title }}</span> yang akan dilaksanakan sesuai jadwal pada,
+                            perihal permohonan izin kegiatan <strong class="text-black">{{ $permit->title }}</strong> yang akan dilaksanakan sesuai jadwal pada,
                         </p>
                     </div>
 
                     <!-- Schedule Sub-Table -->
-                    <div class="mb-3">
-                        <table class="text-[10pt]" style="border-collapse: collapse; width: 100%;">
+                    <div class="mb-2">
+                        <table class="text-[10pt]" style="border-collapse: collapse; width: 100%; line-height: 1.25;">
                             <tr>
-                                <td style="width: 120px; padding: 2px 0;">Hari, Tanggal</td>
-                                <td style="width: 15px; padding: 2px 0; text-align: center;">:</td>
-                                <td style="padding: 2px 0;" x-text="scheduleDayDate || '-'"></td>
+                                <td style="width: 110px; padding: 1px 0;">Hari, Tanggal</td>
+                                <td style="width: 15px; padding: 1px 0; text-align: center;">:</td>
+                                <td style="padding: 1px 0;" x-text="scheduleDayDate || '-'"></td>
                             </tr>
                             <tr x-show="scheduleTime && scheduleTime !== 'Sesuai Jadwal'">
-                                <td style="padding: 2px 0;">Waktu</td>
-                                <td style="padding: 2px 0; text-align: center;">:</td>
-                                <td style="padding: 2px 0;" x-text="scheduleTime"></td>
+                                <td style="padding: 1px 0;">Waktu</td>
+                                <td style="padding: 1px 0; text-align: center;">:</td>
+                                <td style="padding: 1px 0;" x-text="scheduleTime"></td>
                             </tr>
                             <tr>
-                                <td style="padding: 2px 0;">Tempat</td>
-                                <td style="padding: 2px 0; text-align: center;">:</td>
-                                <td style="padding: 2px 0;" x-text="schedulePlace || '-'"></td>
+                                <td style="padding: 1px 0;">Tempat</td>
+                                <td style="padding: 1px 0; text-align: center;">:</td>
+                                <td style="padding: 1px 0;" x-text="schedulePlace || '-'"></td>
                             </tr>
                         </table>
                     </div>
 
                     <!-- Body Principle Statement -->
-                    <div class="text-justify text-[10.5pt] mb-2 leading-normal">
+                    <div class="text-justify text-[10.5pt] mb-1" style="line-height: 1.25;">
                         <p>
-                            Pada prinsipnya Wakil Rektor Bidang Kemahasiswaan dan Alumni memberikan izin untuk mengikuti kegiatan tersebut, dengan ketentuan sebagai berikut:
+                            Pada prinsipnya <span x-text="signatoryTitle || 'Wakil Rektor Bidang Kemahasiswaan dan Alumni'"></span> memberikan izin untuk mengikuti kegiatan tersebut, dengan ketentuan sebagai berikut:
                         </p>
                     </div>
 
                     <!-- Numbered Conditions List -->
-                    <ol class="list-decimal text-justify text-[10pt] space-y-1 mb-4" style="margin-left: 20px; line-height: 1.4;">
+                    <ol class="list-decimal text-justify text-[10pt] mb-3" style="margin-left: 20px; line-height: 1.25;">
                         <template x-for="(cond, index) in conditionsList" :key="index">
-                            <li x-text="cond" class="pl-1"></li>
+                            <li class="pl-0.5 mb-0.5"><span x-html="formatCondition(cond)"></span></li>
                         </template>
                     </ol>
 
                     <!-- Closing -->
-                    <div class="text-justify text-[10.5pt] mb-6 leading-normal">
+                    <div class="text-justify text-[10.5pt] mb-3.5" style="line-height: 1.25;">
                         <p>Demikian hal ini disampaikan, atas perhatiannya kami ucapkan terima kasih.</p>
                     </div>
 
-                    <!-- Signature Block -->
-                    <div class="flex justify-end pt-4">
-                        <div style="width: 320px; text-align: left; line-height: 1.45;" class="text-[10pt]">
-                            <p>Wakil Rektor Bidang Kemahasiswaan<br>dan Alumni,</p>
-                            
-                            <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel (Space 3 Kali / ~85px) -->
-                            <div style="height: 85px; min-height: 85px;" class="my-2 select-none" aria-hidden="true">
-                                <br><br><br>
-                            </div>
+                    <!-- Signature Block (Left-aligned at 58% page width, exactly like template) -->
+                    <div style="margin-left: 58%; width: 42%; text-align: left; line-height: 1.25;" class="text-[10pt]">
+                        <p>Wakil Rektor Bidang Kemahasiswaan<br>dan Alumni,</p>
 
-                            <p class="text-[10.5pt]" x-text="signatoryName || 'Nurul Hiron'"></p>
-                            <p class="text-[10pt]">NIP <span x-text="signatoryNip || '197508192021211003'"></span></p>
-                        </div>
+                        <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel Resmi (Space 3 Baris / ~65px) -->
+                        <div style="height: 65px; min-height: 65px;" class="select-none" aria-hidden="true"></div>
+
+                        <p x-text="signatoryName || 'Nurul Hiron'"></p>
+                        <p>NIP <span x-text="signatoryNip || '197508192021211003'"></span></p>
                     </div>
 
-                    <!-- BLU Logo Emblem (Bottom Right) -->
-                    <div style="position: absolute; right: 55px; bottom: 35px;" class="flex items-center justify-center pointer-events-none select-none">
+                    <!-- BLU Logo Emblem (Bottom Right Footer) -->
+                    <div style="position: absolute; right: 75px; bottom: 38px; width: 48px; height: 48px;" class="flex items-center justify-center pointer-events-none select-none">
                         <img src="{{ asset('images/logo-blu.png') }}"
                              alt="Logo BLU SPEED"
-                             class="w-12 h-12 object-contain">
+                             class="w-12 h-12 object-contain block">
                     </div>
 
                 </div>
@@ -638,12 +634,38 @@ function letterEditorData() {
             }
         },
 
+        get cleanRecipient() {
+            if (!this.letterRecipient) return 'Ketua Umum Ormawa';
+            return this.letterRecipient.replace(/\s*di Universitas Siliwangi\s*$/i, '').trim();
+        },
+
         get conditionsList() {
             if (!this.conditionsRaw) return [];
             return this.conditionsRaw.split('\n')
                 .map(s => s.trim())
                 .filter(s => s.length > 0)
                 .map(s => s.replace(/^\d+[\.\)\-]\s*/, '')); // Strip existing numbers if any
+        },
+
+        formatCondition(text) {
+            if (!text) return '';
+            const highlights = [
+                'Berkoordinasi',
+                'peraturan dan ketentuan',
+                'kesehatan dan keselamatan',
+                'nama baik Universitas Siliwangi',
+                'keamanan, ketertiban, dan kedisiplinan',
+                'bertanggung jawab',
+                'tidak dibebankan',
+                'wajib menyampaikan laporan',
+                'paling lambat 7 (tujuh) hari kerja'
+            ];
+            let res = text;
+            highlights.forEach(phrase => {
+                const regex = new RegExp('(' + phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i');
+                res = res.replace(regex, '<strong>$1</strong>');
+            });
+            return res;
         },
 
         resetConditions() {
