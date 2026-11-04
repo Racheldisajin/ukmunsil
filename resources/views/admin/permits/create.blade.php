@@ -61,10 +61,9 @@
             </div>
 
             <!-- Radio Selection: UKM vs Manual Non-UKM -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" x-data="{ orgType: '{{ old('organizer_type', 'non_ukm') }}' }">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <!-- Option 1: UKM Terdaftar -->
-                <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition"
-                       :class="orgType === 'ukm' ? 'border-emerald-600 bg-emerald-50/30' : 'border-slate-200 hover:border-slate-300'">
+                <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 border-slate-200 hover:border-slate-300">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
                             <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm">
@@ -75,9 +74,10 @@
                                 <span class="text-[11px] text-emerald-700 font-semibold">Pilih dari Master UKM</span>
                             </div>
                         </div>
-                        <input type="radio" name="organizer_type" value="ukm" x-model="orgType"
+                        <input type="radio" name="organizer_type" value="ukm" id="admin_radio_ukm"
+                               onchange="toggleAdminOrganizer(this.value)"
                                class="text-emerald-600 focus:ring-emerald-500 w-4 h-4"
-                               {{ old('organizer_type') === 'ukm' ? 'checked' : '' }}>
+                               {{ old('organizer_type', 'ukm') === 'ukm' ? 'checked' : '' }}>
                     </div>
                     <p class="text-xs text-slate-500 mt-2.5 leading-relaxed">
                         Pilih salah satu Unit Kegiatan Mahasiswa (UKM) yang terdaftar resmi di basis data kampus.
@@ -85,8 +85,7 @@
                 </label>
 
                 <!-- Option 2: Non-UKM / Pengetikan Manual -->
-                <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition"
-                       :class="orgType !== 'ukm' ? 'border-indigo-600 bg-indigo-50/30' : 'border-slate-200 hover:border-slate-300'">
+                <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/40 border-slate-200 hover:border-slate-300">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
                             <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold text-sm">
@@ -97,9 +96,10 @@
                                 <span class="text-[11px] text-indigo-700 font-semibold">Ketik Manual Nama Penyelenggara</span>
                             </div>
                         </div>
-                        <input type="radio" name="organizer_type" value="non_ukm" x-model="orgType"
+                        <input type="radio" name="organizer_type" value="non_ukm" id="admin_radio_non_ukm"
+                               onchange="toggleAdminOrganizer(this.value)"
                                class="text-indigo-600 focus:ring-indigo-500 w-4 h-4"
-                               {{ old('organizer_type', 'non_ukm') !== 'ukm' ? 'checked' : '' }}>
+                               {{ old('organizer_type') === 'non_ukm' ? 'checked' : '' }}>
                     </div>
                     <p class="text-xs text-slate-500 mt-2.5 leading-relaxed">
                         Kepanitiaan mandiri, Himpunan Mahasiswa (HIMA), BEM, Paguyuban, atau komunitas kampus lainnya.
@@ -107,7 +107,7 @@
                 </label>
 
                 <!-- Container If UKM Selected -->
-                <div class="sm:col-span-2 pt-2" x-show="orgType === 'ukm'" x-transition>
+                <div id="admin_ukm_container" class="sm:col-span-2 pt-2 {{ old('organizer_type', 'ukm') === 'ukm' ? '' : 'hidden' }}">
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
                         Pilih Unit Kegiatan Mahasiswa (UKM) <span class="text-rose-500">*</span>
                     </label>
@@ -120,7 +120,7 @@
                 </div>
 
                 <!-- Container If Non-UKM Manual Selected -->
-                <div class="sm:col-span-2 pt-2 space-y-3" x-show="orgType !== 'ukm'" x-transition>
+                <div id="admin_manual_container" class="sm:col-span-2 pt-2 space-y-3 {{ old('organizer_type', 'ukm') === 'non_ukm' ? '' : 'hidden' }}">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">
                             Nama Penyelenggara / Ormawa / Kepanitiaan (Ketik Manual) <span class="text-rose-500">*</span>
@@ -134,10 +134,10 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Entitas</label>
-                            <select name="organizer_type" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-indigo-600 font-medium text-slate-700">
-                                <option value="non_ukm" {{ old('organizer_type') === 'non_ukm' ? 'selected' : '' }}>Organisasi Non-UKM / Lembaga Kampus</option>
-                                <option value="kepanitiaan" {{ old('organizer_type') === 'kepanitiaan' ? 'selected' : '' }}>Kepanitiaan Khusus / Ad-Hoc</option>
-                                <option value="ormawa_lain" {{ old('organizer_type') === 'ormawa_lain' ? 'selected' : '' }}>Ormawa / Komunitas Lainnya</option>
+                            <select name="organizer_category" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-indigo-600 font-medium text-slate-700">
+                                <option value="non_ukm" {{ old('organizer_category') === 'non_ukm' ? 'selected' : '' }}>Organisasi Non-UKM / Lembaga Kampus</option>
+                                <option value="kepanitiaan" {{ old('organizer_category') === 'kepanitiaan' ? 'selected' : '' }}>Kepanitiaan Khusus / Ad-Hoc</option>
+                                <option value="ormawa_lain" {{ old('organizer_category') === 'ormawa_lain' ? 'selected' : '' }}>Ormawa / Komunitas Lainnya</option>
                             </select>
                         </div>
                         <div>
@@ -382,4 +382,22 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    function toggleAdminOrganizer(type) {
+        const ukmContainer = document.getElementById('admin_ukm_container');
+        const manualContainer = document.getElementById('admin_manual_container');
+        if (!ukmContainer || !manualContainer) return;
+
+        if (type === 'ukm') {
+            ukmContainer.classList.remove('hidden');
+            manualContainer.classList.add('hidden');
+        } else {
+            ukmContainer.classList.add('hidden');
+            manualContainer.classList.remove('hidden');
+        }
+    }
+</script>
+@endpush
 
