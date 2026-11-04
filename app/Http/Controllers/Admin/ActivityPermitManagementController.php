@@ -74,7 +74,7 @@ class ActivityPermitManagementController extends Controller
      */
     public function create(): View
     {
-        $ukms = Ukm::where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        $ukms = Ukm::where('status', '!=', Ukm::STATUS_INACTIVE)->orderBy('name')->get(['id', 'name']);
         $periods = Period::orderByDesc('start_year')->get();
         $activePeriod = Period::getActivePeriod() ?? Period::latest()->first();
 

@@ -33,7 +33,7 @@ class DashboardController extends Controller
         $stats = [
             'total_ukms' => Ukm::count(),
             'published_ukms' => Ukm::where('status', Ukm::STATUS_PUBLISHED)->count(),
-            'inactive_ukms' => Ukm::where('is_active', false)->count(),
+            'inactive_ukms' => Ukm::where('status', Ukm::STATUS_INACTIVE)->count(),
             'pending_admin_validation' => Ukm::where('status', Ukm::STATUS_APPROVED_BY_LECTURER)->count(),
             'pending_lecturer_review' => Ukm::where('status', Ukm::STATUS_SUBMITTED_TO_LECTURER)->count(),
             'revision_required' => Ukm::where('status', Ukm::STATUS_REVISION_REQUIRED)->count(),

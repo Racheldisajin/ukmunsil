@@ -91,7 +91,7 @@ class ActivityPermitController extends Controller
         /** @var User $user */
         $user = auth()->user();
         $ukm = $user->activeRepresentedUkm();
-        $allUkms = Ukm::where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        $allUkms = Ukm::where('status', '!=', Ukm::STATUS_INACTIVE)->orderBy('name')->get(['id', 'name']);
 
         $upcomingActivities = $ukm
             ? Activity::where('ukm_id', $ukm->id)

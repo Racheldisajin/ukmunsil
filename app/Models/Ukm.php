@@ -248,6 +248,14 @@ class Ukm extends Model
     }
 
     /**
+     * Scope for active UKMs (not inactive)
+     */
+    public function scopeActive(Builder $query): void
+    {
+        $query->where('status', '!=', self::STATUS_INACTIVE);
+    }
+
+    /**
      * Status helper checks
      */
     public function isDraft(): bool
