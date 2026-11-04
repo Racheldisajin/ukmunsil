@@ -322,7 +322,7 @@
                     <tr>
                         <td>Hal</td>
                         <td style="text-align: center;">:</td>
-                        <td><strong>{{ $permit->letter_subject ?: 'Izin Kegiatan' }}</strong></td>
+                        <td><strong>{{ $permit->letter_subject ?: 'Surat Izin Kegiatan' }}</strong></td>
                     </tr>
                 </table>
             </div>

@@ -69,6 +69,26 @@
         </div>
     @endif
 
+    <!-- Petunjuk Singkat & Tombol Cepat -->
+    <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border border-emerald-200 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+        <div class="flex items-start gap-3">
+            <span class="text-xl">💡</span>
+            <div>
+                <p class="font-bold text-slate-900">Panduan Praktis Pembuatan Surat Balasan:</p>
+                <p class="text-slate-600 mt-0.5 leading-relaxed">
+                    Formulir di bawah ini <strong>sudah otomatis terisi</strong> dari data permohonan SIK dan template resmi universitas (termasuk 8 butir ketentuan &amp; penandatangan WR 3). Anda cukup menyesuaikan teks bila diperlukan, lalu klik tombol hijau <strong>"Kirim ke Mahasiswa"</strong>.
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button" @click="submitSend()"
+                    class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs shadow-md shadow-emerald-700/20 transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                <span>{{ $permit->isLetterSent() ? 'Kirim Pembaruan Surat' : '✓ Langsung Kirim ke Mahasiswa' }}</span>
+            </button>
+        </div>
+    </div>
+
     <!-- Split Screen: Form Editor on Left, Live Sheet Preview on Right -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 

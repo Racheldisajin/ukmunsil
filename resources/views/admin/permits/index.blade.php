@@ -51,56 +51,76 @@
     @endif
 
     <!-- Stats Cards (Clean White Theme) -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 sm:gap-3.5">
-        <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Total Permohonan</span>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-8 gap-3 sm:gap-3.5">
+        <a href="{{ route('admin.permits.index') }}"
+           class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs hover:border-emerald-400 transition block">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Total SIK</span>
             <div class="text-2xl font-black text-slate-900 mt-1">{{ $stats['total'] }}</div>
-            <span class="text-[10px] text-slate-400 mt-0.5 block">Seluruh SIK</span>
-        </div>
+            <span class="text-[10px] text-slate-400 mt-0.5 block">Seluruh permohonan</span>
+        </a>
 
-        <div class="bg-white rounded-3xl border border-amber-300 p-4 shadow-xs bg-amber-50/20">
+        <a href="{{ route('admin.permits.index', ['status' => 'pending']) }}"
+           class="bg-white rounded-3xl border border-amber-300 p-4 shadow-xs bg-amber-50/20 hover:border-amber-400 transition block">
             <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 block">Menunggu Review</span>
             <div class="text-2xl font-black text-amber-600 mt-1">{{ $stats['pending'] }}</div>
-            <span class="text-[10px] text-amber-700 mt-0.5 block font-semibold">Butuh penelaahan</span>
-        </div>
+            <span class="text-[10px] text-amber-700 mt-0.5 block font-semibold">Butuh telaah</span>
+        </a>
 
-        <div class="bg-white rounded-3xl border border-emerald-200 p-4 shadow-xs bg-emerald-50/20">
+        <a href="{{ route('admin.permits.index', ['status' => 'approved']) }}"
+           class="bg-white rounded-3xl border border-emerald-200 p-4 shadow-xs bg-emerald-50/20 hover:border-emerald-400 transition block">
             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">SIK Disetujui</span>
             <div class="text-2xl font-black text-emerald-700 mt-1">{{ $stats['approved'] }}</div>
-            <span class="text-[10px] text-emerald-700 mt-0.5 block">Surat resmi aktif</span>
-        </div>
+            <span class="text-[10px] text-emerald-700 mt-0.5 block">Surat aktif</span>
+        </a>
 
-        <div class="bg-white rounded-3xl border border-teal-200 p-4 shadow-xs bg-teal-50/20">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-800 block">Kegiatan Internal</span>
+        <!-- Highlight Surat Balasan Terbit -->
+        <a href="{{ route('admin.permits.index', ['letter_status' => 'sent']) }}"
+           class="bg-white rounded-3xl border-2 border-emerald-400 p-4 shadow-xs bg-emerald-50/30 hover:border-emerald-500 transition block">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-900 block flex items-center gap-1">
+                <span>✉️ Surat Terbit</span>
+            </span>
+            <div class="text-2xl font-black text-emerald-800 mt-1">{{ $stats['letter_sent'] }}</div>
+            <span class="text-[10px] text-emerald-700 mt-0.5 block font-bold">Siap diunduh ormawa</span>
+        </a>
+
+        <!-- Highlight Perlu Surat Balasan -->
+        <a href="{{ route('admin.permits.index', ['letter_status' => 'pending']) }}"
+           class="bg-white rounded-3xl border-2 border-indigo-300 p-4 shadow-xs bg-indigo-50/30 hover:border-indigo-400 transition block">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-900 block flex items-center gap-1">
+                <span>⏳ Perlu Surat</span>
+            </span>
+            <div class="text-2xl font-black text-indigo-700 mt-1">{{ $stats['letter_pending'] }}</div>
+            <span class="text-[10px] text-indigo-600 mt-0.5 block font-semibold">Belum diterbitkan</span>
+        </a>
+
+        <a href="{{ route('admin.permits.index', ['type' => 'internal']) }}"
+           class="bg-white rounded-3xl border border-teal-200 p-4 shadow-xs bg-teal-50/20 hover:border-teal-400 transition block">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-800 block">Keg. Internal</span>
             <div class="text-2xl font-black text-teal-700 mt-1">{{ $stats['internal'] }}</div>
             <span class="text-[10px] text-teal-700 mt-0.5 block">Dalam kampus</span>
-        </div>
+        </a>
 
-        <div class="bg-white rounded-3xl border border-purple-200 p-4 shadow-xs bg-purple-50/20">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-purple-800 block">Kegiatan Eksternal</span>
-            <div class="text-2xl font-black text-purple-700 mt-1">{{ $stats['external'] }}</div>
-            <span class="text-[10px] text-purple-700 mt-0.5 block">Luar kampus</span>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-indigo-200 p-4 shadow-xs bg-indigo-50/20">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-800 block">Non-UKM / Manual</span>
+        <a href="{{ route('admin.permits.index', ['organizer_filter' => 'non_ukm']) }}"
+           class="bg-white rounded-3xl border border-indigo-200 p-4 shadow-xs bg-indigo-50/20 hover:border-indigo-400 transition block">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-800 block">Non-UKM Manual</span>
             <div class="text-2xl font-black text-indigo-700 mt-1">{{ $stats['non_ukm'] ?? 0 }}</div>
-            <span class="text-[10px] text-indigo-700 mt-0.5 block">Pengetikan manual</span>
-        </div>
+            <span class="text-[10px] text-indigo-700 mt-0.5 block">Ketik manual</span>
+        </a>
 
-        <div class="bg-white rounded-3xl border border-rose-200 p-4 shadow-xs bg-rose-50/20">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-800 block">Ditolak / Revisi</span>
+        <a href="{{ route('admin.permits.index', ['status' => 'rejected']) }}"
+           class="bg-white rounded-3xl border border-rose-200 p-4 shadow-xs bg-rose-50/20 hover:border-rose-400 transition block">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-800 block">Ditolak</span>
             <div class="text-2xl font-black text-rose-700 mt-1">{{ $stats['rejected'] }}</div>
-            <span class="text-[10px] text-rose-700 mt-0.5 block">Perlu perbaikan</span>
-        </div>
+            <span class="text-[10px] text-rose-700 mt-0.5 block">Perlu revisi</span>
+        </a>
     </div>
 
     <!-- Filter and Search Bar -->
     <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
-        <form method="GET" action="{{ route('admin.permits.index') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
+        <form method="GET" action="{{ route('admin.permits.index') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-7 gap-3">
             <div class="md:col-span-2">
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cari Kegiatan / No. SIK</label>
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Judul, No SIK, PJ, Ormawa..."
+                <input type="text" name="q" value="{{ request('q') }}" placeholder="Judul, No SIK, No Surat, PJ, Ormawa..."
                        class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-emerald-600 font-medium">
             </div>
 
@@ -122,22 +142,20 @@
                     @endforeach
                 </select>
             </div>
+
+            <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Surat Balasan Dinas</label>
+                <select name="letter_status" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-emerald-600 font-semibold text-slate-700">
+                    <option value="">-- Semua Surat Balasan --</option>
+                    <option value="sent" {{ request('letter_status') === 'sent' ? 'selected' : '' }}>✅ Sudah Terbit (Terkirim)</option>
+                    <option value="pending" {{ request('letter_status') === 'pending' ? 'selected' : '' }}>⏳ Belum Terbit (Perlu Dibuat)</option>
                 </select>
             </div>
 
             <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Lingkup Kegiatan</label>
-                <select name="type" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-emerald-600 font-semibold text-slate-700">
-                    <option value="">Semua Lingkup (Internal &amp; Eksternal)</option>
-                    <option value="internal" {{ request('type') === 'internal' ? 'selected' : '' }}>Internal (Dalam Kampus)</option>
-                    <option value="external" {{ request('type') === 'external' ? 'selected' : '' }}>Eksternal (Luar Kampus)</option>
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Status Tinjauan</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Status SIK</label>
                 <select name="status" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-emerald-600 font-semibold text-slate-700">
-                    <option value="">Semua Status</option>
+                    <option value="">Semua Status SIK</option>
                     <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Tinjauan</option>
                     <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Disetujui (Diterbitkan)</option>
                     <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Ditolak / Revisi</option>
@@ -152,7 +170,7 @@
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     <span>Terapkan</span>
                 </button>
-                @if(request()->hasAny(['q', 'type', 'status', 'ukm_id']))
+                @if(request()->hasAny(['q', 'type', 'status', 'ukm_id', 'organizer_filter', 'letter_status']))
                     <a href="{{ route('admin.permits.index') }}"
                        class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
                         Reset
@@ -194,6 +212,7 @@
                             <th class="py-3 px-4">Jadwal &amp; Lokasi</th>
                             <th class="py-3 px-4">Penanggung Jawab</th>
                             <th class="py-3 px-4">Status &amp; No. SIK</th>
+                            <th class="py-3 px-4">Surat Balasan Resmi</th>
                             <th class="py-3 px-5 text-right">Tindakan</th>
                         </tr>
                     </thead>
@@ -264,6 +283,51 @@
                                             </p>
                                         @endif
                                     </div>
+                                </td>
+
+                                <td class="py-4 px-4">
+                                    @if($permit->isLetterSent())
+                                        <div class="space-y-1.5">
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                                                <span>Resmi Terbit</span>
+                                            </span>
+                                            <p class="text-[10px] font-mono font-bold text-slate-800 truncate max-w-[140px]" title="{{ $permit->letter_number }}">
+                                                {{ $permit->letter_number }}
+                                            </p>
+                                            <div class="flex items-center gap-1.5 pt-0.5">
+                                                <a href="{{ route('admin.permits.letter.print', $permit->id) }}" target="_blank"
+                                                   class="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[10px] flex items-center gap-1 transition shadow-2xs"
+                                                   title="Cetak Format Surat Dinas UNSIL">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                                    <span>Cetak</span>
+                                                </a>
+                                                @if(in_array(auth()->user()->role, ['super_admin', 'admin', 'operator', 'katim_kemahasiswaan', 'wr_3']))
+                                                    <a href="{{ route('admin.permits.letter.edit', $permit->id) }}"
+                                                       class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-[10px] flex items-center gap-1 transition shadow-2xs"
+                                                       title="Edit Data Surat Balasan">
+                                                        <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                                        <span>Edit</span>
+                                                    </a>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @else
+                                        <div class="space-y-1.5">
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                                Belum Terbit
+                                            </span>
+                                            @if(in_array(auth()->user()->role, ['super_admin', 'admin', 'operator', 'katim_kemahasiswaan', 'wr_3']))
+                                                <div>
+                                                    <a href="{{ route('admin.permits.letter.edit', $permit->id) }}"
+                                                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-[10px] transition shadow-2xs">
+                                                        <svg class="w-3 h-3 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                                        <span>Buat Surat</span>
+                                                    </a>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @endif
                                 </td>
 
                                 <td class="py-4 px-5 text-right">

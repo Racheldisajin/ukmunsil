@@ -1,2 +1,1 @@
-@include('mahasiswa.permits.print')
-
+@include('admin.permits.official-letter-print')

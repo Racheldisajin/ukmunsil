@@ -36,6 +36,17 @@ class ActivityPermitManagementController extends Controller
             }
         }
 
+        if ($request->filled('letter_status')) {
+            if ($request->letter_status === 'sent') {
+                $query->where('letter_status', ActivityPermit::LETTER_STATUS_SENT);
+            } elseif ($request->letter_status === 'pending') {
+                $query->where(function ($q) {
+                    $q->whereNull('letter_status')
+                        ->orWhere('letter_status', ActivityPermit::LETTER_STATUS_DRAFT);
+                });
+            }
+        }
+
         if ($request->filled('ukm_id')) {
             $query->where('ukm_id', $request->ukm_id);
         }
@@ -45,6 +56,7 @@ class ActivityPermitManagementController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                     ->orWhere('permit_number', 'like', "%{$search}%")
+                    ->orWhere('letter_number', 'like', "%{$search}%")
                     ->orWhere('location', 'like', "%{$search}%")
                     ->orWhere('person_in_charge_name', 'like', "%{$search}%")
                     ->orWhere('organizer_name', 'like', "%{$search}%")
@@ -62,6 +74,11 @@ class ActivityPermitManagementController extends Controller
             'internal' => ActivityPermit::where('type', ActivityPermit::TYPE_INTERNAL)->count(),
             'external' => ActivityPermit::where('type', ActivityPermit::TYPE_EXTERNAL)->count(),
             'non_ukm' => ActivityPermit::whereNull('ukm_id')->count(),
+            'letter_sent' => ActivityPermit::where('letter_status', ActivityPermit::LETTER_STATUS_SENT)->count(),
+            'letter_pending' => ActivityPermit::where(function ($q) {
+                $q->whereNull('letter_status')
+                    ->orWhere('letter_status', ActivityPermit::LETTER_STATUS_DRAFT);
+            })->where('status', '!=', ActivityPermit::STATUS_REJECTED)->count(),
         ];
 
         $ukms = Ukm::orderBy('name')->get(['id', 'name']);
@@ -75,6 +92,9 @@ class ActivityPermitManagementController extends Controller
     public function create(): View
     {
         $ukms = Ukm::where('status', '!=', Ukm::STATUS_INACTIVE)->orderBy('name')->get(['id', 'name']);
+        if ($ukms->isEmpty()) {
+            $ukms = Ukm::orderBy('name')->get(['id', 'name']);
+        }
         $periods = Period::orderByDesc('start_year')->get();
         $activePeriod = Period::getActivePeriod() ?? Period::latest()->first();
 
@@ -129,8 +149,8 @@ class ActivityPermitManagementController extends Controller
             : $request->organizer_name;
 
         $directApprove = $request->boolean('direct_approve', true);
-        $permitNumber = $directApprove
-            ? ($request->filled('custom_permit_number') ? $request->custom_permit_number : ActivityPermit::generatePermitNumber())
+        $officialNumber = $directApprove
+            ? ($request->filled('custom_permit_number') ? $request->custom_permit_number : ActivityPermit::generateOfficialLetterNumber())
             : null;
 
         $activePeriod = Period::getActivePeriod() ?? Period::latest()->first();
@@ -158,15 +178,32 @@ class ActivityPermitManagementController extends Controller
             'cover_letter_file' => $coverLetterPath,
             'external_invitation_file' => $externalInvitationPath,
             'status' => $directApprove ? ActivityPermit::STATUS_APPROVED : ActivityPermit::STATUS_PENDING,
-            'permit_number' => $permitNumber,
-            'admin_notes' => $request->admin_notes ?: ($directApprove ? 'SIK didaftarkan dan diterbitkan secara langsung oleh Bagian Kemahasiswaan.' : null),
+            'permit_number' => $officialNumber,
+            'letter_number' => $officialNumber,
+            'letter_date' => $directApprove ? now() : null,
+            'letter_attachment' => '-',
+            'letter_subject' => 'Izin Kegiatan '.$request->title,
+            'letter_recipient' => 'Ketua Pelaksana '.$request->title.($organizerName ? ' ('.$organizerName.')' : ''),
+            'letter_schedule_time' => ($request->start_time ? $request->start_time.' s.d. '.($request->end_time ?: 'selesai') : 'Sesuai Jadwal'),
+            'letter_schedule_place' => $request->location,
+            'letter_conditions' => implode("\n", ActivityPermit::defaultConditions()),
+            'signatory_title' => 'Wakil Rektor Bidang Kemahasiswaan dan Alumni',
+            'signatory_name' => 'Nurul Hiron',
+            'signatory_nip' => '197508192021211003',
+            'letter_status' => $directApprove ? ActivityPermit::LETTER_STATUS_SENT : ActivityPermit::LETTER_STATUS_DRAFT,
+            'letter_sent_at' => $directApprove ? now() : null,
+            'admin_notes' => $request->admin_notes ?: ($directApprove ? 'Surat Balasan Izin Kegiatan Resmi didaftarkan dan diterbitkan secara langsung oleh Bagian Kemahasiswaan.' : null),
             'reviewed_by' => $directApprove ? auth()->id() : null,
             'reviewed_at' => $directApprove ? now() : null,
             'approved_at' => $directApprove ? now() : null,
         ]);
 
+        if ($directApprove && ! $permit->letter_schedule_day_date) {
+            $permit->update(['letter_schedule_day_date' => $permit->getDefaultScheduleDayDate()]);
+        }
+
         return redirect()->route('admin.permits.show', $permit->id)
-            ->with('success', "Surat Izin Kegiatan (SIK) untuk '{$permit->organizer_display}' berhasil didaftarkan secara manual".($directApprove ? " dengan No. Registrasi {$permitNumber}." : '.'));
+            ->with('success', "Surat Izin Kegiatan (SIK) untuk '{$permit->organizer_display}' berhasil didaftarkan secara manual".($directApprove ? " dengan No. Surat Resmi {$officialNumber}." : '.'));
     }
 
     /**
@@ -186,38 +223,57 @@ class ActivityPermitManagementController extends Controller
     {
         $request->validate([
             'notes' => ['nullable', 'string', 'max:1000'],
+            'custom_letter_number' => ['nullable', 'string', 'max:100'],
             'custom_permit_number' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $permitNumber = $request->filled('custom_permit_number')
-            ? $request->custom_permit_number
-            : ($permit->permit_number ?: ActivityPermit::generatePermitNumber());
+        $letterNumber = $request->filled('custom_letter_number')
+            ? $request->custom_letter_number
+            : ($request->filled('custom_permit_number')
+                ? $request->custom_permit_number
+                : ($permit->letter_number ?: ($permit->permit_number ?: ActivityPermit::generateOfficialLetterNumber())));
 
-        $permit->update([
-            'permit_number' => $permitNumber,
+        $updateData = [
+            'permit_number' => $letterNumber,
+            'letter_number' => $letterNumber,
+            'letter_date' => $permit->letter_date ?: now(),
+            'letter_attachment' => $permit->letter_attachment ?: '-',
+            'letter_subject' => $permit->letter_subject ?: 'Izin Kegiatan',
+            'letter_recipient' => $permit->letter_recipient ?: $permit->getDefaultRecipient(),
+            'letter_schedule_day_date' => $permit->letter_schedule_day_date ?: $permit->getDefaultScheduleDayDate(),
+            'letter_schedule_time' => $permit->letter_schedule_time ?: $permit->getDefaultScheduleTime(),
+            'letter_schedule_place' => $permit->letter_schedule_place ?: $permit->location,
+            'letter_conditions' => $permit->letter_conditions ?: implode("\n", ActivityPermit::defaultConditions()),
+            'signatory_title' => $permit->signatory_title ?: 'Wakil Rektor Bidang Kemahasiswaan dan Alumni',
+            'signatory_name' => $permit->signatory_name ?: 'Nurul Hiron',
+            'signatory_nip' => $permit->signatory_nip ?: '197508192021211003',
+            'letter_status' => ActivityPermit::LETTER_STATUS_SENT,
+            'letter_sent_at' => now(),
             'status' => ActivityPermit::STATUS_APPROVED,
-            'admin_notes' => $request->notes ?: 'Permohonan SIK disetujui oleh Bagian Kemahasiswaan. Surat resmi telah diterbitkan.',
+            'admin_notes' => $request->notes ?: 'Permohonan SIK disetujui. Surat balasan izin kegiatan resmi telah diterbitkan oleh Wakil Rektor Bidang Kemahasiswaan dan Alumni.',
             'reviewed_by' => auth()->id(),
             'reviewed_at' => now(),
             'approved_at' => now(),
-        ]);
+        ];
+
+        $permit->update($updateData);
 
         // Send notification to UKM submitter and leader
         if ($permit->user_id) {
             AppNotification::create([
                 'user_id' => $permit->user_id,
                 'type' => 'sik_approved',
-                'title' => 'SIK Disetujui & Diterbitkan',
-                'message' => "Permohonan SIK kegiatan '{$permit->title}' telah disetujui dengan No. Registrasi {$permitNumber}.",
+                'title' => 'Surat Balasan Izin Kegiatan Resmi Diterbitkan',
+                'message' => "Permohonan izin kegiatan '{$permit->title}' telah disetujui dengan Nomor Surat Resmi {$letterNumber}.",
                 'data' => [
                     'permit_id' => $permit->id,
-                    'permit_number' => $permitNumber,
+                    'letter_number' => $letterNumber,
                 ],
             ]);
         }
 
         return redirect()->back()
-            ->with('success', "Permohonan SIK berhasil disetujui. Nomor Surat Resmi: {$permitNumber}.");
+            ->with('success', "Permohonan SIK disetujui dan Surat Balasan Resmi berhasil diterbitkan (No. {$letterNumber}).");
     }
 
     /**

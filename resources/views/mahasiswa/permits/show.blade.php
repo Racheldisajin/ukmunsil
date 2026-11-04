@@ -50,39 +50,31 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                @if($permit->isLetterSent())
-                    <a href="{{ route('mahasiswa.permits.letter.print', $permit->id) }}" target="_blank"
-                       class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white font-bold text-xs shadow-md transition flex items-center gap-2">
-                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        <span>Cetak Surat Balasan Resmi</span>
-                    </a>
-                @endif
-
-                @if($permit->isApproved())
+                @if($permit->isApproved() || $permit->isLetterSent())
                     <a href="{{ route('mahasiswa.permits.print', $permit->id) }}" target="_blank"
                        class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md shadow-emerald-700/20 transition flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                        <span>Cetak Bukti SIK</span>
+                        <span>Cetak Surat Izin Kegiatan Resmi (PDF)</span>
                     </a>
                 @endif
             </div>
         </div>
 
         <!-- Official Permit Registration Badge if Approved -->
-        @if($permit->isApproved() && $permit->permit_number)
-            <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        @if($permit->isApproved() || $permit->isLetterSent())
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold text-lg shrink-0">
                         ✓
                     </div>
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">Nomor Registrasi SIK Resmi Kemahasiswaan</span>
-                        <p class="text-sm sm:text-base font-black text-emerald-950 font-mono tracking-tight">{{ $permit->permit_number }}</p>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">Nomor Surat Dinas Resmi Universitas Siliwangi</span>
+                        <p class="text-sm sm:text-base font-black text-emerald-950 font-mono tracking-tight">{{ $permit->letter_number ?: $permit->permit_number }}</p>
                     </div>
                 </div>
                 <div class="text-left sm:text-right text-[11px] text-slate-500">
-                    <p>Diterbitkan pada: <strong>{{ $permit->approved_at ? $permit->approved_at->translatedFormat('d F Y') : '-' }}</strong></p>
-                    <p>Penelaah: <strong>{{ $permit->reviewer ? $permit->reviewer->name : 'Biro Kemahasiswaan' }}</strong></p>
+                    <p>Diterbitkan pada: <strong>{{ $permit->approved_at ? $permit->approved_at->translatedFormat('d F Y') : ($permit->letter_sent_at ? $permit->letter_sent_at->translatedFormat('d F Y') : '-') }}</strong></p>
+                    <p>Penandatangan: <strong>{{ $permit->signatory_name ?: 'Nurul Hiron' }} (WR 3)</strong></p>
                 </div>
             </div>
         @endif

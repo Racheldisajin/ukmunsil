@@ -139,14 +139,22 @@
                 </a>
 
                 <a href="{{ route('admin.permits.index') }}"
-                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.permits.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ (request()->routeIs('admin.permits.*') && !request('letter_status')) ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                     <div class="flex items-center gap-3">
-                        <svg class="w-4 h-4 {{ request()->routeIs('admin.permits.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <svg class="w-4 h-4 {{ (request()->routeIs('admin.permits.*') && !request('letter_status')) ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         <span>Validasi SIK Kegiatan</span>
                     </div>
                     @if($pendingWr3PermitCount > 0)
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.permits.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingWr3PermitCount }}</span>
                     @endif
+                </a>
+
+                <a href="{{ route('admin.permits.index', ['letter_status' => 'pending']) }}"
+                   class="flex items-center justify-between px-3 py-1.5 ml-4 rounded-xl text-xs transition group {{ (request()->routeIs('admin.permits.*') && request('letter_status') === 'pending') ? 'bg-indigo-100 text-indigo-900 font-bold' : 'hover:bg-slate-100 text-slate-600' }}">
+                    <div class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                        <span>Surat Balasan SIK</span>
+                    </div>
                 </a>
 
                 <a href="{{ route('admin.reports.realization') }}"
@@ -250,14 +258,22 @@
                     $pendingPermitKatim = \App\Models\ActivityPermit::where('status', \App\Models\ActivityPermit::STATUS_PENDING)->count();
                 @endphp
                 <a href="{{ route('admin.permits.index') }}"
-                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.permits.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ (request()->routeIs('admin.permits.*') && !request('letter_status')) ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                     <div class="flex items-center gap-3">
-                        <svg class="w-4 h-4 {{ request()->routeIs('admin.permits.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <svg class="w-4 h-4 {{ (request()->routeIs('admin.permits.*') && !request('letter_status')) ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         <span>Manajemen SIK Kegiatan</span>
                     </div>
                     @if($pendingPermitKatim > 0)
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.permits.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingPermitKatim }}</span>
                     @endif
+                </a>
+
+                <a href="{{ route('admin.permits.index', ['letter_status' => 'pending']) }}"
+                   class="flex items-center justify-between px-3 py-1.5 ml-4 rounded-xl text-xs transition group {{ (request()->routeIs('admin.permits.*') && request('letter_status') === 'pending') ? 'bg-indigo-100 text-indigo-900 font-bold' : 'hover:bg-slate-100 text-slate-600' }}">
+                    <div class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                        <span>Surat Balasan SIK</span>
+                    </div>
                 </a>
 
                 <div class="px-3 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between">
@@ -351,14 +367,22 @@
                 </a>
 
                 <a href="{{ route('admin.permits.index') }}"
-                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.permits.*') ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ (request()->routeIs('admin.permits.*') && !request('letter_status')) ? 'bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white shadow-md shadow-emerald-950/20 font-bold' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
                     <div class="flex items-center gap-3">
-                        <svg class="w-4 h-4 {{ request()->routeIs('admin.permits.*') ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <svg class="w-4 h-4 {{ (request()->routeIs('admin.permits.*') && !request('letter_status')) ? 'text-amber-300' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         <span>Manajemen SIK Kegiatan</span>
                     </div>
                     @if($pendingPermitCount > 0)
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ request()->routeIs('admin.permits.*') ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 border border-amber-300' }}">{{ $pendingPermitCount }}</span>
                     @endif
+                </a>
+
+                <a href="{{ route('admin.permits.index', ['letter_status' => 'pending']) }}"
+                   class="flex items-center justify-between px-3 py-1.5 ml-4 rounded-xl text-xs transition group {{ (request()->routeIs('admin.permits.*') && request('letter_status') === 'pending') ? 'bg-indigo-100 text-indigo-900 font-bold' : 'hover:bg-slate-100 text-slate-600' }}">
+                    <div class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                        <span>Surat Balasan SIK</span>
+                    </div>
                 </a>
 
                 @if(auth()->user()->canManageMasterData())
