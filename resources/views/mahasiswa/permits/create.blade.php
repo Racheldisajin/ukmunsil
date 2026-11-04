@@ -75,80 +75,50 @@
     <form action="{{ route('mahasiswa.permits.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
         @csrf
 
-        <!-- Card 1: Penyelenggara Kegiatan (UKM Saya vs Non-UKM Manual) -->
+        <!-- Card 1: Penyelenggara Kegiatan (Otomatis UKM Mahasiswa) -->
         <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
             <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">1. Penyelenggara Kegiatan</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Pengajuan kegiatan resmi untuk UKM Anda atau Kepanitiaan Mandiri.</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Kegiatan diajukan secara sah atas nama Unit Kegiatan Mahasiswa yang Anda kelola.</p>
                 </div>
-                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">Wajib Diisi</span>
+                <span class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">Terdaftar Resmi</span>
             </div>
 
             @if($ukm)
-                <!-- Pilihan: UKM Saya vs Ketik Manual -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Option 1: UKM Saya -->
-                    <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 border-slate-200 hover:border-slate-300">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-base shadow-xs">🏛️</span>
-                                <div>
-                                    <span class="font-extrabold text-slate-900 text-sm block">{{ $ukm->name }}</span>
-                                    <span class="text-[11px] text-emerald-700 font-bold">UKM Anda (Terdaftar Resmi)</span>
-                                </div>
-                            </div>
-                            <input type="radio" name="organizer_type" value="my_ukm" id="radio_my_ukm"
-                                   {{ old('organizer_type', 'my_ukm') === 'my_ukm' ? 'checked' : '' }}
-                                   onchange="toggleOrganizerForm(this.value)"
-                                   class="text-emerald-600 focus:ring-emerald-500 w-4 h-4">
-                        </div>
-                        <p class="text-[11px] text-slate-600 mt-2.5 leading-relaxed">
-                            Kegiatan diajukan secara resmi atas nama <strong>{{ $ukm->name }}</strong>. Surat Permohonan &amp; Surat Balasan SIK akan langsung diterbitkan untuk UKM Anda.
-                        </p>
-                    </label>
+                <input type="hidden" name="organizer_type" value="my_ukm">
+                <input type="hidden" name="ukm_id" value="{{ $ukm->id }}">
+                <input type="hidden" name="organizer_name" value="{{ $ukm->name }}">
 
-                    <!-- Option 2: Ketik Manual (Kepanitiaan Mandiri / Non-UKM) -->
-                    <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/40 border-slate-200 hover:border-slate-300">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold text-base shadow-xs">✍️</span>
-                                <div>
-                                    <span class="font-bold text-slate-900 text-sm block">Ketik Manual</span>
-                                    <span class="text-[11px] text-indigo-700 font-semibold">Kepanitiaan Mandiri / Non-UKM</span>
-                                </div>
-                            </div>
-                            <input type="radio" name="organizer_type" value="non_ukm" id="radio_non_ukm"
-                                   {{ old('organizer_type') === 'non_ukm' ? 'checked' : '' }}
-                                   onchange="toggleOrganizerForm(this.value)"
-                                   class="text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                <div class="p-5 rounded-2xl border-2 border-emerald-600 bg-emerald-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xl shadow-xs shrink-0">
+                            🏛️
                         </div>
-                        <p class="text-[11px] text-slate-500 mt-2.5 leading-relaxed">
-                            Pilih ini jika kegiatan ini berupa kepanitiaan bersama atau di luar program kerja {{ $ukm->name }}.
-                        </p>
-                    </label>
-                </div>
-
-                <!-- Input Text Pengetikan Manual (Hanya muncul jika memilih Ketik Manual) -->
-                <div id="manual_organizer_container" class="pt-3 border-t border-slate-100 {{ old('organizer_type') === 'non_ukm' ? '' : 'hidden' }}">
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                        Nama Ormawa / Kepanitiaan Penyelenggara (Ketik Manual) <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="text" name="organizer_name" id="organizer_name_input" value="{{ old('organizer_name') }}"
-                           placeholder="Contoh: Panitia Seminar Nasional Informatika 2026 / Dies Natalis..."
-                           class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 bg-white focus:outline-indigo-600 font-semibold text-slate-800">
-                    <p class="text-[11px] text-slate-500 mt-1">Nama ini akan dicantumkan pada lembaran resmi Surat Permohonan &amp; Surat Balasan.</p>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-base font-black text-slate-900">{{ $ukm->name }}</h3>
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">UKM Anda</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-0.5">
+                                Lembaran resmi Surat Permohonan &amp; Surat Balasan SIK akan otomatis diterbitkan atas nama <strong>{{ $ukm->name }}</strong>.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 text-xs font-bold shrink-0 self-start sm:self-center shadow-2xs">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        <span>Otomatis Terverifikasi</span>
+                    </div>
                 </div>
             @else
-                <!-- Jika Mahasiswa Tidak Memiliki UKM Terdaftar (Ketik Manual) -->
                 <input type="hidden" name="organizer_type" value="non_ukm">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
                         Nama Ormawa / Kepanitiaan Penyelenggara <span class="text-rose-500">*</span>
                     </label>
                     <input type="text" name="organizer_name" value="{{ old('organizer_name') }}" required
-                           placeholder="Contoh: Panitia Seminar Nasional Informatika 2026 / HIMA / Paguyuban..."
-                           class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 bg-white focus:outline-indigo-600 font-semibold text-slate-800">
+                           placeholder="Contoh: Panitia Pelaksana Kegiatan..."
+                           class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 bg-white focus:outline-emerald-600 font-semibold text-slate-800">
                     <p class="text-[11px] text-slate-500 mt-1">Nama ini akan dicantumkan pada lembaran resmi Surat Permohonan &amp; Surat Balasan.</p>
                 </div>
             @endif
@@ -433,23 +403,4 @@
 
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    function toggleOrganizerForm(type) {
-        const container = document.getElementById('manual_organizer_container');
-        const input = document.getElementById('organizer_name_input');
-        if (!container) return;
-
-        if (type === 'non_ukm') {
-            container.classList.remove('hidden');
-            if (input) {
-                input.focus();
-            }
-        } else {
-            container.classList.add('hidden');
-        }
-    }
-</script>
-@endpush
 
