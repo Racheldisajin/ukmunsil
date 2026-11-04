@@ -266,35 +266,11 @@
             justify-content: center;
         }
 
-        .blu-circle {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #38bdf8 0%, #0284c7 50%, #0369a1 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            border: 2px solid #bae6fd;
-            box-shadow: 0 2px 4px rgba(2, 132, 199, 0.25);
-        }
-
-        .blu-main {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 14px;
-            font-weight: 900;
-            letter-spacing: -0.5px;
-            line-height: 1;
-        }
-
-        .blu-sub {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 6px;
-            font-weight: 800;
-            letter-spacing: 0.8px;
-            color: #f0f9ff;
-            margin-top: 1.5px;
+        .blu-logo-img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            display: block;
         }
 
         @media print {
@@ -439,10 +415,7 @@
 
         <!-- BLU Logo Emblem (Bottom Right) -->
         <div class="blu-emblem">
-            <div class="blu-circle">
-                <span class="blu-main">BLU</span>
-                <span class="blu-sub">SPEED</span>
-            </div>
+            <img src="{{ asset('images/logo-blu.png') }}" alt="Logo BLU SPEED" class="blu-logo-img">
         </div>
 
     </div>

@@ -554,11 +554,9 @@
 
                     <!-- BLU Logo Emblem (Bottom Right) -->
                     <div style="position: absolute; right: 35px; bottom: 25px;" class="flex items-center justify-center pointer-events-none select-none">
-                        <div class="w-11 h-11 rounded-full border-2 border-sky-200 shadow-xs flex flex-col items-center justify-center text-white"
-                             style="background: radial-gradient(circle at 35% 35%, #38bdf8 0%, #0284c7 50%, #0369a1 100%);">
-                            <span class="font-black text-xs tracking-tight leading-none">BLU</span>
-                            <span class="font-extrabold text-[5.5px] tracking-wider text-sky-100 mt-0.5">SPEED</span>
-                        </div>
+                        <img src="{{ asset('images/logo-blu.png') }}"
+                             alt="Logo BLU SPEED"
+                             class="w-12 h-12 object-contain">
                     </div>
 
                 </div>
