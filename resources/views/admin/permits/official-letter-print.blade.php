@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Surat Izin Kegiatan - {{ $permit->letter_number ?? $permit->permit_number }}</title>
     <style>
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -15,18 +20,20 @@
         body {
             background-color: #f1f5f9;
             color: #000000;
-            padding: 25px 15px;
-            font-size: 12pt;
+            padding: 25px 0;
+            font-size: 11pt;
             line-height: 1.45;
         }
 
         .no-print {
-            max-width: 800px;
+            width: 210mm;
+            max-width: 100%;
             margin: 0 auto 20px auto;
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 0 5px;
         }
 
         .btn {
@@ -62,14 +69,20 @@
             background: #f8fafc;
         }
 
+        /* True A4 Paper Dimension (210mm x 297mm, Margins: Top/Bottom 15mm, Left/Right 20mm) */
         .page {
-            max-width: 800px;
+            width: 210mm;
+            height: 297mm;
+            min-height: 297mm;
+            max-height: 297mm;
             margin: 0 auto;
             background: #ffffff;
-            padding: 40px 60px 50px 60px;
+            padding: 15mm 20mm 15mm 20mm;
             border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             position: relative;
+            box-sizing: border-box;
+            overflow: hidden;
         }
 
         /* Kop Surat Resmi Universitas */
@@ -256,34 +269,43 @@
             text-decoration: none;
         }
 
-        /* BLU Emblem (Bottom Right) */
+        /* BLU Emblem (Bottom Right of A4 Page Footer) */
         .blu-emblem {
             position: absolute;
-            right: 50px;
-            bottom: 35px;
+            right: 20mm;
+            bottom: 12mm;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
         .blu-logo-img {
-            width: 50px;
-            height: 50px;
+            width: 48px;
+            height: 48px;
             object-fit: contain;
             display: block;
         }
 
         @media print {
-            body {
-                background: #ffffff;
-                padding: 0;
-                margin: 0;
+            html, body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 210mm !important;
+                height: 297mm !important;
             }
             .page {
-                border: none;
-                box-shadow: none;
-                padding: 15mm 20mm;
-                max-width: 100%;
+                width: 210mm !important;
+                height: 297mm !important;
+                min-height: 297mm !important;
+                max-height: 297mm !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 15mm 20mm !important;
+                margin: 0 !important;
+                overflow: hidden !important;
+                page-break-after: avoid !important;
+                page-break-inside: avoid !important;
             }
             .no-print {
                 display: none !important;

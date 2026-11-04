@@ -440,9 +440,9 @@
                     <span class="text-[11px] font-mono text-slate-500">Format Dinas UNSIL</span>
                 </div>
 
-                <!-- The Formal White Letter Sheet -->
-                <div class="bg-white rounded-lg shadow-xl p-8 sm:p-10 border border-slate-300 text-black leading-relaxed relative"
-                     style="font-family: 'Times New Roman', Times, serif; font-size: 11pt; min-height: 850px;">
+                <!-- The Formal White Letter Sheet (Format Kertas A4: 210mm x 297mm) -->
+                <div class="bg-white rounded-lg shadow-xl border border-slate-300 text-black leading-relaxed relative mx-auto"
+                     style="font-family: 'Times New Roman', Times, serif; font-size: 11pt; width: 100%; max-width: 794px; min-height: 1120px; height: 1120px; padding: 56px 75px 45px 75px; box-sizing: border-box; overflow: hidden; position: relative;">
 
                     <!-- Kop Surat Resmi -->
                     <div class="flex items-center justify-center gap-4 pb-2 border-b-2 border-black mb-4 text-center">
@@ -553,7 +553,7 @@
                     </div>
 
                     <!-- BLU Logo Emblem (Bottom Right) -->
-                    <div style="position: absolute; right: 35px; bottom: 25px;" class="flex items-center justify-center pointer-events-none select-none">
+                    <div style="position: absolute; right: 55px; bottom: 35px;" class="flex items-center justify-center pointer-events-none select-none">
                         <img src="{{ asset('images/logo-blu.png') }}"
                              alt="Logo BLU SPEED"
                              class="w-12 h-12 object-contain">
