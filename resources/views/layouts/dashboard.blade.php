@@ -979,25 +979,6 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
 
-                <!-- Role Badge -->
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-bold shrink-0 border {{ $sidebarRoleDetails['badge_classes'] }}"
-                      title="{{ $sidebarRoleDetails['title'] }}">
-                    <span class="w-1.5 h-1.5 rounded-full {{ $sidebarRoleDetails['dot_class'] }}"></span>
-                    <span class="hidden sm:inline">Role: </span>
-                    <span class="truncate max-w-[180px] sm:max-w-[280px]">
-                        @if(auth()->user()->isStudent())
-                            {{ $sidebarRoleDetails['short_badge'] }}
-                            @if(!empty($sidebarRoleDetails['ukm_name']))
-                                &bull; {{ $sidebarRoleDetails['ukm_name'] }}
-                            @endif
-                        @else
-                            {{ $sidebarRoleDetails['short_badge'] }}
-                        @endif
-                    </span>
-                </span>
-                
-                <span class="text-sm font-medium text-slate-300 hidden md:inline">&bull;</span>
-                
                 <!-- Page Title -->
                 <h1 class="text-sm sm:text-base lg:text-lg font-extrabold text-slate-900 truncate min-w-0">
                     @yield('header_title', 'Dashboard')
@@ -1077,24 +1058,6 @@
                             </a>
                         </div>
                     </div>
-                </div>
-
-                <!-- 1-Click Role Switcher & Roles Overview (Clean White Theme) -->
-                <div class="hidden xl:flex items-center gap-1.5 p-1 bg-white rounded-xl text-xs font-medium border border-slate-200 shadow-2xs">
-                    <a href="{{ route('roles.index') }}"
-                       class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold flex items-center gap-1 transition"
-                       title="Buka Halaman Rekapan Seluruh 8 Peran">
-                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                        <span>8 Peran Sistem</span>
-                    </a>
-                    <span class="text-slate-300">|</span>
-                    <a href="{{ route('quick-login', 'admin') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->role === 'admin' ? 'bg-emerald-700 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Admin</a>
-                    <a href="{{ route('quick-login', 'operator') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->role === 'operator' ? 'bg-cyan-700 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Operator</a>
-                    <a href="{{ route('quick-login', 'katim') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->role === 'katim_kemahasiswaan' ? 'bg-indigo-700 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Katim</a>
-                    <a href="{{ route('quick-login', 'wr3') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->role === 'wr_3' ? 'bg-purple-700 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition">WR 3</a>
-                    <a href="{{ route('quick-login', 'bendahara') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->role === 'bendahara_univ' ? 'bg-blue-700 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition" title="Bendahara Universitas (PIC Pelaporan Kegiatan)">Bendahara (PIC Laporan)</a>
-                    <a href="{{ route('quick-login', 'dosen') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->isLecturer() ? 'bg-amber-600 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Dosen</a>
-                    <a href="{{ route('quick-login', 'mahasiswa') }}" class="px-2 py-1 rounded-lg {{ auth()->user()->isStudent() ? 'bg-teal-700 text-white font-bold shadow-xs' : 'hover:bg-slate-50 text-slate-600' }} transition">Mahasiswa</a>
                 </div>
 
                 <!-- Web Portal Link (Clean White) -->
