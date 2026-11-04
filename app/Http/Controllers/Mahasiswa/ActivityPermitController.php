@@ -9,9 +9,13 @@ use App\Models\AppNotification;
 use App\Models\Period;
 use App\Models\Ukm;
 use App\Models\User;
+use App\Services\SikDocxService;
+use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ActivityPermitController extends Controller
 {
@@ -341,5 +345,42 @@ class ActivityPermitController extends Controller
         $permit->load(['ukm.category', 'ukm.leader', 'user', 'activity']);
 
         return view('mahasiswa.permits.request-letter-print', compact('ukm', 'permit'));
+    }
+
+    /**
+     * Download official response letter as .docx Word document for student.
+     */
+    public function downloadDocx(ActivityPermit $permit, SikDocxService $docxService): BinaryFileResponse|RedirectResponse
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $ukm = $user->activeRepresentedUkm();
+
+        $canAccess = ($permit->user_id === $user->id) || ($ukm && $permit->ukm_id === $ukm->id);
+
+        if (! $canAccess) {
+            return redirect()->route('mahasiswa.permits.index')
+                ->with('error', 'Akses ditolak.');
+        }
+
+        if (! $permit->isLetterSent() && ! $permit->isApproved()) {
+            return redirect()->route('mahasiswa.permits.show', $permit->id)
+                ->with('error', 'Surat balasan resmi dari Kemahasiswaan belum diterbitkan untuk permohonan ini.');
+        }
+
+        try {
+            $payload = $docxService->buildPayloadFromPermit($permit);
+            $filePath = $docxService->generateDocx($payload);
+
+            $cleanKegiatan = Str::slug($permit->title, '_');
+            $cleanTanggal = date('d_F_Y', strtotime($payload['tanggal_surat'] ?? now()->format('Y-m-d')));
+            $fileName = "Format_SIK_{$cleanKegiatan}_{$cleanTanggal}.docx";
+
+            return response()->download($filePath, $fileName, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            ])->deleteFileAfterSend(true);
+        } catch (Exception $e) {
+            return back()->with('error', 'Gagal mengunduh file .docx: '.$e->getMessage());
+        }
     }
 }

@@ -8,9 +8,13 @@ use App\Models\AppNotification;
 use App\Models\Period;
 use App\Models\Ukm;
 use App\Models\User;
+use App\Services\SikDocxService;
+use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ActivityPermitManagementController extends Controller
 {
@@ -631,5 +635,81 @@ class ActivityPermitManagementController extends Controller
         $permit->load(['ukm.category', 'ukm.leader', 'user', 'activity', 'reviewer']);
 
         return view('admin.permits.official-letter-print', compact('permit'));
+    }
+
+    /**
+     * Download official response letter as .docx Word document.
+     */
+    public function downloadDocx(Request $request, ActivityPermit $permit, SikDocxService $docxService): BinaryFileResponse|RedirectResponse
+    {
+        try {
+            $overrides = [];
+            if ($request->filled('letter_number')) {
+                $overrides['nomor_urut'] = preg_replace('/\/.*$/', '', (string) $request->input('letter_number'));
+            }
+            if ($request->filled('letter_date')) {
+                $overrides['tanggal_surat'] = (string) $request->input('letter_date');
+            }
+            if ($request->filled('date_mode')) {
+                $overrides['date_mode'] = (string) $request->input('date_mode');
+            }
+            if ($request->filled('letter_attachment')) {
+                $overrides['lampiran'] = (string) $request->input('letter_attachment');
+            }
+            if ($request->filled('letter_subject')) {
+                $overrides['perihal'] = (string) $request->input('letter_subject');
+            }
+            if ($request->filled('letter_recipient')) {
+                $overrides['penerima'] = trim(preg_replace('/\s*di Universitas Siliwangi\s*$/i', '', (string) $request->input('letter_recipient')));
+            }
+            if ($request->filled('reference_letter_number')) {
+                $overrides['no_surat_pemohon'] = (string) $request->input('reference_letter_number');
+            }
+            if ($request->filled('letter_schedule_day_date')) {
+                $overrides['hari_tanggal'] = (string) $request->input('letter_schedule_day_date');
+            }
+            if ($request->filled('letter_schedule_time')) {
+                $overrides['waktu'] = (string) $request->input('letter_schedule_time');
+            }
+            if ($request->filled('letter_schedule_place')) {
+                $overrides['tempat'] = (string) $request->input('letter_schedule_place');
+            }
+            if ($request->filled('pendanaan')) {
+                $overrides['pendanaan'] = (string) $request->input('pendanaan');
+            }
+            if ($request->filled('letter_conditions')) {
+                $lines = preg_split('/\r\n|\r|\n/', trim((string) $request->input('letter_conditions')));
+                $cleaned = [];
+                foreach ($lines as $line) {
+                    $line = trim($line);
+                    if ($line !== '') {
+                        $line = preg_replace('/^\d+[\.\)]\s*/', '', $line);
+                        $cleaned[] = $line;
+                    }
+                }
+                if (! empty($cleaned)) {
+                    $overrides['ketentuan'] = $cleaned;
+                }
+            }
+            if ($request->filled('signatory_name')) {
+                $overrides['nama_pejabat'] = (string) $request->input('signatory_name');
+            }
+            if ($request->filled('signatory_nip')) {
+                $overrides['nip_pejabat'] = (string) $request->input('signatory_nip');
+            }
+
+            $payload = $docxService->buildPayloadFromPermit($permit, $overrides);
+            $filePath = $docxService->generateDocx($payload);
+
+            $cleanKegiatan = Str::slug($permit->title, '_');
+            $cleanTanggal = date('d_F_Y', strtotime($payload['tanggal_surat'] ?? now()->format('Y-m-d')));
+            $fileName = "Format_SIK_{$cleanKegiatan}_{$cleanTanggal}.docx";
+
+            return response()->download($filePath, $fileName, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            ])->deleteFileAfterSend(true);
+        } catch (Exception $e) {
+            return back()->with('error', 'Gagal mengunduh file .docx: '.$e->getMessage());
+        }
     }
 }

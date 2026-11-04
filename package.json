@@ -15,5 +15,9 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "docxtemplater": "^3.71.1",
+        "pizzip": "^3.3.0"
     }
 }

@@ -32,6 +32,12 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+            <button type="button" @click="submitDownloadDocx()"
+               class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>Unduh .docx</span>
+            </button>
+
             <a href="{{ route('admin.permits.letter.print', $permit->id) }}" target="_blank"
                class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
                 <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
@@ -268,6 +274,20 @@
                             </div>
                         </div>
 
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[11px] font-semibold text-slate-600">Tampilan Tanggal Surat:</span>
+                            <div class="flex items-center gap-3">
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-700 font-medium">
+                                    <input type="radio" value="month_year" x-model="dateMode" class="text-emerald-600">
+                                    <span>Bulan &amp; Tahun (Template)</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-700 font-medium">
+                                    <input type="radio" value="full" x-model="dateMode" class="text-emerald-600">
+                                    <span>Tanggal Lengkap</span>
+                                </label>
+                            </div>
+                        </div>
+
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                                 Perihal <span class="text-rose-500">*</span>
@@ -317,44 +337,100 @@
                             <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
                             3. Rincian Jadwal Pelaksanaan
                         </span>
+                        <span class="text-[10px] text-slate-400 font-medium">Hari otomatis locale id-ID</span>
                     </div>
 
                     <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                                    Tanggal Mulai <span class="text-rose-500">*</span>
+                                </label>
+                                <input type="date" x-model="startDateInput" @change="computeDayDate()"
+                                       class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                                    Tanggal Selesai (Opsional)
+                                </label>
+                                <input type="date" x-model="endDateInput" @change="computeDayDate()"
+                                       class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                            </div>
+                        </div>
+
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                                Hari / Tanggal <span class="text-rose-500">*</span>
+                                Hari / Tanggal (Otomatis / Bisa Diedit) <span class="text-rose-500">*</span>
                             </label>
                             <input type="text" name="letter_schedule_day_date" x-model="scheduleDayDate" required
-                                   class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
-                                   placeholder="Contoh: Sabtu, 28 September 2026">
+                                   class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                                   placeholder="Contoh: Minggu, 20 September 2026">
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                                Waktu <span class="text-rose-500">*</span>
-                            </label>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                                    Waktu Pelaksanaan <span class="text-rose-500">*</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer text-[10px] text-slate-600 font-semibold">
+                                    <input type="checkbox" x-model="isSampaiSelesai" @change="onTimeChange()" class="rounded text-emerald-600">
+                                    <span>s.d Selesai</span>
+                                </label>
+                            </div>
                             <input type="text" name="letter_schedule_time" x-model="scheduleTime" required
                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
-                                   placeholder="Contoh: 08.00 s.d. selesai">
+                                   placeholder="Contoh: 18.00 WIB s.d Selesai">
                         </div>
 
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                                Tempat <span class="text-rose-500">*</span>
+                                Tempat Pelaksanaan (Boleh multi-baris) <span class="text-rose-500">*</span>
                             </label>
-                            <input type="text" name="letter_schedule_place" x-model="schedulePlace" required
-                                   class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
-                                   placeholder="Contoh: Gedung Rektorat Lt. 2 Universitas Siliwangi">
+                            <textarea name="letter_schedule_place" x-model="schedulePlace" rows="2" required
+                                      class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                                      placeholder="Contoh: Zoom Meeting / Gedung Rektorat Lt. 2 Universitas Siliwangi"></textarea>
                         </div>
                     </div>
                 </div>
 
-                <!-- Poin-Poin Ketentuan Resmi (8 Ketentuan SIK) -->
+                <!-- Pendanaan Kegiatan (Klausul DIPA / Non-DIPA) -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+                            4. Sumber Pendanaan Kegiatan
+                        </span>
+                        <span class="text-[10px] text-slate-400 font-medium">Klausul DIPA (Item 7 &amp; 8)</span>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <label class="flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition"
+                               :class="fundingMode === 'non_dipa' ? 'border-emerald-500 bg-emerald-50/50' : 'border-slate-200 bg-slate-50'">
+                            <input type="radio" name="pendanaan" value="non_dipa" x-model="fundingMode" @change="onFundingChange()" class="mt-0.5 text-emerald-600">
+                            <div>
+                                <span class="text-xs font-bold text-slate-900 block">(a) Tidak Dibebankan DIPA (Default Template)</span>
+                                <span class="text-[11px] text-slate-500 block mt-0.5">Menyertakan klausul butir ke-7: "Pelaksanaan kegiatan tidak dibebankan kepada DIPA Universitas Siliwangi; dan"</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition"
+                               :class="fundingMode === 'dipa' ? 'border-emerald-500 bg-emerald-50/50' : 'border-slate-200 bg-slate-50'">
+                            <input type="radio" name="pendanaan" value="dipa" x-model="fundingMode" @change="onFundingChange()" class="mt-0.5 text-emerald-600">
+                            <div>
+                                <span class="text-xs font-bold text-slate-900 block">(b) Menggunakan Dana DIPA Universitas Siliwangi</span>
+                                <span class="text-[11px] text-slate-500 block mt-0.5">Klausul "tidak dibebankan" disembunyikan. Wajib menyampaikan laporan LPJ maksimal 7 hari kerja.</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Poin-Poin Ketentuan Resmi (Daftar Ketentuan) -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-emerald-700"></span>
-                            4. Ketentuan Izin Kegiatan (Poin 1 - 8)
+                            5. Ketentuan Izin Kegiatan
                         </span>
                         <button type="button" @click="resetConditions()"
                                 class="text-[10px] font-bold text-emerald-800 hover:underline">
@@ -416,6 +492,11 @@
                 <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between gap-3 sticky bottom-4 z-10">
                     <span class="text-[11px] text-slate-500 font-medium">Perubahan langsung terpratinjau di lembar kanan.</span>
                     <div class="flex items-center gap-2">
+                        <button type="button" @click="submitDownloadDocx()"
+                                class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span>Unduh .docx</span>
+                        </button>
                         <button type="button" @click="submitSave()"
                                 class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shadow-xs">
                             Simpan Draft
@@ -611,13 +692,18 @@ function letterEditorData() {
     return {
         letterNumber: @json($permit->letter_number ?: \App\Models\ActivityPermit::generateOfficialLetterNumber()),
         letterDate: @json($permit->letter_date ? $permit->letter_date->format('Y-m-d') : now()->format('Y-m-d')),
+        dateMode: 'month_year',
         letterAttachment: @json($permit->letter_attachment ?: '-'),
         letterSubject: @json($permit->letter_subject ?: 'Izin Kegiatan'),
         letterRecipient: @json($permit->letter_recipient ?: $permit->getDefaultRecipient()),
         refLetterNumber: @json($permit->reference_letter_number ?: ''),
+        startDateInput: @json($permit->start_date ? $permit->start_date->format('Y-m-d') : now()->format('Y-m-d')),
+        endDateInput: @json($permit->end_date ? $permit->end_date->format('Y-m-d') : ($permit->start_date ? $permit->start_date->format('Y-m-d') : now()->format('Y-m-d'))),
         scheduleDayDate: @json($permit->letter_schedule_day_date ?: $permit->getDefaultScheduleDayDate()),
         scheduleTime: @json($permit->letter_schedule_time ?: $permit->getDefaultScheduleTime()),
+        isSampaiSelesai: true,
         schedulePlace: @json($permit->letter_schedule_place ?: $permit->location),
+        fundingMode: 'non_dipa',
         conditionsRaw: @json($permit->letter_conditions ?: implode("\n", \App\Models\ActivityPermit::defaultConditions())),
         signatoryTitle: @json($permit->signatory_title ?: 'Wakil Rektor Bidang Kemahasiswaan dan Alumni'),
         signatoryName: @json($permit->signatory_name ?: 'Nurul Hiron'),
@@ -628,10 +714,54 @@ function letterEditorData() {
             try {
                 const d = new Date(this.letterDate);
                 const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                if (this.dateMode === 'month_year') {
+                    return `${months[d.getMonth()]} ${d.getFullYear()}`;
+                }
                 return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
             } catch (e) {
                 return this.letterDate;
             }
+        },
+
+        computeDayDate() {
+            if (!this.startDateInput) return;
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+            const d1 = new Date(this.startDateInput);
+            const day1 = days[d1.getDay()];
+            const formatted1 = `${day1}, ${d1.getDate()} ${months[d1.getMonth()]} ${d1.getFullYear()}`;
+
+            if (!this.endDateInput || this.endDateInput === this.startDateInput) {
+                this.scheduleDayDate = formatted1;
+                return;
+            }
+
+            const d2 = new Date(this.endDateInput);
+            const day2 = days[d2.getDay()];
+
+            if (d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear()) {
+                this.scheduleDayDate = `${day1} s.d ${day2}, ${d1.getDate()} s.d ${d2.getDate()} ${months[d1.getMonth()]} ${d1.getFullYear()}`;
+            } else {
+                this.scheduleDayDate = `${day1}, ${d1.getDate()} ${months[d1.getMonth()]} ${d1.getFullYear()} s.d ${day2}, ${d2.getDate()} ${months[d2.getMonth()]} ${d2.getFullYear()}`;
+            }
+        },
+
+        onTimeChange() {
+            if (this.isSampaiSelesai) {
+                if (!this.scheduleTime.includes('Selesai')) {
+                    this.scheduleTime = this.scheduleTime.replace(/\s*s\.d.*$/i, '').trim() + ' WIB s.d Selesai';
+                }
+            }
+        },
+
+        onFundingChange() {
+            let list = defaultTemplateConditions.slice();
+            if (this.fundingMode === 'dipa') {
+                // Remove item "tidak dibebankan"
+                list = list.filter(item => !item.toLowerCase().includes('tidak dibebankan'));
+            }
+            this.conditionsRaw = list.join('\n');
         },
 
         get cleanRecipient() {
@@ -672,6 +802,23 @@ function letterEditorData() {
             if (confirm('Pulihkan poin ketentuan ke format template standar universitas (8 poin)?')) {
                 this.conditionsRaw = defaultTemplateConditions.join('\n');
             }
+        },
+
+        submitDownloadDocx() {
+            const form = document.getElementById('letterForm');
+            const prevAction = form.action;
+            const prevMethod = document.getElementById('formMethod').value;
+            const prevTarget = form.target;
+
+            form.action = "{{ route('admin.permits.letter.docx', $permit->id) }}";
+            document.getElementById('formMethod').value = "POST";
+            form.submit();
+
+            setTimeout(() => {
+                form.action = prevAction;
+                document.getElementById('formMethod').value = prevMethod;
+                form.target = prevTarget;
+            }, 500);
         },
 
         submitSave() {
