@@ -537,12 +537,14 @@
                     </div>
 
                     <!-- Signature Block -->
-                    <div class="flex justify-end pt-2">
-                        <div style="width: 280px; text-align: left;" class="text-[10pt]">
+                    <div class="flex justify-end pt-4">
+                        <div style="width: 320px; text-align: left; line-height: 1.45;" class="text-[10pt]">
                             <p x-text="signatoryTitle || 'Wakil Rektor Bidang Kemahasiswaan dan Alumni'"></p>
                             
-                            <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel -->
-                            <div class="h-24 my-2" aria-hidden="true"></div>
+                            <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel (Space 3 Kali / ~85px) -->
+                            <div style="height: 85px; min-height: 85px;" class="my-2 select-none" aria-hidden="true">
+                                <br><br><br>
+                            </div>
 
                             <p class="font-bold underline text-[10.5pt]" x-text="signatoryName || 'Nurul Hiron'"></p>
                             <p class="text-[9.5pt]">NIP <span x-text="signatoryNip || '197508192021211003'"></span></p>

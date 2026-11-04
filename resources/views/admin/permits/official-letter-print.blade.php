@@ -425,8 +425,10 @@
             <div class="signature-box">
                 <p>{{ $permit->signatory_title ?: 'Wakil Rektor Bidang Kemahasiswaan dan Alumni' }}</p>
 
-                <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel -->
-                <div class="sig-space" style="height: 85px;"></div>
+                <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel (Space 3 Kali / ~85px) -->
+                <div class="sig-space" style="height: 85px; min-height: 85px;">
+                    <br><br><br>
+                </div>
 
                 <p class="signatory-name">{{ $permit->signatory_name ?: 'Nurul Hiron' }}</p>
                 <p>NIP {{ $permit->signatory_nip ?: '197508192021211003' }}</p>
