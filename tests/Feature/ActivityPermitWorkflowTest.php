@@ -610,4 +610,45 @@ class ActivityPermitWorkflowTest extends TestCase
         $response->assertRedirect(route('admin.funding.index'));
         $response->assertSessionHas('error');
     }
+
+    /**
+     * Test student can submit direct SIK application with custom reference number and print request letter.
+     */
+    public function test_student_can_submit_direct_sik_and_print_request_letter(): void
+    {
+        $this->actingAs($this->student);
+
+        $data = [
+            'organizer_type' => 'my_ukm',
+            'type' => ActivityPermit::TYPE_INTERNAL,
+            'title' => 'Campus League Futsal 2026',
+            'reference_letter_number' => '020/KM/UN58.33.4/2026',
+            'location' => 'Gor ITB Jatinangor, Jawa Barat',
+            'start_date' => now()->addDays(14)->toDateString(),
+            'end_date' => now()->addDays(20)->toDateString(),
+            'start_time' => '08:00',
+            'end_time' => '17:00',
+            'participant_count' => 64,
+            'person_in_charge_name' => 'Kapten Tim Futsal',
+            'person_in_charge_nim' => '227006088',
+            'person_in_charge_phone' => '081299887766',
+        ];
+
+        $postResponse = $this->post(route('mahasiswa.permits.store'), $data);
+        $postResponse->assertRedirect();
+        $postResponse->assertSessionHas('success');
+
+        $permit = ActivityPermit::where('title', 'Campus League Futsal 2026')->first();
+        $this->assertNotNull($permit);
+        $this->assertEquals('020/KM/UN58.33.4/2026', $permit->reference_letter_number);
+        $this->assertEquals(ActivityPermit::STATUS_PENDING, $permit->status);
+
+        // Student can print the request letter immediately
+        $printReqResponse = $this->get(route('mahasiswa.permits.request.print', $permit->id));
+        $printReqResponse->assertStatus(200);
+        $printReqResponse->assertSee('020/KM/UN58.33.4/2026');
+        $printReqResponse->assertSee('Permohonan Izin Kegiatan');
+        $printReqResponse->assertSee('Campus League Futsal 2026');
+        $printReqResponse->assertSee('Gor ITB Jatinangor, Jawa Barat');
+    }
 }

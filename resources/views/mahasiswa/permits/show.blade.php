@@ -50,11 +50,19 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+                <!-- 1. Tombol Cetak Surat Permohonan Pengajuan Mahasiswa -->
+                <a href="{{ route('mahasiswa.permits.request.print', $permit->id) }}" target="_blank"
+                   class="px-4 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 font-bold text-xs transition flex items-center gap-2">
+                    <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>📄 Cetak Surat Permohonan Mahasiswa</span>
+                </a>
+
+                <!-- 2. Tombol Cetak Surat Balasan Resmi SIK (Setelah Disetujui WR 3) -->
                 @if($permit->isApproved() || $permit->isLetterSent())
-                    <a href="{{ route('mahasiswa.permits.print', $permit->id) }}" target="_blank"
+                    <a href="{{ route('mahasiswa.permits.letter.print', $permit->id) }}" target="_blank"
                        class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md shadow-emerald-700/20 transition flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                        <span>Cetak Surat Izin Kegiatan Resmi (PDF)</span>
+                        <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span>🖨️ Cetak Surat Balasan Resmi SIK (PDF)</span>
                     </a>
                 @endif
             </div>
@@ -127,6 +135,12 @@
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">PJ / Ketua Pelaksana</span>
                 <p class="text-xs font-bold text-slate-900">{{ $permit->person_in_charge_name }}</p>
                 <p class="text-[10px] font-mono text-slate-400">{{ $permit->person_in_charge_phone }}</p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-teal-50/60 border border-teal-200/80 space-y-0.5 sm:col-span-2 md:col-span-3">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700 block">Nomor Surat Permohonan Mahasiswa / UKM</span>
+                <p class="text-xs font-mono font-bold text-teal-950">{{ $permit->reference_letter_number ?: '-' }}</p>
+                <p class="text-[10px] text-slate-500">Nomor ini menjadi rujukan resmi dalam Surat Balasan yang diterbitkan oleh Universitas Siliwangi.</p>
             </div>
         </div>
 

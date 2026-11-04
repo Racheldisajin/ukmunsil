@@ -132,6 +132,7 @@ class ActivityPermitController extends Controller
             'person_in_charge_name' => ['required', 'string', 'max:255'],
             'person_in_charge_nim' => ['nullable', 'string', 'max:50'],
             'person_in_charge_phone' => ['required', 'string', 'max:30'],
+            'reference_letter_number' => ['nullable', 'string', 'max:150'],
             'proposal_file' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
             'cover_letter_file' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
             'external_invitation_file' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
@@ -172,6 +173,10 @@ class ActivityPermitController extends Controller
             $organizerName = $validated['organizer_name'] ?? ($representedUkm?->name ?? 'Non-UKM / Lembaga Mahasiswa');
         }
 
+        $referenceNumber = $request->filled('reference_letter_number')
+            ? $request->reference_letter_number
+            : ActivityPermit::generateReferenceLetterNumber($ukmId);
+
         $permit = ActivityPermit::create([
             'ukm_id' => $ukmId,
             'organizer_name' => $organizerName,
@@ -192,6 +197,7 @@ class ActivityPermitController extends Controller
             'person_in_charge_name' => $validated['person_in_charge_name'],
             'person_in_charge_nim' => $validated['person_in_charge_nim'] ?? null,
             'person_in_charge_phone' => $validated['person_in_charge_phone'],
+            'reference_letter_number' => $referenceNumber,
             'proposal_file' => $proposalPath,
             'cover_letter_file' => $coverLetterPath,
             'external_invitation_file' => $externalInvitationPath,
@@ -292,7 +298,7 @@ class ActivityPermitController extends Controller
     }
 
     /**
-     * Printable view of official Kemahasiswaan response letter (Surat Balasan Dinas).
+     * Printable view of official Kemahasiswaan response letter (Surat Balasan Dinas dari WR 3).
      */
     public function printOfficialLetter(ActivityPermit $permit): View|RedirectResponse
     {
@@ -307,7 +313,7 @@ class ActivityPermitController extends Controller
                 ->with('error', 'Akses ditolak.');
         }
 
-        if (! $permit->isLetterSent()) {
+        if (! $permit->isLetterSent() && ! $permit->isApproved()) {
             return redirect()->route('mahasiswa.permits.show', $permit->id)
                 ->with('error', 'Surat balasan resmi dari Kemahasiswaan belum diterbitkan untuk permohonan ini.');
         }
@@ -315,5 +321,26 @@ class ActivityPermitController extends Controller
         $permit->load(['ukm', 'user', 'activity', 'reviewer']);
 
         return view('admin.permits.official-letter-print', compact('permit'));
+    }
+
+    /**
+     * Printable view of student / UKM request letter (Surat Permohonan dari Mahasiswa ke Kemahasiswaan).
+     */
+    public function printRequestLetter(ActivityPermit $permit): View|RedirectResponse
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $ukm = $user->activeRepresentedUkm();
+
+        $canAccess = ($permit->user_id === $user->id) || ($ukm && $permit->ukm_id === $ukm->id);
+
+        if (! $canAccess) {
+            return redirect()->route('mahasiswa.permits.index')
+                ->with('error', 'Akses ditolak.');
+        }
+
+        $permit->load(['ukm.category', 'ukm.leader', 'user', 'activity']);
+
+        return view('mahasiswa.permits.request-letter-print', compact('ukm', 'permit'));
     }
 }

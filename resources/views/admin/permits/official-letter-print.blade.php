@@ -254,6 +254,47 @@
             text-decoration: underline;
         }
 
+        /* BLU Emblem (Bottom Right) */
+        .blu-emblem {
+            position: absolute;
+            right: 50px;
+            bottom: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .blu-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #38bdf8 0%, #0284c7 50%, #0369a1 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            border: 2px solid #bae6fd;
+            box-shadow: 0 2px 4px rgba(2, 132, 199, 0.25);
+        }
+
+        .blu-main {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            line-height: 1;
+        }
+
+        .blu-sub {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 6px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #f0f9ff;
+            margin-top: 1.5px;
+        }
+
         @media print {
             body {
                 background: #ffffff;
@@ -291,17 +332,17 @@
     </div>
 
     <div class="page">
-        <!-- Kop Surat Resmi -->
+        <!-- Kop Surat Resmi (Sesuai Format Fisik Unsil) -->
         <div class="kop">
             <img src="{{ asset('images/logo-unsil.png') }}" alt="Logo Universitas Siliwangi" class="kop-logo"
-                 onerror="this.style.display='none'">
+                 onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/2/29/Logo_Universitas_Siliwangi.png'">
             <div class="kop-text">
-                <h3>Kementerian Pendidikan Tinggi, Sains, dan Teknologi</h3>
-                <h1>Universitas Siliwangi</h1>
-                <h2>Biro Akademik, Kemahasiswaan, dan Alumni</h2>
-                <p>Jalan Siliwangi No. 24 Tasikmalaya Kode Pos 46115</p>
-                <p>Telepon (0265) 330634 Faksimile (0265) 325812</p>
-                <p>Laman: kemahasiswaan.unsil.ac.id Pos-el: kemahasiswaan@unsil.ac.id</p>
+                <h3 style="font-size: 12.5pt; font-weight: 700; text-transform: uppercase; margin: 0; line-height: 1.25;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,<br>DAN TEKNOLOGI</h3>
+                <h1 style="font-size: 14pt; font-weight: 800; text-transform: uppercase; margin: 3px 0 2px; line-height: 1.25;">UNIVERSITAS SILIWANGI</h1>
+                <p style="font-size: 8.5pt; margin: 2px 0 0; line-height: 1.3;">Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115</p>
+                <p style="font-size: 8.5pt; margin: 0; line-height: 1.3;">Jalan Mugarsari Kecamatan Tamansari 46146</p>
+                <p style="font-size: 8.5pt; margin: 0; line-height: 1.3;">Telepon (0265) 330634, 333092 Faksimil (0265) 325812</p>
+                <p style="font-size: 8.5pt; margin: 0; line-height: 1.3;">Laman: www.unsil.ac.id Posel: info@unsil.ac.id</p>
             </div>
         </div>
 
@@ -350,11 +391,13 @@
                     <td class="colon">:</td>
                     <td><strong>{{ $permit->letter_schedule_day_date ?: $permit->getDefaultScheduleDayDate() }}</strong></td>
                 </tr>
+                @if($permit->letter_schedule_time && $permit->letter_schedule_time !== 'Sesuai Jadwal')
                 <tr>
                     <td>Waktu</td>
                     <td class="colon">:</td>
-                    <td>{{ $permit->letter_schedule_time ?: $permit->getDefaultScheduleTime() }}</td>
+                    <td>{{ $permit->letter_schedule_time }}</td>
                 </tr>
+                @endif
                 <tr>
                     <td>Tempat</td>
                     <td class="colon">:</td>
@@ -397,6 +440,14 @@
 
                 <p class="signatory-name">{{ $permit->signatory_name ?: 'Nurul Hiron' }}</p>
                 <p>NIP {{ $permit->signatory_nip ?: '197508192021211003' }}</p>
+            </div>
+        </div>
+
+        <!-- BLU Logo Emblem (Bottom Right) -->
+        <div class="blu-emblem">
+            <div class="blu-circle">
+                <span class="blu-main">BLU</span>
+                <span class="blu-sub">SPEED</span>
             </div>
         </div>
 

@@ -18,17 +18,42 @@
     </div>
 
     <!-- Header Card -->
-    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-2">
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-3">
         <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Biro Kemahasiswaan Universitas</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Biro Kemahasiswaan Universitas Siliwangi</span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Formulir Pengajuan Surat Izin Kegiatan (SIK)
         </h1>
         <p class="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-2xl">
-            Lengkapi data kegiatan secara akurat. Seluruh permohonan izin kegiatan (baik internal dalam kampus maupun eksternal luar kampus) akan ditelaah oleh Bagian Kemahasiswaan sebelum surat resmi diterbitkan.
+            Ajukan permohonan izin kegiatan secara langsung di aplikasi. Setelah disetujui, Biro Kemahasiswaan &amp; Wakil Rektor III akan menerbitkan <strong>Surat Balasan Izin Kegiatan Resmi</strong> yang dapat langsung Anda unduh dan cetak.
         </p>
+
+        <!-- Workflow Step Indicator -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100">
+            <div class="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold text-xs shrink-0">1</span>
+                <div>
+                    <span class="text-xs font-bold text-slate-900 block">Pengajuan Mahasiswa</span>
+                    <span class="text-[11px] text-slate-500">Isi formulir &amp; dapatkan Surat Permohonan Anda.</span>
+                </div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center font-bold text-xs shrink-0">2</span>
+                <div>
+                    <span class="text-xs font-bold text-slate-900 block">Verifikasi Kemahasiswaan</span>
+                    <span class="text-[11px] text-slate-500">Peninjauan jadwal, lokasi &amp; berkas acara.</span>
+                </div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center font-bold text-xs shrink-0">3</span>
+                <div>
+                    <span class="text-xs font-bold text-slate-900 block">Surat Balasan SIK Terbit</span>
+                    <span class="text-[11px] text-slate-500">Surat balasan resmi dari WR 3 siap dicetak.</span>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Error Validation Messages -->
@@ -52,64 +77,110 @@
 
         <!-- Card 1: Penyelenggara Kegiatan (UKM vs Non-UKM Manual) -->
         <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4"
-             x-data="{ orgType: '{{ old('organizer_type', $ukm ? 'my_ukm' : 'non_ukm') }}' }">
+             x-data="{ orgType: '{{ old('organizer_type', $ukm ? 'my_ukm' : 'ukm') }}' }">
             <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">1. Penyelenggara Kegiatan</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Pilih apakah kegiatan diajukan atas nama UKM atau Non-UKM / Kepanitiaan Mandiri (pengetikan manual).</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Pilih apakah kegiatan diajukan atas nama UKM terdaftar atau Non-UKM / Kepanitiaan Mandiri (pengetikan manual).</p>
                 </div>
                 <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">Wajib Diisi</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-{{ $ukm ? '3' : '2' }} gap-4">
                 @if($ukm)
                     <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition"
                            :class="orgType === 'my_ukm' ? 'border-emerald-600 bg-emerald-50/30' : 'border-slate-200 hover:border-slate-300'">
                         <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm">🏛️</span>
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">🏛️</span>
                                 <div>
-                                    <span class="font-bold text-slate-900 text-sm block">{{ $ukm->name }}</span>
-                                    <span class="text-[11px] text-emerald-700 font-semibold">UKM yang Saya Wakili</span>
+                                    <span class="font-bold text-slate-900 text-xs block truncate max-w-[140px]">{{ $ukm->name }}</span>
+                                    <span class="text-[10px] text-emerald-700 font-semibold">UKM Saya</span>
                                 </div>
                             </div>
                             <input type="radio" name="organizer_type" value="my_ukm" x-model="orgType"
                                    class="text-emerald-600 focus:ring-emerald-500 w-4 h-4">
                         </div>
-                        <p class="text-xs text-slate-500 mt-2.5 leading-relaxed">
-                            Kegiatan resmi dari {{ $ukm->name }} yang tercatat dalam agenda program kerja UKM.
-                        </p>
                     </label>
                 @endif
 
-                <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition {{ !$ukm ? 'sm:col-span-2' : '' }}"
-                       :class="orgType !== 'my_ukm' ? 'border-indigo-600 bg-indigo-50/30' : 'border-slate-200 hover:border-slate-300'">
+                <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition"
+                       :class="orgType === 'ukm' ? 'border-teal-600 bg-teal-50/30' : 'border-slate-200 hover:border-slate-300'">
                     <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold text-sm">✍️</span>
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-xs">📋</span>
                             <div>
-                                <span class="font-bold text-slate-900 text-sm block">Non-UKM / Pengetikan Manual</span>
-                                <span class="text-[11px] text-indigo-700 font-semibold">Ketik Manual Nama Penyelenggara</span>
+                                <span class="font-bold text-slate-900 text-xs block">Pilih Master UKM</span>
+                                <span class="text-[10px] text-teal-700 font-semibold">33 UKM Terdaftar</span>
+                            </div>
+                        </div>
+                        <input type="radio" name="organizer_type" value="ukm" x-model="orgType"
+                               class="text-teal-600 focus:ring-teal-500 w-4 h-4">
+                    </div>
+                </label>
+
+                <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition"
+                       :class="orgType === 'non_ukm' ? 'border-indigo-600 bg-indigo-50/30' : 'border-slate-200 hover:border-slate-300'">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold text-xs">✍️</span>
+                            <div>
+                                <span class="font-bold text-slate-900 text-xs block">Ketik Manual</span>
+                                <span class="text-[10px] text-indigo-700 font-semibold">Non-UKM / Panitia</span>
                             </div>
                         </div>
                         <input type="radio" name="organizer_type" value="non_ukm" x-model="orgType"
                                class="text-indigo-600 focus:ring-indigo-500 w-4 h-4">
                     </div>
-                    <p class="text-xs text-slate-500 mt-2.5 leading-relaxed">
-                        Gunakan ini bila acara diselenggarakan oleh Kepanitiaan Mandiri, HIMA, BEM, Paguyuban, atau organisasi non-UKM.
-                    </p>
                 </label>
 
+                <!-- Dropdown If Pilih Master UKM -->
+                <div class="sm:col-span-{{ $ukm ? '3' : '2' }} pt-2" x-show="orgType === 'ukm'" x-transition>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Pilih Unit Kegiatan Mahasiswa (UKM) <span class="text-rose-500">*</span>
+                    </label>
+                    <select name="ukm_id" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 bg-white focus:outline-teal-600 font-semibold text-slate-800">
+                        <option value="">-- Pilih UKM Terdaftar ({{ $allUkms->count() }} UKM) --</option>
+                        @foreach($allUkms as $u)
+                            <option value="{{ $u->id }}" {{ old('ukm_id', $ukm?->id) == $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <!-- Input Text Pengetikan Manual -->
-                <div class="sm:col-span-2 pt-2" x-show="orgType !== 'my_ukm'" x-transition>
+                <div class="sm:col-span-{{ $ukm ? '3' : '2' }} pt-2" x-show="orgType === 'non_ukm'" x-transition>
                     <label class="block text-xs font-bold text-slate-700 mb-1">
                         Nama Ormawa / Kepanitiaan Penyelenggara (Ketik Manual) <span class="text-rose-500">*</span>
                     </label>
                     <input type="text" name="organizer_name" value="{{ old('organizer_name') }}"
                            placeholder="Contoh: Panitia Seminar Nasional Informatika 2026 / HIMA Manajemen / Paguyuban..."
                            class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 bg-white focus:outline-indigo-600 font-semibold text-slate-800">
-                    <p class="text-[11px] text-slate-500 mt-1">Nama ini akan dicantumkan pada lembaran resmi Surat Izin Kegiatan.</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Nama ini akan dicantumkan pada lembaran resmi Surat Permohonan &amp; Surat Balasan.</p>
                 </div>
+            </div>
+        </div>
+
+        <!-- Card 1.5: Nomor Surat Permohonan Internal Mahasiswa -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-3">
+            <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Nomor Surat Permohonan Anda (Internal UKM / Panitia)</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Nomor surat permohonan yang Anda buat dari UKM/panitia kepada Rektorat / WR 3.</p>
+                </div>
+                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">Opsional</span>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">
+                    Nomor Surat Pengantar / Permohonan Internal Anda
+                </label>
+                <input type="text" name="reference_letter_number" value="{{ old('reference_letter_number') }}"
+                       placeholder="Contoh: 020/KM/UN58.33.4/2026 (atau biarkan kosong untuk generate otomatis)"
+                       class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-emerald-600 font-mono text-slate-800 font-bold">
+                <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                    Nomor surat ini akan dicantumkan secara resmi dalam Surat Balasan dari Wakil Rektor III: <br>
+                    <span class="text-slate-700 italic">"Sehubungan dengan surat Saudara Nomor: <strong>[Nomor Surat Anda]</strong> perihal permohonan izin kegiatan..."</span>
+                </p>
             </div>
         </div>
 

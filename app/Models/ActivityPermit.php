@@ -369,6 +369,20 @@ class ActivityPermit extends Model
     }
 
     /**
+     * Generate standard reference letter number for student / UKM request.
+     * Example: 020/KM/UN58.33.4/2026
+     */
+    public static function generateReferenceLetterNumber(?int $ukmId = null): string
+    {
+        $year = now()->year;
+        $count = static::count() + 1;
+        $padded = str_pad((string) $count, 3, '0', STR_PAD_LEFT);
+        $code = $ukmId ? "UN58.{$ukmId}" : 'UN58.KM';
+
+        return "{$padded}/KM/{$code}/{$year}";
+    }
+
+    /**
      * Generate standard official university letter number.
      */
     public static function generateOfficialLetterNumber(): string
