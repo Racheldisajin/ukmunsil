@@ -210,24 +210,6 @@
             text-decoration: underline;
         }
 
-        .qr-section {
-            margin-top: 35px;
-            padding-top: 15px;
-            border-top: 1px dashed #cbd5e1;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 9px;
-            color: #64748b;
-        }
-
-        .qr-badge {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
         @media print {
             body {
                 background: #ffffff;
@@ -391,16 +373,6 @@
                 </div>
                 <p class="sig-name">{{ $permit->ukm?->leader?->name ?: $permit->user->name }}</p>
                 <p>NIM. {{ $permit->ukm?->leader?->nip_nim ?: $permit->user->nip_nim ?? '-' }}</p>
-            </div>
-        </div>
-
-        <!-- Footer Audit Verification -->
-        <div class="qr-section">
-            <div class="qr-badge">
-                <span>🛡️ Dokumen Pengajuan Permohonan Izin Kegiatan Resmi (SIM UKM Universitas Siliwangi)</span>
-            </div>
-            <div>
-                <span>ID Pengajuan: #{{ $permit->id }} &bull; Tanggal: {{ $permit->created_at->format('d/m/Y H:i') }}</span>
             </div>
         </div>
     </div>
