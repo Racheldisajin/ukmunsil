@@ -176,31 +176,22 @@
 
     <!-- Status Kepatuhan LPJ Akhir Tahun -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs">
-            <div>
-                <span class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">LPJ Sah Terverifikasi</span>
-                <span class="text-xl font-black text-emerald-950 mt-1 block">{{ $lpjVerifiedCount }} Usulan</span>
-                <span class="text-[10px] text-emerald-700">Telah diaudit resmi Operator &amp; Bendahara</span>
-            </div>
-            <div class="w-9 h-9 rounded-full bg-emerald-200 shrink-0"></div>
+        <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs space-y-1">
+            <span class="text-[10px] sm:text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">LPJ Sah Terverifikasi</span>
+            <span class="text-xl sm:text-2xl font-black text-emerald-950 mt-1 block tracking-tight">{{ $lpjVerifiedCount }} Usulan</span>
+            <span class="text-[10px] sm:text-[11px] text-emerald-700 font-medium block">Telah diaudit resmi Operator &amp; Bendahara</span>
         </div>
 
-        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs">
-            <div>
-                <span class="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">LPJ Menunggu Verifikasi</span>
-                <span class="text-xl font-black text-amber-950 mt-1 block">{{ $lpjPendingCount }} Usulan</span>
-                <span class="text-[10px] text-amber-700">Dokumen telah diunggah oleh pengurus UKM</span>
-            </div>
-            <div class="w-9 h-9 rounded-full bg-amber-200 shrink-0"></div>
+        <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs space-y-1">
+            <span class="text-[10px] sm:text-[11px] font-bold text-amber-800 uppercase tracking-wider block">LPJ Menunggu Verifikasi</span>
+            <span class="text-xl sm:text-2xl font-black text-amber-950 mt-1 block tracking-tight">{{ $lpjPendingCount }} Usulan</span>
+            <span class="text-[10px] sm:text-[11px] text-amber-700 font-medium block">Dokumen telah diunggah oleh pengurus UKM</span>
         </div>
 
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-            <div>
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Belum Mengunggah LPJ</span>
-                <span class="text-xl font-black text-slate-900 mt-1 block">{{ $lpjUnsubmittedCount }} Usulan</span>
-                <span class="text-[10px] text-slate-400">Dalam masa pelaksanaan / penyusunan berkas</span>
-            </div>
-            <div class="w-9 h-9 rounded-full bg-slate-200 shrink-0"></div>
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/70 border border-slate-200 text-xs space-y-1">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Belum Mengunggah LPJ</span>
+            <span class="text-xl sm:text-2xl font-black text-slate-900 mt-1 block tracking-tight">{{ $lpjUnsubmittedCount }} Usulan</span>
+            <span class="text-[10px] sm:text-[11px] text-slate-500 font-medium block">Dalam masa pelaksanaan / penyusunan berkas</span>
         </div>
     </div>
 
