@@ -38,7 +38,7 @@ INDONESIAN_MONTHS = {
     12: 'Desember'
 }
 
-def format_date_id(date_str, mode='dmy'):
+def format_date_id(date_str, mode='full'):
     """Format YYYY-MM-DD to Indonesian date format."""
     if not date_str:
         return ''
@@ -47,7 +47,7 @@ def format_date_id(date_str, mode='dmy'):
         month_name = INDONESIAN_MONTHS[dt.month]
         if mode == 'month_year':
             return f"{month_name} {dt.year}"
-        elif mode in ('dmy', 'dmy_slash', 'slash'):
+        elif mode in ('dmy_slash', 'slash'):
             return f"{dt.day:02d}/{dt.month:02d}/{dt.year}"
         return f"{dt.day} {month_name} {dt.year}"
     except Exception:
@@ -104,7 +104,7 @@ def generate_sik_docx(data, template_path, output_path):
     else:
         nomor_display = "          "
 
-    date_mode = data.get('date_mode', 'dmy') # 'dmy', 'full', or 'month_year'
+    date_mode = data.get('date_mode', 'full') # 'full' (e.g. 5 November 2026), 'month_year', or 'slash'
     tanggal_surat = data.get('tanggal_surat_formatted') or format_date_id(data.get('tanggal_surat'), mode=date_mode)
 
     p0 = doc.paragraphs[0]

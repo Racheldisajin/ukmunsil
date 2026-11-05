@@ -279,16 +279,16 @@
                             <span class="text-[11px] font-semibold text-slate-600">Format Tanggal:</span>
                             <div class="flex items-center gap-3">
                                 <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-700 font-medium">
-                                    <input type="radio" value="dmy" x-model="dateMode" class="text-emerald-600">
-                                    <span>d/m/y</span>
+                                    <input type="radio" value="full" x-model="dateMode" class="text-emerald-600">
+                                    <span>5 November 2026 (d b m)</span>
                                 </label>
                                 <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-700 font-medium">
-                                    <input type="radio" value="full" x-model="dateMode" class="text-emerald-600">
-                                    <span>Tanggal Lengkap</span>
+                                    <input type="radio" value="dmy_slash" x-model="dateMode" class="text-emerald-600">
+                                    <span>05/11/2026</span>
                                 </label>
                                 <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-700 font-medium">
                                     <input type="radio" value="month_year" x-model="dateMode" class="text-emerald-600">
-                                    <span>Bulan &amp; Tahun</span>
+                                    <span>November 2026</span>
                                 </label>
                             </div>
                         </div>
@@ -702,7 +702,7 @@ function letterEditorData() {
     return {
         letterNumber: @json($permit->letter_number ?: \App\Models\ActivityPermit::generateOfficialLetterNumber()),
         letterDate: @json($permit->letter_date ? $permit->letter_date->format('Y-m-d') : now()->format('Y-m-d')),
-        dateMode: 'dmy',
+        dateMode: 'full',
         letterAttachment: @json($permit->letter_attachment ?: '-'),
         letterSubject: @json($permit->letter_subject ?: 'Izin Kegiatan'),
         letterRecipient: @json($permit->letter_recipient ?: $permit->getDefaultRecipient()),
@@ -727,7 +727,7 @@ function letterEditorData() {
                 const monthNum = String(d.getMonth() + 1).padStart(2, '0');
                 const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
-                if (this.dateMode === 'dmy') {
+                if (this.dateMode === 'dmy_slash' || this.dateMode === 'slash') {
                     return `${day}/${monthNum}/${d.getFullYear()}`;
                 } else if (this.dateMode === 'month_year') {
                     return `${months[d.getMonth()]} ${d.getFullYear()}`;

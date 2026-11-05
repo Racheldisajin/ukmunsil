@@ -247,7 +247,7 @@ class SikDocxExportTest extends TestCase
         @unlink($generatedPath);
     }
 
-    public function test_docx_generation_defaults_to_dmy_date_format(): void
+    public function test_docx_generation_defaults_to_full_dbm_date_format(): void
     {
         $service = new SikDocxService;
         $outputPath = storage_path('app/templates/test_unit_dmy.docx');
@@ -256,7 +256,7 @@ class SikDocxExportTest extends TestCase
             'nomor_urut' => '0555',
             'tahun' => '2026',
             'tanggal_surat' => '2026-09-20',
-            // date_mode omitted to verify default 'dmy'
+            // date_mode omitted to verify default 'full' (d b m, e.g. 20 September 2026)
             'lampiran' => '-',
             'perihal' => 'Izin Kegiatan',
             'penerima' => 'Ketua Umum UKM',
@@ -279,7 +279,7 @@ class SikDocxExportTest extends TestCase
         $zip = new ZipArchive;
         $this->assertTrue($zip->open($generatedPath));
         $docXml = $zip->getFromName('word/document.xml');
-        $this->assertStringContainsString('20/09/2026', $docXml);
+        $this->assertStringContainsString('20 September 2026', $docXml);
         $zip->close();
         @unlink($generatedPath);
     }

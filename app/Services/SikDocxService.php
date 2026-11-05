@@ -106,7 +106,7 @@ class SikDocxService
             'nomor_urut' => $permit->letter_number ? preg_replace('/\/.*$/', '', $permit->letter_number) : '',
             'tahun' => $permit->letter_date ? $permit->letter_date->format('Y') : date('Y'),
             'tanggal_surat' => $permit->letter_date ? $permit->letter_date->format('Y-m-d') : now()->format('Y-m-d'),
-            'date_mode' => 'dmy',
+            'date_mode' => 'full',
             'lampiran' => $permit->letter_attachment ?: '-',
             'perihal' => $permit->letter_subject ?: 'Izin Kegiatan',
             'penerima' => $penerimaClean,

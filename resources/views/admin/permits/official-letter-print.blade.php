@@ -400,10 +400,10 @@
                 <p>
                     @if(request('date_mode') === 'month_year')
                         {{ $permit->letter_date ? $permit->letter_date->translatedFormat('F Y') : now()->translatedFormat('F Y') }}
-                    @elseif(request('date_mode') === 'full')
-                        {{ $permit->letter_date ? $permit->letter_date->translatedFormat('d F Y') : now()->translatedFormat('d F Y') }}
-                    @else
+                    @elseif(request('date_mode') === 'dmy_slash' || request('date_mode') === 'slash')
                         {{ $permit->letter_date ? $permit->letter_date->format('d/m/Y') : now()->format('d/m/Y') }}
+                    @else
+                        {{ $permit->letter_date ? $permit->letter_date->translatedFormat('d F Y') : now()->translatedFormat('d F Y') }}
                     @endif
                 </p>
             </div>

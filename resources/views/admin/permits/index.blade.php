@@ -277,7 +277,7 @@
                                 <td class="py-4 px-4">
                                     <div class="space-y-0.5">
                                         <p class="font-semibold text-slate-800 whitespace-nowrap">
-                                            {{ $permit->start_date->translatedFormat('d M Y') }}
+                                            {{ $permit->start_date->translatedFormat('d F Y') }}
                                         </p>
                                         <p class="text-[11px] text-slate-400 truncate max-w-[180px]" title="{{ $permit->location }}">
                                             📍 {{ $permit->location }}
