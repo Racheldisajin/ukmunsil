@@ -378,7 +378,7 @@
                             {{ $act->status_badge['label'] }}
                         </span>
                         <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-md text-xs font-bold text-white">
-                            {{ $act->event_date ? $act->event_date->translatedFormat('d F Y') : 'Jadwal Segera' }}
+                            {{ $act->event_date ? $act->event_date->translatedFormat('j F Y') : 'Jadwal Segera' }}
                         </div>
                     </div>
                     <div class="p-5 flex-1 flex flex-col justify-between">

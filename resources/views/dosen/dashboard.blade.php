@@ -97,7 +97,7 @@
 
                             @if($prop->activity)
                                 <p class="text-[11px] text-slate-600 mt-2">
-                                    <strong>Proker:</strong> {{ $prop->activity->title }} ({{ $prop->activity->start_date ? $prop->activity->start_date->format('d M Y') : 'Tentatif' }})
+                                    <strong>Proker:</strong> {{ $prop->activity->title }} ({{ $prop->activity->start_date ? $prop->activity->start_date->translatedFormat('j F Y') : 'Tentatif' }})
                                 </p>
                             @endif
                         </div>

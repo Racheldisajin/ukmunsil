@@ -381,7 +381,7 @@
                                     @endif
                                 </td>
                                 <td class="py-4 px-4 whitespace-nowrap text-slate-600">
-                                    {{ $act->event_date ? \Carbon\Carbon::parse($act->event_date)->translatedFormat('d M Y') : '-' }}
+                                    {{ $act->event_date ? \Carbon\Carbon::parse($act->event_date)->translatedFormat('j F Y') : '-' }}
                                 </td>
                                 <td class="py-4 px-4 whitespace-nowrap">
                                     @php

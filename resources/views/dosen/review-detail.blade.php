@@ -162,7 +162,7 @@
                         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
                             <span class="font-bold text-slate-900 block truncate">{{ $act->title }}</span>
                             <span class="text-[11px] text-slate-500 block mt-0.5">
-                                {{ $act->event_date ? $act->event_date->translatedFormat('d M Y') : 'Jadwal Segera' }} &bull; {{ $act->location ?? 'Kampus' }}
+                                {{ $act->event_date ? $act->event_date->translatedFormat('j F Y') : 'Jadwal Segera' }} &bull; {{ $act->location ?? 'Kampus' }}
                             </span>
                         </div>
                     @empty

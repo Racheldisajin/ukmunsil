@@ -328,7 +328,7 @@
                     <div class="h-36 relative overflow-hidden bg-slate-800">
                         <img src="{{ $act->image_url }}" alt="{{ $act->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                         <div class="absolute bottom-2 left-2 px-2.5 py-1 rounded-lg bg-emerald-950/90 backdrop-blur-md text-[11px] font-bold text-emerald-200 border border-emerald-800">
-                            {{ $act->event_date ? $act->event_date->translatedFormat('d M Y') : 'Segera' }}
+                            {{ $act->event_date ? $act->event_date->translatedFormat('j F Y') : 'Segera' }}
                         </div>
                     </div>
                     <div class="p-4 flex-1 flex flex-col">

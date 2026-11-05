@@ -239,7 +239,7 @@
                                     <p class="text-[11px] text-slate-600 mt-0.5 line-clamp-1">{{ $prop->title }}</p>
                                     @if($prop->activity)
                                         <p class="text-[10px] text-slate-400 mt-0.5">
-                                            Jadwal: {{ $prop->activity->start_date ? $prop->activity->start_date->format('d M Y') : 'Tentatif' }}
+                                            Jadwal: {{ $prop->activity->start_date ? $prop->activity->start_date->translatedFormat('j F Y') : 'Tentatif' }}
                                         </p>
                                     @endif
                                 </td>
