@@ -86,7 +86,7 @@
             <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold text-lg shrink-0">
-                        ✓
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     </div>
                     <div>
                         <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">Nomor Surat Dinas Resmi Universitas Siliwangi</span>
@@ -171,7 +171,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b {{ $permit->isLetterSent() ? 'border-emerald-100' : 'border-indigo-100' }} pb-4">
                 <div class="flex items-center gap-3.5">
                     <div class="w-12 h-12 rounded-2xl {{ $permit->isLetterSent() ? 'bg-emerald-700 text-white shadow-emerald-700/20' : 'bg-indigo-700 text-white shadow-indigo-700/20' }} shadow-md flex items-center justify-center font-bold text-xl shrink-0">
-                        ✉️
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
@@ -355,7 +355,7 @@
                             onclick="return confirm('Apakah Anda yakin ingin menyetujui dan menerbitkan Surat Balasan Resmi untuk kegiatan ini?');"
                             class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md shadow-emerald-700/20 transition flex items-center justify-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                        <span>{{ $permit->isApproved() ? 'Perbarui &amp; Simpan Surat' : '✓ Setujui &amp; Terbitkan Surat Balasan' }}</span>
+                        <span>{{ $permit->isApproved() ? 'Perbarui &amp; Simpan Surat' : 'Setujui &amp; Terbitkan Surat Balasan' }}</span>
                     </button>
                     @if(in_array(auth()->user()->role, ['super_admin', 'admin', 'operator', 'katim_kemahasiswaan', 'wr_3']))
                         <a href="{{ route('admin.permits.letter.edit', $permit->id) }}"

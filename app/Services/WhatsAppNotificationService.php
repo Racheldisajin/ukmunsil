@@ -82,12 +82,12 @@ class WhatsAppNotificationService
      */
     private function buildFormattedMessage(string $title, string $message, ?string $url = null): string
     {
-        $text = "*📢 [SIM-UKM UNIVERSITAS SILIWANGI]*\n\n";
+        $text = "*[SIM-UKM UNIVERSITAS SILIWANGI]*\n\n";
         $text .= "*{$title}*\n\n";
         $text .= "{$message}\n";
 
         if ($url) {
-            $text .= "\n🔗 *Tautan Langsung:*\n{$url}\n";
+            $text .= "\n*Tautan Langsung:*\n{$url}\n";
         }
 
         $text .= "\n_Pemberitahuan resmi otomatis Biro Kemahasiswaan & Ormawa UNSIL._";

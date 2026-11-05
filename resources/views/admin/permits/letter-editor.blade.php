@@ -49,7 +49,7 @@
                 <button type="button" @click="submitSignByWr3()"
                         class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-purple-900/20">
                     <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                    <span>✍️ TTD &amp; Kembalikan ke Operator</span>
+                    <span>TTD &amp; Kembalikan ke Operator</span>
                 </button>
                 <button type="button" onclick="openRevisionModal()"
                         class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
@@ -82,7 +82,7 @@
                 <button type="button" @click="submitSend()"
                         class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-emerald-700/20">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>{{ $permit->isLetterSent() ? 'Kirim Pembaruan ke Mahasiswa' : '✓ Kirim ke Mahasiswa' }}</span>
+                    <span>{{ $permit->isLetterSent() ? 'Kirim Pembaruan ke Mahasiswa' : 'Kirim ke Mahasiswa' }}</span>
                 </button>
             @endif
         </div>
@@ -125,7 +125,9 @@
     @if($permit->isLetterRevision())
         <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-xs text-rose-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
             <div class="flex items-start gap-3">
-                <span class="text-xl">⚠️</span>
+                <span class="p-1 rounded-lg bg-rose-100 text-rose-600 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </span>
                 <div>
                     <p class="font-extrabold text-rose-900">Catatan Pengembalian / Revisi dari Wakil Rektor III:</p>
                     <p class="text-rose-800 mt-0.5 leading-relaxed font-medium bg-white/70 p-2.5 rounded-xl border border-rose-200 mt-1">
@@ -144,14 +146,16 @@
     @elseif($permit->isLetterWaitingWr3())
         <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-300 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
             <div class="flex items-start gap-3">
-                <span class="text-xl">⏳</span>
+                <span class="p-1 rounded-lg bg-amber-100 text-amber-700 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
                 <div>
                     <p class="font-bold text-amber-900">
                         {{ $isWr3 ? 'Pengajuan TTD Surat Balasan oleh Operator Kemahasiswaan:' : 'Surat Sedang Dalam Proses Penandatanganan Warek 3:' }}
                     </p>
                     <p class="text-amber-800 mt-0.5 leading-relaxed">
                         @if($isWr3)
-                            Draf surat balasan izin kegiatan ini telah disiapkan oleh Operator Kemahasiswaan. Anda dapat meneliti isi surat pada lembar pratinjau di samping, lalu klik <strong>"✍️ Tandatangani &amp; Kembalikan ke Operator"</strong> atau kembalikan dengan catatan revisi.
+                            Draf surat balasan izin kegiatan ini telah disiapkan oleh Operator Kemahasiswaan. Anda dapat meneliti isi surat pada lembar pratinjau di samping, lalu klik <strong>"Tandatangani &amp; Kembalikan ke Operator"</strong> atau kembalikan dengan catatan revisi.
                         @else
                             Draf surat balasan telah diajukan ke Wakil Rektor III (Warek 3) untuk ditandatangani secara dinas. Setelah ditandatangani, surat akan otomatis dikembalikan ke Operator agar dapat diserahkan kepada mahasiswa.
                         @endif
@@ -162,7 +166,7 @@
                 <div class="flex items-center gap-2 shrink-0">
                     <button type="button" @click="submitSignByWr3()"
                             class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-purple-900/20">
-                        <span>✍️ Tandatangani &amp; Kembalikan</span>
+                        <span>Tandatangani &amp; Kembalikan</span>
                     </button>
                 </div>
             @endif
@@ -170,11 +174,13 @@
     @elseif($permit->isLetterSigned())
         <div class="p-4 rounded-2xl bg-purple-50/80 border border-purple-300 text-xs text-purple-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
             <div class="flex items-start gap-3">
-                <span class="text-xl">✍️</span>
+                <span class="p-1 rounded-lg bg-purple-100 text-purple-700 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </span>
                 <div>
                     <p class="font-bold text-purple-900">Surat Balasan Telah Ditandatangani Wakil Rektor III (Sudah Dikembalikan ke Operator):</p>
                     <p class="text-purple-800 mt-0.5 leading-relaxed">
-                        Surat resmi telah ditandatangani secara elektronik oleh <strong>{{ $permit->letterSigner?->name ?: $permit->signatory_name }}</strong> pada <strong>{{ $permit->letter_signed_at?->translatedFormat('d F Y H:i') }}</strong>. Operator Kemahasiswaan sekarang dapat mengklik tombol hijau <strong>"✓ Kirim ke Mahasiswa"</strong> untuk menyerahkan lembaran resmi kepada mahasiswa pemohon.
+                        Surat resmi telah ditandatangani secara elektronik oleh <strong>{{ $permit->letterSigner?->name ?: $permit->signatory_name }}</strong> pada <strong>{{ $permit->letter_signed_at?->translatedFormat('d F Y H:i') }}</strong>. Operator Kemahasiswaan sekarang dapat mengklik tombol hijau <strong>"Kirim ke Mahasiswa"</strong> untuk menyerahkan lembaran resmi kepada mahasiswa pemohon.
                     </p>
                 </div>
             </div>
@@ -182,14 +188,16 @@
                 <button type="button" @click="submitSend()"
                         class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-emerald-700/20">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                    <span>✓ Kirim ke Mahasiswa</span>
+                    <span>Kirim ke Mahasiswa</span>
                 </button>
             </div>
         </div>
     @elseif($permit->isLetterSent())
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
             <div class="flex items-start gap-3">
-                <span class="text-xl">✅</span>
+                <span class="p-1 rounded-lg bg-emerald-100 text-emerald-700 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
                 <div>
                     <p class="font-bold text-emerald-900">Surat Balasan Resmi Telah Diterbitkan &amp; Terkirim ke Mahasiswa:</p>
                     <p class="text-emerald-800 mt-0.5 leading-relaxed">
@@ -208,7 +216,9 @@
         <!-- Mode Draft Awal Operator -->
         <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border border-emerald-200 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
             <div class="flex items-start gap-3">
-                <span class="text-xl">💡</span>
+                <span class="p-1 rounded-lg bg-indigo-100 text-indigo-700 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
                 <div>
                     <p class="font-bold text-slate-900">Alur Penerbitan Surat Balasan Izin Kegiatan (SIK):</p>
                     <p class="text-slate-600 mt-0.5 leading-relaxed">
@@ -657,7 +667,9 @@
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm">↩️</span>
+                    <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm">
+                        <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                    </span>
                     <div>
                         <h3 class="text-sm font-bold text-slate-900">Kembalikan ke Operator (Revisi)</h3>
                         <p class="text-[11px] text-slate-500">Berikan catatan perbaikan yang harus disesuaikan operator.</p>

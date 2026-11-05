@@ -172,7 +172,9 @@
                 </div>
             @empty
                 <div class="text-center py-12 bg-white rounded-3xl border border-slate-200 p-8 space-y-3">
-                    <div class="text-3xl">🔍</div>
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
                     <h3 class="text-base font-bold text-slate-900">Tidak Ditemukan Riwayat Pendaftaran</h3>
                     <p class="text-xs text-slate-500 max-w-sm mx-auto">
                         Tidak ada riwayat pendaftaran calon anggota dengan NIM <strong>{{ $nim }}</strong>. Pastikan NIM yang Anda masukkan sudah sesuai.

@@ -163,9 +163,14 @@
                                         <form action="{{ route('mahasiswa.structure.toggle-upload', $member->id) }}" method="POST">
                                             @csrf
                                             <input type="hidden" name="permission" value="activity">
-                                            <button type="submit" class="inline-flex items-center justify-center gap-0.5 px-2 py-0.5 rounded-md text-[9px] font-bold border transition shadow-2xs {{ $hasAct ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300' : 'bg-white text-slate-500 border-slate-200 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300' }}"
+                                            <button type="submit" class="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold border transition shadow-2xs {{ $hasAct ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300' : 'bg-white text-slate-500 border-slate-200 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300' }}"
                                                     title="{{ $hasAct ? 'Cabut izin kelola kegiatan' : 'Berikan izin kelola kegiatan' }}">
-                                                <span>{{ $hasAct ? '✓ Kegiatan' : '+ Kegiatan' }}</span>
+                                                @if($hasAct)
+                                                    <svg class="w-2.5 h-2.5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                                @else
+                                                    <span>+</span>
+                                                @endif
+                                                <span>Kegiatan</span>
                                             </button>
                                         </form>
 
@@ -173,9 +178,14 @@
                                         <form action="{{ route('mahasiswa.structure.toggle-upload', $member->id) }}" method="POST">
                                             @csrf
                                             <input type="hidden" name="permission" value="document">
-                                            <button type="submit" class="inline-flex items-center justify-center gap-0.5 px-2 py-0.5 rounded-md text-[9px] font-bold border transition shadow-2xs {{ $hasDoc ? 'bg-sky-50 text-sky-800 border-sky-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300' : 'bg-white text-slate-500 border-slate-200 hover:bg-sky-50 hover:text-sky-800 hover:border-sky-300' }}"
+                                            <button type="submit" class="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold border transition shadow-2xs {{ $hasDoc ? 'bg-sky-50 text-sky-800 border-sky-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300' : 'bg-white text-slate-500 border-slate-200 hover:bg-sky-50 hover:text-sky-800 hover:border-sky-300' }}"
                                                     title="{{ $hasDoc ? 'Cabut izin unggah dokumen' : 'Berikan izin unggah dokumen' }}">
-                                                <span>{{ $hasDoc ? '✓ Dokumen' : '+ Dokumen' }}</span>
+                                                @if($hasDoc)
+                                                    <svg class="w-2.5 h-2.5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                                @else
+                                                    <span>+</span>
+                                                @endif
+                                                <span>Dokumen</span>
                                             </button>
                                         </form>
                                     </div>

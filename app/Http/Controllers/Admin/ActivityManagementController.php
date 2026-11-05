@@ -75,10 +75,10 @@ class ActivityManagementController extends Controller
 
         $ukms = Ukm::orderBy('name')->get(['id', 'name', 'short_name', 'category_id']);
         $categories = [
-            'lomba' => '🏆 Lomba / Kompetisi',
-            'pelatihan' => '🎓 Pelatihan / Workshop',
-            'pelaksanaan_lomba' => '✨ Penyelenggaraan Lomba',
-            'lainnya' => '📅 Kegiatan Rutin / Umum',
+            'lomba' => 'Lomba / Kompetisi',
+            'pelatihan' => 'Pelatihan / Workshop',
+            'pelaksanaan_lomba' => 'Penyelenggaraan Lomba',
+            'lainnya' => 'Kegiatan Rutin / Umum',
         ];
 
         return view('admin.activities.index', compact(

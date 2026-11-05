@@ -243,10 +243,10 @@
                         Kategori Program Kerja <span class="text-rose-500">*</span>
                     </label>
                     <select name="category" required class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                        <option value="lomba">🏆 Lomba (Partisipasi Kompetisi)</option>
-                        <option value="pelatihan">🎓 Pelatihan / Workshop / Seminar</option>
-                        <option value="pelaksanaan_lomba">✨ Pelaksanaan Lomba (Penyelenggara)</option>
-                        <option value="lainnya" selected>📅 Kegiatan Umum / Rutin</option>
+                        <option value="lomba">Lomba (Partisipasi Kompetisi)</option>
+                        <option value="pelatihan">Pelatihan / Workshop / Seminar</option>
+                        <option value="pelaksanaan_lomba">Pelaksanaan Lomba (Penyelenggara)</option>
+                        <option value="lainnya" selected>Kegiatan Umum / Rutin</option>
                     </select>
                 </div>
 
@@ -314,7 +314,10 @@
                         <img src="" id="add-poster-img" class="w-16 h-12 rounded-lg object-cover border border-slate-200 shadow-2xs">
                         <div class="min-w-0 flex-1">
                             <p id="add-poster-info" class="text-xs font-bold text-slate-800 truncate"></p>
-                            <p class="text-[10px] text-emerald-600 font-semibold">✓ Poster siap digunakan</p>
+                            <p class="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
+                                <svg class="w-3 h-3 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span>Poster siap digunakan</span>
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -412,10 +415,10 @@
                         Kategori Program Kerja <span class="text-rose-500">*</span>
                     </label>
                     <select name="category" id="edit-act-category" required class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                        <option value="lomba">🏆 Lomba (Partisipasi Kompetisi)</option>
-                        <option value="pelatihan">🎓 Pelatihan / Workshop / Seminar</option>
-                        <option value="pelaksanaan_lomba">✨ Pelaksanaan Lomba (Penyelenggara)</option>
-                        <option value="lainnya">📅 Kegiatan Umum / Rutin</option>
+                        <option value="lomba">Lomba (Partisipasi Kompetisi)</option>
+                        <option value="pelatihan">Pelatihan / Workshop / Seminar</option>
+                        <option value="pelaksanaan_lomba">Pelaksanaan Lomba (Penyelenggara)</option>
+                        <option value="lainnya">Kegiatan Umum / Rutin</option>
                     </select>
                 </div>
 
@@ -481,7 +484,10 @@
                         <img src="" id="edit-poster-img" class="w-16 h-12 rounded-lg object-cover border border-slate-200 shadow-2xs">
                         <div class="min-w-0 flex-1">
                             <p id="edit-poster-info" class="text-xs font-bold text-slate-800 truncate"></p>
-                            <p class="text-[10px] text-emerald-600 font-semibold">✓ Poster baru siap diunggah</p>
+                            <p class="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
+                                <svg class="w-3 h-3 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span>Poster baru siap diunggah</span>
+                            </p>
                         </div>
                     </div>
                 </div>

@@ -238,7 +238,7 @@
         </a>
         <div style="display: flex; gap: 10px;">
             <button onclick="window.print()" class="btn btn-primary">
-                🖨️ Cetak Surat Permohonan (PDF)
+                Cetak Surat Permohonan (PDF)
             </button>
         </div>
     </div>

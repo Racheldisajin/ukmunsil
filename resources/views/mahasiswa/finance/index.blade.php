@@ -139,8 +139,8 @@
                     <!-- Type Filter -->
                     <select name="type" onchange="this.form.submit()" class="p-2 rounded-xl border border-slate-300 font-semibold">
                         <option value="">Semua Tipe Kas</option>
-                        <option value="income" {{ request('type') === 'income' ? 'selected' : '' }}>🟢 Pemasukan</option>
-                        <option value="expense" {{ request('type') === 'expense' ? 'selected' : '' }}>🔴 Pengeluaran</option>
+                        <option value="income" {{ request('type') === 'income' ? 'selected' : '' }}>Pemasukan</option>
+                        <option value="expense" {{ request('type') === 'expense' ? 'selected' : '' }}>Pengeluaran</option>
                     </select>
 
                     <!-- Search Input -->
@@ -266,8 +266,8 @@
                     <!-- Status Filter -->
                     <select name="due_status" onchange="this.form.submit()" class="p-2 rounded-xl border border-slate-300 font-semibold">
                         <option value="">Semua Status Iuran</option>
-                        <option value="unpaid" {{ request('due_status') === 'unpaid' ? 'selected' : '' }}>⏳ Belum Lunas / Tertunda</option>
-                        <option value="paid" {{ request('due_status') === 'paid' ? 'selected' : '' }}>✅ Lunas</option>
+                        <option value="unpaid" {{ request('due_status') === 'unpaid' ? 'selected' : '' }}>Belum Lunas / Tertunda</option>
+                        <option value="paid" {{ request('due_status') === 'paid' ? 'selected' : '' }}>Lunas</option>
                     </select>
 
                     <!-- Search Input -->
@@ -410,11 +410,11 @@
                 <div class="grid grid-cols-2 gap-3">
                     <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-emerald-50/50 has-checked:border-emerald-500 has-checked:bg-emerald-50/50">
                         <input type="radio" name="type" value="income" checked class="text-emerald-600 focus:ring-emerald-500">
-                        <span class="font-bold text-slate-900">🟢 Pemasukan Kas</span>
+                        <span class="font-bold text-slate-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Pemasukan Kas</span>
                     </label>
                     <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-rose-50/50 has-checked:border-rose-500 has-checked:bg-rose-50/50">
                         <input type="radio" name="type" value="expense" class="text-rose-600 focus:ring-rose-500">
-                        <span class="font-bold text-slate-900">🔴 Pengeluaran Kas</span>
+                        <span class="font-bold text-slate-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> Pengeluaran Kas</span>
                     </label>
                 </div>
             </div>

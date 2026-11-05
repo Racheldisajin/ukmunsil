@@ -347,11 +347,11 @@
         <div style="display: flex; gap: 10px;">
             @if(auth()->check() && (auth()->user()->isUniversityStaff() || auth()->user()->isAdmin()))
                 <a href="{{ route('admin.permits.letter.edit', $permit->id) }}" class="btn btn-secondary">
-                    ✏️ Edit Template Surat
+                    Edit Template Surat
                 </a>
             @endif
             <button onclick="window.print()" class="btn btn-primary">
-                🖨️ Cetak Surat Dinas (PDF)
+                Cetak Surat Dinas (PDF)
             </button>
         </div>
     </div>

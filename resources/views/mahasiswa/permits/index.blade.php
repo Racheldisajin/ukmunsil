@@ -149,7 +149,7 @@
         @if($permits->isEmpty())
             <div class="text-center py-16 px-4 space-y-3">
                 <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">
-                    📄
+                    <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 </div>
                 <h3 class="text-sm font-bold text-slate-900">Belum Ada Pengajuan SIK</h3>
                 <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
@@ -214,8 +214,9 @@
                                                 &minus; {{ $permit->end_date->translatedFormat('d M Y') }}
                                             @endif
                                         </p>
-                                        <p class="text-[11px] text-slate-400 truncate max-w-[200px]" title="{{ $permit->location }}">
-                                            📍 {{ $permit->location }}
+                                        <p class="text-[11px] text-slate-400 truncate max-w-[200px] flex items-center gap-1" title="{{ $permit->location }}">
+                                            <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                            <span class="truncate">{{ $permit->location }}</span>
                                         </p>
                                     </div>
                                 </td>

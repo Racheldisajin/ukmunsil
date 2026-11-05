@@ -197,7 +197,7 @@
             @empty
                 <div class="col-span-3 text-center py-16 bg-white rounded-3xl border border-slate-200 p-8 space-y-3">
                     <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-2xl">
-                        🔍
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </div>
                     <h3 class="text-lg font-bold text-slate-900">Belum Ada UKM yang Membuka Rekrutmen</h3>
                     <p class="text-xs text-slate-500 max-w-md mx-auto">
