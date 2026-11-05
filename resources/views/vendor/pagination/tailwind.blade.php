@@ -3,57 +3,15 @@
         $current = $paginator->currentPage();
         $last = $paginator->lastPage();
 
-        if ($last <= 7) {
-            $pageItems = range(1, $last);
-        } elseif ($current <= 3) {
-            $start = [1, 2, 3, 4];
-            $end = ($last >= 10) ? [$last - 3, $last - 2, $last - 1, $last] : [$last - 1, $last];
-            $end = array_values(array_filter($end, fn($p) => $p > 4));
-            if (!empty($end)) {
-                $pageItems = (min($end) > 5)
-                    ? array_merge($start, ['...'], $end)
-                    : array_merge($start, $end);
-            } else {
-                $pageItems = $start;
-            }
-        } elseif ($current >= $last - 2) {
-            $start = ($last >= 10) ? [1, 2, 3, 4] : [1, 2];
-            $end = range($last - 3, $last);
-            $start = array_values(array_filter($start, fn($p) => $p < min($end)));
-            if (!empty($start)) {
-                $pageItems = (max($start) < min($end) - 1)
-                    ? array_merge($start, ['...'], $end)
-                    : array_merge($start, $end);
-            } else {
-                $pageItems = $end;
-            }
+        if ($last <= 1) {
+            $first = 1;
+            $second = null;
+        } elseif ($current >= $last) {
+            $first = $last - 1;
+            $second = $last;
         } else {
-            $items = [1];
-            if ($current - 1 > 2) {
-                $items[] = '...';
-            } elseif ($current - 1 == 2) {
-                $items[] = 2;
-            }
-
-            $items[] = $current - 1;
-            $items[] = $current;
-            $items[] = $current + 1;
-
-            if ($current + 1 < $last - 1) {
-                $items[] = '...';
-            } elseif ($current + 1 == $last - 1) {
-                $items[] = $last - 1;
-            }
-            $items[] = $last;
-
-            $pageItems = [];
-            foreach ($items as $item) {
-                if ($item === '...') {
-                    $pageItems[] = $item;
-                } elseif (!in_array($item, $pageItems, true)) {
-                    $pageItems[] = $item;
-                }
-            }
+            $first = $current;
+            $second = $current + 1;
         }
     @endphp
 
@@ -111,24 +69,33 @@
                     </a>
                 @endif
 
-                {{-- Numbered Page Links & Ellipses --}}
-                @foreach ($pageItems as $pageItem)
-                    @if ($pageItem === '...')
-                        <span class="inline-flex items-center justify-center px-1 text-sm font-semibold text-slate-400 select-none">
-                            &middot;&middot;&middot;
+                {{-- First Number --}}
+                @if ($first == $current)
+                    <span aria-current="page">
+                        <span class="inline-flex items-center justify-center min-w-[34px] h-8 px-2 text-sm font-bold text-slate-900 bg-slate-100 border border-slate-300 rounded-lg shadow-2xs cursor-default">
+                            {{ $first }}
                         </span>
-                    @elseif ($pageItem == $current)
+                    </span>
+                @else
+                    <a href="{{ $paginator->url($first) }}" class="inline-flex items-center justify-center min-w-[34px] h-8 px-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition" aria-label="{{ __('Halaman :page', ['page' => $first]) }}">
+                        {{ $first }}
+                    </a>
+                @endif
+
+                {{-- Second Number --}}
+                @if ($second && $second !== $first)
+                    @if ($second == $current)
                         <span aria-current="page">
                             <span class="inline-flex items-center justify-center min-w-[34px] h-8 px-2 text-sm font-bold text-slate-900 bg-slate-100 border border-slate-300 rounded-lg shadow-2xs cursor-default">
-                                {{ $pageItem }}
+                                {{ $second }}
                             </span>
                         </span>
                     @else
-                        <a href="{{ $paginator->url($pageItem) }}" class="inline-flex items-center justify-center min-w-[34px] h-8 px-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition" aria-label="{{ __('Halaman :page', ['page' => $pageItem]) }}">
-                            {{ $pageItem }}
+                        <a href="{{ $paginator->url($second) }}" class="inline-flex items-center justify-center min-w-[34px] h-8 px-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition" aria-label="{{ __('Halaman :page', ['page' => $second]) }}">
+                            {{ $second }}
                         </a>
                     @endif
-                @endforeach
+                @endif
 
                 {{-- Next Link --}}
                 @if ($paginator->hasMorePages())
