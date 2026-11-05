@@ -180,9 +180,9 @@
             <div>
                 <span class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">LPJ Sah Terverifikasi</span>
                 <span class="text-xl font-black text-emerald-950 mt-1 block">{{ $lpjVerifiedCount }} Usulan</span>
-                <span class="text-[10px] text-emerald-700">Telah diaudit resmi Operator & Bendahara</span>
+                <span class="text-[10px] text-emerald-700">Telah diaudit resmi Operator &amp; Bendahara</span>
             </div>
-            <div class="w-10 h-10 rounded-full bg-emerald-200 text-emerald-900 flex items-center justify-center font-bold text-base">&#10003;</div>
+            <div class="w-9 h-9 rounded-full bg-emerald-200 shrink-0"></div>
         </div>
 
         <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs">
@@ -191,7 +191,7 @@
                 <span class="text-xl font-black text-amber-950 mt-1 block">{{ $lpjPendingCount }} Usulan</span>
                 <span class="text-[10px] text-amber-700">Dokumen telah diunggah oleh pengurus UKM</span>
             </div>
-            <div class="w-10 h-10 rounded-full bg-amber-200 text-amber-900 flex items-center justify-center font-bold text-base">&bull;</div>
+            <div class="w-9 h-9 rounded-full bg-amber-200 shrink-0"></div>
         </div>
 
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
@@ -200,7 +200,7 @@
                 <span class="text-xl font-black text-slate-900 mt-1 block">{{ $lpjUnsubmittedCount }} Usulan</span>
                 <span class="text-[10px] text-slate-400">Dalam masa pelaksanaan / penyusunan berkas</span>
             </div>
-            <div class="w-10 h-10 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-base">?</div>
+            <div class="w-9 h-9 rounded-full bg-slate-200 shrink-0"></div>
         </div>
     </div>
 
