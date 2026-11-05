@@ -42,7 +42,7 @@ class DocumentManagementController extends Controller
             });
         }
 
-        $documents = $query->paginate(15)->withQueryString();
+        $documents = $query->paginate(4)->withQueryString();
 
         $stats = [
             'total' => UkmDocument::count(),
