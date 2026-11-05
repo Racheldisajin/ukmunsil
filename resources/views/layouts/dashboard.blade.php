@@ -613,9 +613,9 @@
     <!-- DESKTOP SIDEBAR (VISIBLE ONLY ON LG SCREENS)                              -->
     <!-- Clean, light academic aesthetic matching landing page                     -->
     <!-- ========================================================================= -->
-    <aside class="w-64 bg-white text-slate-700 hidden lg:flex flex-col shrink-0 border-r border-slate-200 shadow-xs">
+    <aside class="w-64 bg-white text-slate-700 hidden lg:flex flex-col shrink-0 border-r border-slate-200 shadow-xs sticky top-0 h-screen z-20">
         <!-- Brand Header -->
-        <div class="h-20 flex items-center px-6 border-b border-slate-200 gap-3 bg-white">
+        <div class="h-20 flex items-center px-6 border-b border-slate-200 gap-3 bg-white shrink-0">
             <img src="{{ asset('images/logo-unsil.png') }}" alt="Universitas Siliwangi" class="w-10 h-10 object-contain shrink-0 drop-shadow-xs">
             <div class="min-w-0">
                 <a href="{{ route('home') }}" class="font-extrabold text-slate-900 text-sm tracking-tight hover:text-emerald-800 transition block truncate">
@@ -629,7 +629,7 @@
         </div>
 
         <!-- User Quick Card in Sidebar -->
-        <div class="p-3 mx-3 my-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+        <div class="p-3 mx-3 my-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3 shrink-0">
             <img src="{{ auth()->user()->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode(auth()->user()->name) . '&background=059669&color=fff' }}"
                  alt="{{ auth()->user()->name }}" class="w-10 h-10 rounded-xl object-cover ring-2 ring-emerald-600/30 shadow-xs shrink-0">
             <div class="min-w-0 flex-1">
@@ -961,7 +961,7 @@
     <!-- ========================================================================= -->
     <!-- MAIN CONTENT AREA                                                         -->
     <!-- ========================================================================= -->
-    <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+    <div class="flex-1 flex flex-col min-w-0">
         <!-- Topbar -->
         <header class="h-16 sm:h-20 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
             <!-- Left: Mobile Menu Toggle & Title -->
