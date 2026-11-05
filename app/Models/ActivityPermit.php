@@ -145,22 +145,22 @@ class ActivityPermit extends Model
     {
         return match ($this->letter_status) {
             self::LETTER_STATUS_SENT_TO_WR3 => [
-                'label' => 'Menunggu TTD Warek 3',
+                'label' => 'Menunggu TTD WR 3',
                 'bg' => 'bg-amber-50 text-amber-800 border-amber-200',
                 'dot' => 'bg-amber-500',
             ],
             self::LETTER_STATUS_SIGNED => [
-                'label' => 'Sudah Di-TTD Warek 3',
+                'label' => 'Sudah Di-TTD',
                 'bg' => 'bg-purple-50 text-purple-800 border-purple-200',
                 'dot' => 'bg-purple-600',
             ],
             self::LETTER_STATUS_REVISION => [
-                'label' => 'Revisi dari Warek 3',
+                'label' => 'Revisi WR 3',
                 'bg' => 'bg-rose-50 text-rose-800 border-rose-200',
                 'dot' => 'bg-rose-500',
             ],
             self::LETTER_STATUS_SENT => [
-                'label' => 'Terkirim ke Mahasiswa',
+                'label' => 'Surat Terkirim',
                 'bg' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
                 'dot' => 'bg-emerald-600',
             ],
@@ -237,31 +237,36 @@ class ActivityPermit extends Model
     {
         return match ($this->status) {
             self::STATUS_APPROVED => [
-                'label' => 'SIK Disetujui (Diterbitkan)',
+                'label' => 'SIK Disetujui',
+                'sublabel' => 'Diterbitkan',
                 'bg' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
                 'text' => 'text-emerald-700',
                 'dot' => 'bg-emerald-500',
             ],
             self::STATUS_REJECTED => [
-                'label' => 'Ditolak / Perlu Revisi',
+                'label' => 'Ditolak / Revisi',
+                'sublabel' => 'Perlu Perbaikan',
                 'bg' => 'bg-rose-50 border-rose-200 text-rose-800',
                 'text' => 'text-rose-700',
                 'dot' => 'bg-rose-500',
             ],
             self::STATUS_COMPLETED => [
-                'label' => 'Kegiatan Selesai',
+                'label' => 'Selesai Terlaksana',
+                'sublabel' => 'Kegiatan Rampung',
                 'bg' => 'bg-blue-50 border-blue-200 text-blue-800',
                 'text' => 'text-blue-700',
                 'dot' => 'bg-blue-500',
             ],
             self::STATUS_CANCELLED => [
-                'label' => 'Dibatalkan UKM',
+                'label' => 'Dibatalkan',
+                'sublabel' => 'Oleh Pemohon',
                 'bg' => 'bg-slate-100 border-slate-200 text-slate-600',
                 'text' => 'text-slate-500',
                 'dot' => 'bg-slate-400',
             ],
             default => [
-                'label' => 'Menunggu Tinjauan Kemahasiswaan',
+                'label' => 'Menunggu Review',
+                'sublabel' => 'Kemahasiswaan',
                 'bg' => 'bg-amber-50 border-amber-200 text-amber-800',
                 'text' => 'text-amber-700',
                 'dot' => 'bg-amber-500',
@@ -272,13 +277,14 @@ class ActivityPermit extends Model
     /**
      * Get badge configuration for SIK type (Internal vs External).
      *
-     * @return array{label: string, bg: string, text: string, icon: string}
+     * @return array{label: string, sublabel: string, bg: string, text: string, icon: string}
      */
     public function getTypeBadge(): array
     {
         if ($this->isExternal()) {
             return [
-                'label' => 'SIK Eksternal (Luar Kampus)',
+                'label' => 'SIK Eksternal',
+                'sublabel' => 'Luar Kampus',
                 'bg' => 'bg-purple-50 border-purple-200 text-purple-800',
                 'text' => 'text-purple-700',
                 'icon' => 'globe',
@@ -286,7 +292,8 @@ class ActivityPermit extends Model
         }
 
         return [
-            'label' => 'SIK Internal (Dalam Kampus)',
+            'label' => 'SIK Internal',
+            'sublabel' => 'Dalam Kampus',
             'bg' => 'bg-teal-50 border-teal-200 text-teal-800',
             'text' => 'text-teal-700',
             'icon' => 'building',

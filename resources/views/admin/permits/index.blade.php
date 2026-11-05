@@ -227,13 +227,13 @@
                 <table class="w-full text-left text-xs text-slate-600">
                     <thead class="bg-slate-50/75 border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-400 font-extrabold">
                         <tr>
-                            <th class="py-3 px-5">Ormawa (UKM) &amp; Acara</th>
-                            <th class="py-3 px-4">Lingkup</th>
-                            <th class="py-3 px-4">Jadwal &amp; Lokasi</th>
-                            <th class="py-3 px-4">Penanggung Jawab</th>
-                            <th class="py-3 px-4">Status &amp; No. SIK</th>
-                            <th class="py-3 px-4">Surat Balasan Resmi</th>
-                            <th class="py-3 px-5 text-right">Tindakan</th>
+                            <th class="py-3.5 px-5 min-w-[240px]">Ormawa (UKM) &amp; Acara</th>
+                            <th class="py-3.5 px-4 min-w-[130px]">Lingkup</th>
+                            <th class="py-3.5 px-4 min-w-[140px]">Jadwal &amp; Lokasi</th>
+                            <th class="py-3.5 px-4 min-w-[150px]">Penanggung Jawab</th>
+                            <th class="py-3.5 px-4 min-w-[160px]">Status &amp; No. SIK</th>
+                            <th class="py-3.5 px-4 min-w-[160px]">Surat Balasan Resmi</th>
+                            <th class="py-3.5 px-5 min-w-[120px] text-right">Tindakan</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 font-medium">
@@ -245,14 +245,14 @@
                             <tr class="hover:bg-slate-50/60 transition {{ $permit->isPending() ? 'bg-amber-50/15' : '' }}">
                                 <td class="py-4 px-5">
                                     <div class="space-y-1">
-                                        <div class="flex items-center gap-2">
+                                        <div class="flex flex-wrap items-center gap-1.5">
                                             <span class="font-extrabold text-slate-900 text-xs sm:text-sm">{{ $permit->organizer_display }}</span>
                                             @if($permit->ukm)
-                                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200/80 whitespace-nowrap shrink-0">
                                                     {{ $permit->ukm->category->name ?? 'UKM' }}
                                                 </span>
                                             @else
-                                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap shrink-0">
                                                     Non-UKM Manual
                                                 </span>
                                             @endif
@@ -264,15 +264,19 @@
                                     </div>
                                 </td>
 
-                                <td class="py-4 px-4">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $typeBadge['bg'] }}">
-                                        {{ $typeBadge['label'] }}
-                                    </span>
+                                <td class="py-4 px-4 whitespace-nowrap">
+                                    <div class="space-y-0.5">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap {{ $typeBadge['bg'] }}">
+                                            <span class="w-1.5 h-1.5 rounded-full {{ $permit->isInternal() ? 'bg-teal-500' : 'bg-purple-500' }}"></span>
+                                            <span>{{ $typeBadge['label'] }}</span>
+                                        </span>
+                                        <p class="text-[10px] text-slate-400 pl-2 font-medium">{{ $typeBadge['sublabel'] ?? ($permit->isInternal() ? 'Dalam Kampus' : 'Luar Kampus') }}</p>
+                                    </div>
                                 </td>
 
                                 <td class="py-4 px-4">
                                     <div class="space-y-0.5">
-                                        <p class="font-semibold text-slate-800">
+                                        <p class="font-semibold text-slate-800 whitespace-nowrap">
                                             {{ $permit->start_date->translatedFormat('d M Y') }}
                                         </p>
                                         <p class="text-[11px] text-slate-400 truncate max-w-[180px]" title="{{ $permit->location }}">
@@ -287,13 +291,13 @@
                                 <td class="py-4 px-4">
                                     <div>
                                         <p class="font-semibold text-slate-900">{{ $permit->person_in_charge_name }}</p>
-                                        <p class="text-[11px] text-slate-400 font-mono">{{ $permit->person_in_charge_phone }}</p>
+                                        <p class="text-[11px] text-slate-400 font-mono whitespace-nowrap">{{ $permit->person_in_charge_phone }}</p>
                                     </div>
                                 </td>
 
-                                <td class="py-4 px-4">
+                                <td class="py-4 px-4 whitespace-nowrap">
                                     <div class="space-y-1">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $statusBadge['bg'] }}">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap {{ $statusBadge['bg'] }}">
                                             <span class="w-1.5 h-1.5 rounded-full {{ $statusBadge['dot'] }}"></span>
                                             <span>{{ $statusBadge['label'] }}</span>
                                         </span>
@@ -305,10 +309,10 @@
                                     </div>
                                 </td>
 
-                                <td class="py-4 px-4">
+                                <td class="py-4 px-4 whitespace-nowrap">
                                     @php $letterBadge = $permit->letter_status_badge; @endphp
                                     <div class="space-y-1.5">
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $letterBadge['bg'] }}">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap {{ $letterBadge['bg'] }}">
                                             <span class="w-1.5 h-1.5 rounded-full {{ $letterBadge['dot'] }}"></span>
                                             <span>{{ $letterBadge['label'] }}</span>
                                         </span>
@@ -322,7 +326,7 @@
                                         <div class="flex items-center gap-1.5 pt-0.5">
                                             @if($permit->isLetterSent())
                                                 <a href="{{ route('admin.permits.letter.print', $permit->id) }}" target="_blank"
-                                                   class="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[10px] flex items-center gap-1 transition shadow-2xs"
+                                                   class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[10px] inline-flex items-center gap-1 transition shadow-2xs whitespace-nowrap"
                                                    title="Cetak Format Surat Dinas UNSIL">
                                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                                                     <span>Cetak</span>
@@ -331,19 +335,19 @@
 
                                             @if($permit->isLetterSigned() && in_array(auth()->user()->role, ['super_admin', 'admin', 'operator']))
                                                 <a href="{{ route('admin.permits.letter.edit', $permit->id) }}"
-                                                   class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] flex items-center gap-1 transition shadow-2xs"
+                                                   class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] inline-flex items-center gap-1 transition shadow-2xs whitespace-nowrap"
                                                    title="Kirim ke Mahasiswa">
                                                     <span>📨 Kirim ke Mhs</span>
                                                 </a>
                                             @elseif($permit->isLetterWaitingWr3() && auth()->user()->canApproveWr3())
                                                 <a href="{{ route('admin.permits.letter.edit', $permit->id) }}"
-                                                   class="px-2 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-bold text-[10px] flex items-center gap-1 transition shadow-2xs"
+                                                   class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-bold text-[10px] inline-flex items-center gap-1 transition shadow-2xs whitespace-nowrap"
                                                    title="Tandatangani Surat">
                                                     <span>✍️ TTD Surat</span>
                                                 </a>
                                             @elseif(in_array(auth()->user()->role, ['super_admin', 'admin', 'operator', 'katim_kemahasiswaan', 'wr_3']))
                                                 <a href="{{ route('admin.permits.letter.edit', $permit->id) }}"
-                                                   class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-[10px] flex items-center gap-1 transition shadow-2xs"
+                                                   class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-[10px] inline-flex items-center gap-1 transition shadow-2xs whitespace-nowrap"
                                                    title="Kelola Surat Balasan">
                                                     <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                                     <span>{{ $permit->isLetterDraft() ? 'Buat Surat' : 'Kelola' }}</span>

@@ -171,11 +171,11 @@
                 <table class="w-full text-left text-xs text-slate-600">
                     <thead class="bg-slate-50/75 border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-400 font-extrabold">
                         <tr>
-                            <th class="py-3 px-5">Kegiatan &amp; Lingkup</th>
-                            <th class="py-3 px-4">Waktu &amp; Lokasi</th>
-                            <th class="py-3 px-4">Penanggung Jawab</th>
-                            <th class="py-3 px-4">Status &amp; No. SIK</th>
-                            <th class="py-3 px-5 text-right">Aksi</th>
+                            <th class="py-3 px-5 min-w-[220px]">Kegiatan &amp; Lingkup</th>
+                            <th class="py-3 px-4 min-w-[140px]">Waktu &amp; Lokasi</th>
+                            <th class="py-3 px-4 min-w-[140px]">Penanggung Jawab</th>
+                            <th class="py-3 px-4 min-w-[150px]">Status &amp; No. SIK</th>
+                            <th class="py-3 px-5 min-w-[200px] text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 font-medium">
@@ -187,12 +187,12 @@
                             <tr class="hover:bg-slate-50/60 transition">
                                 <td class="py-4 px-5">
                                     <div class="space-y-1">
-                                        <div class="flex items-center gap-2">
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $typeBadge['bg'] }}">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border whitespace-nowrap shrink-0 {{ $typeBadge['bg'] }}">
                                                 {{ $typeBadge['label'] }}
                                             </span>
                                             @if($permit->activity)
-                                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200/80 whitespace-nowrap shrink-0">
                                                     Proker Terhubung
                                                 </span>
                                             @endif
@@ -208,7 +208,7 @@
 
                                 <td class="py-4 px-4">
                                     <div class="space-y-0.5">
-                                        <p class="font-semibold text-slate-800">
+                                        <p class="font-semibold text-slate-800 whitespace-nowrap">
                                             {{ $permit->start_date->translatedFormat('d M Y') }}
                                             @if($permit->end_date && $permit->end_date->ne($permit->start_date))
                                                 &minus; {{ $permit->end_date->translatedFormat('d M Y') }}
@@ -223,13 +223,13 @@
                                 <td class="py-4 px-4">
                                     <div>
                                         <p class="font-semibold text-slate-900">{{ $permit->person_in_charge_name }}</p>
-                                        <p class="text-[11px] text-slate-400 font-mono">{{ $permit->person_in_charge_phone }}</p>
+                                        <p class="text-[11px] text-slate-400 font-mono whitespace-nowrap">{{ $permit->person_in_charge_phone }}</p>
                                     </div>
                                 </td>
 
-                                <td class="py-4 px-4">
+                                <td class="py-4 px-4 whitespace-nowrap">
                                     <div class="space-y-1">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $statusBadge['bg'] }}">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap {{ $statusBadge['bg'] }}">
                                             <span class="w-1.5 h-1.5 rounded-full {{ $statusBadge['dot'] }}"></span>
                                             <span>{{ $statusBadge['label'] }}</span>
                                         </span>
