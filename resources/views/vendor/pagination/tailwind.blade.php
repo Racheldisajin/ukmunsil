@@ -3,18 +3,57 @@
         $current = $paginator->currentPage();
         $last = $paginator->lastPage();
 
-        if ($last <= 2) {
-            $first = 1;
-            $second = $last >= 2 ? 2 : null;
-        } elseif ($current >= $last) {
-            $first = $last - 1;
-            $second = $last;
-        } elseif ($current % 2 == 1) {
-            $first = $current;
-            $second = min($last, $current + 1);
+        if ($last <= 7) {
+            $pageItems = range(1, $last);
+        } elseif ($current <= 3) {
+            $start = [1, 2, 3, 4];
+            $end = ($last >= 10) ? [$last - 3, $last - 2, $last - 1, $last] : [$last - 1, $last];
+            $end = array_values(array_filter($end, fn($p) => $p > 4));
+            if (!empty($end)) {
+                $pageItems = (min($end) > 5)
+                    ? array_merge($start, ['...'], $end)
+                    : array_merge($start, $end);
+            } else {
+                $pageItems = $start;
+            }
+        } elseif ($current >= $last - 2) {
+            $start = ($last >= 10) ? [1, 2, 3, 4] : [1, 2];
+            $end = range($last - 3, $last);
+            $start = array_values(array_filter($start, fn($p) => $p < min($end)));
+            if (!empty($start)) {
+                $pageItems = (max($start) < min($end) - 1)
+                    ? array_merge($start, ['...'], $end)
+                    : array_merge($start, $end);
+            } else {
+                $pageItems = $end;
+            }
         } else {
-            $first = $current - 1;
-            $second = $current;
+            $items = [1];
+            if ($current - 1 > 2) {
+                $items[] = '...';
+            } elseif ($current - 1 == 2) {
+                $items[] = 2;
+            }
+
+            $items[] = $current - 1;
+            $items[] = $current;
+            $items[] = $current + 1;
+
+            if ($current + 1 < $last - 1) {
+                $items[] = '...';
+            } elseif ($current + 1 == $last - 1) {
+                $items[] = $last - 1;
+            }
+            $items[] = $last;
+
+            $pageItems = [];
+            foreach ($items as $item) {
+                if ($item === '...') {
+                    $pageItems[] = $item;
+                } elseif (!in_array($item, $pageItems, true)) {
+                    $pageItems[] = $item;
+                }
+            }
         }
     @endphp
 
@@ -22,22 +61,22 @@
         <!-- Mobile Previous & Next -->
         <div class="flex justify-between flex-1 sm:hidden gap-2">
             @if ($paginator->onFirstPage())
-                <span class="relative inline-flex items-center px-4 py-2 text-xs font-semibold text-slate-400 bg-slate-50 border border-slate-200 cursor-not-allowed rounded-xl leading-5">
-                    {!! __('pagination.previous') !!}
+                <span class="relative inline-flex items-center px-4 py-2 text-xs font-semibold text-slate-300 bg-slate-50 border border-slate-200 cursor-not-allowed rounded-xl leading-5 select-none">
+                    &larr; Prev
                 </span>
             @else
                 <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="relative inline-flex items-center px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl leading-5 hover:bg-slate-50 hover:text-slate-900 transition shadow-2xs">
-                    {!! __('pagination.previous') !!}
+                    &larr; Prev
                 </a>
             @endif
 
             @if ($paginator->hasMorePages())
                 <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="relative inline-flex items-center px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl leading-5 hover:bg-slate-50 hover:text-slate-900 transition shadow-2xs">
-                    {!! __('pagination.next') !!}
+                    Next &rarr;
                 </a>
             @else
-                <span class="relative inline-flex items-center px-4 py-2 text-xs font-semibold text-slate-400 bg-slate-50 border border-slate-200 cursor-not-allowed rounded-xl leading-5">
-                    {!! __('pagination.next') !!}
+                <span class="relative inline-flex items-center px-4 py-2 text-xs font-semibold text-slate-300 bg-slate-50 border border-slate-200 cursor-not-allowed rounded-xl leading-5 select-none">
+                    Next &rarr;
                 </span>
             @endif
         </div>
@@ -60,76 +99,47 @@
                 </p>
             </div>
 
-            <div>
-                <span class="relative z-0 inline-flex items-center rounded-xl shadow-2xs -space-x-px border border-slate-200 bg-white p-0.5 overflow-hidden">
-                    {{-- Previous Page Link --}}
-                    @if ($paginator->onFirstPage())
-                        <span aria-disabled="true" aria-label="{{ __('pagination.previous') }}">
-                            <span class="relative inline-flex items-center px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 bg-white cursor-not-allowed leading-5" aria-hidden="true">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                            </span>
+            <div class="flex items-center gap-1 sm:gap-1.5 select-none">
+                {{-- Prev Link --}}
+                @if ($paginator->onFirstPage())
+                    <span class="inline-flex items-center px-2 py-1 text-sm font-medium text-slate-300 cursor-not-allowed select-none mr-1.5">
+                        &larr; Prev
+                    </span>
+                @else
+                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="inline-flex items-center px-2 py-1 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition mr-1.5" aria-label="{{ __('pagination.previous') }}">
+                        &larr; Prev
+                    </a>
+                @endif
+
+                {{-- Numbered Page Links & Ellipses --}}
+                @foreach ($pageItems as $pageItem)
+                    @if ($pageItem === '...')
+                        <span class="inline-flex items-center justify-center px-1 text-sm font-semibold text-slate-400 select-none">
+                            &middot;&middot;&middot;
                         </span>
-                    @else
-                        <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="relative inline-flex items-center px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 bg-white hover:bg-slate-100 hover:text-slate-900 leading-5 transition" aria-label="{{ __('pagination.previous') }}">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                        </a>
-                    @endif
-
-                    {{-- Leading Ellipsis --}}
-                    @if ($first > 1)
-                        <a href="{{ $paginator->url($first - 1) }}" class="relative inline-flex items-center px-2.5 py-2 text-xs font-semibold text-slate-400 bg-white hover:bg-slate-100 hover:text-slate-700 leading-5 transition select-none" aria-label="{{ __('Halaman Sebelumnya') }}">
-                            ...
-                        </a>
-                    @endif
-
-                    {{-- First Page Number --}}
-                    @if ($first == $current)
+                    @elseif ($pageItem == $current)
                         <span aria-current="page">
-                            <span class="relative inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-bold text-slate-900 bg-slate-100 border border-slate-300 leading-5 cursor-default shadow-2xs">
-                                {{ $first }}
+                            <span class="inline-flex items-center justify-center min-w-[34px] h-8 px-2 text-sm font-bold text-slate-900 bg-slate-100 border border-slate-300 rounded-lg shadow-2xs cursor-default">
+                                {{ $pageItem }}
                             </span>
                         </span>
                     @else
-                        <a href="{{ $paginator->url($first) }}" class="relative inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 bg-white hover:bg-slate-100 hover:text-slate-900 leading-5 transition" aria-label="{{ __('Halaman :page', ['page' => $first]) }}">
-                            {{ $first }}
+                        <a href="{{ $paginator->url($pageItem) }}" class="inline-flex items-center justify-center min-w-[34px] h-8 px-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition" aria-label="{{ __('Halaman :page', ['page' => $pageItem]) }}">
+                            {{ $pageItem }}
                         </a>
                     @endif
+                @endforeach
 
-                    {{-- Second Page Number --}}
-                    @if ($second && $second !== $first)
-                        @if ($second == $current)
-                            <span aria-current="page">
-                                <span class="relative inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-bold text-slate-900 bg-slate-100 border border-slate-300 leading-5 cursor-default shadow-2xs">
-                                    {{ $second }}
-                                </span>
-                            </span>
-                        @else
-                            <a href="{{ $paginator->url($second) }}" class="relative inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 bg-white hover:bg-slate-100 hover:text-slate-900 leading-5 transition" aria-label="{{ __('Halaman :page', ['page' => $second]) }}">
-                                {{ $second }}
-                            </a>
-                        @endif
-                    @endif
-
-                    {{-- Trailing Ellipsis --}}
-                    @if ($second && $second < $last)
-                        <a href="{{ $paginator->url($second + 1) }}" class="relative inline-flex items-center px-2.5 py-2 text-xs font-semibold text-slate-400 bg-white hover:bg-slate-100 hover:text-slate-700 leading-5 transition select-none" aria-label="{{ __('Halaman Berikutnya') }}">
-                            ...
-                        </a>
-                    @endif
-
-                    {{-- Next Page Link --}}
-                    @if ($paginator->hasMorePages())
-                        <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="relative inline-flex items-center px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 bg-white hover:bg-slate-100 hover:text-slate-900 leading-5 transition" aria-label="{{ __('pagination.next') }}">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                        </a>
-                    @else
-                        <span aria-disabled="true" aria-label="{{ __('pagination.next') }}">
-                            <span class="relative inline-flex items-center px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 bg-white cursor-not-allowed leading-5" aria-hidden="true">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                            </span>
-                        </span>
-                    @endif
-                </span>
+                {{-- Next Link --}}
+                @if ($paginator->hasMorePages())
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="inline-flex items-center px-2 py-1 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition ml-1.5" aria-label="{{ __('pagination.next') }}">
+                        Next &rarr;
+                    </a>
+                @else
+                    <span class="inline-flex items-center px-2 py-1 text-sm font-medium text-slate-300 cursor-not-allowed select-none ml-1.5">
+                        Next &rarr;
+                    </span>
+                @endif
             </div>
         </div>
     </nav>
