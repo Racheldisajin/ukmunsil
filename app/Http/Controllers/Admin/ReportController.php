@@ -60,24 +60,24 @@ class ReportController extends Controller
             $query->where('status', $selectedStatus);
         }
 
-        $ukms = $query->get();
+        $allUkms = $query->get();
 
         // Calculate Executive Summary Metrics
-        $totalUkms = $ukms->count();
-        $publishedUkms = $ukms->where('status', Ukm::STATUS_PUBLISHED)->count();
-        $draftUkms = $ukms->where('status', Ukm::STATUS_DRAFT)->count();
-        $reviewUkms = $ukms->whereIn('status', [Ukm::STATUS_SUBMITTED_TO_LECTURER, Ukm::STATUS_APPROVED_BY_LECTURER])->count();
+        $totalUkms = $allUkms->count();
+        $publishedUkms = $allUkms->where('status', Ukm::STATUS_PUBLISHED)->count();
+        $draftUkms = $allUkms->where('status', Ukm::STATUS_DRAFT)->count();
+        $reviewUkms = $allUkms->whereIn('status', [Ukm::STATUS_SUBMITTED_TO_LECTURER, Ukm::STATUS_APPROVED_BY_LECTURER])->count();
 
-        $totalActivities = $ukms->sum(fn ($u) => $u->activities->count());
-        $completedActivities = $ukms->sum(fn ($u) => $u->activities->where('status', 'completed')->count());
+        $totalActivities = $allUkms->sum(fn ($u) => $u->activities->count());
+        $completedActivities = $allUkms->sum(fn ($u) => $u->activities->where('status', 'completed')->count());
 
-        $totalApprovedFunding = $ukms->sum(function ($u) {
+        $totalApprovedFunding = $allUkms->sum(function ($u) {
             return $u->fundingProposals
                 ->whereIn('status', ['approved_by_admin', 'completed'])
                 ->sum('amount_approved');
         });
 
-        $totalVerifiedReceipts = $ukms->sum(function ($u) {
+        $totalVerifiedReceipts = $allUkms->sum(function ($u) {
             return $u->fundingProposals->sum(function ($p) {
                 return $p->receipts->where('status', 'verified')->sum('amount');
             });
@@ -86,6 +86,8 @@ class ReportController extends Controller
         $overallAbsorption = $totalApprovedFunding > 0
             ? round(($totalVerifiedReceipts / $totalApprovedFunding) * 100)
             : 0;
+
+        $ukms = (clone $query)->paginate(4)->withQueryString();
 
         return view('admin.reports.index', compact(
             'ukms',
