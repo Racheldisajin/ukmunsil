@@ -3,22 +3,18 @@
         $current = $paginator->currentPage();
         $last = $paginator->lastPage();
 
-        if ($last <= 5) {
-            $pageNumbers = range(1, $last);
+        if ($last <= 2) {
+            $first = 1;
+            $second = $last >= 2 ? 2 : null;
+        } elseif ($current >= $last) {
+            $first = $last - 1;
+            $second = $last;
+        } elseif ($current % 2 == 1) {
+            $first = $current;
+            $second = min($last, $current + 1);
         } else {
-            $pageNumbers = [1];
-            if ($current > 3) {
-                $pageNumbers[] = '...';
-            }
-            $start = max(2, $current - 1);
-            $end = min($last - 1, $current + 1);
-            for ($i = $start; $i <= $end; $i++) {
-                $pageNumbers[] = $i;
-            }
-            if ($current < $last - 2) {
-                $pageNumbers[] = '...';
-            }
-            $pageNumbers[] = $last;
+            $first = $current - 1;
+            $second = $current;
         }
     @endphp
 
@@ -79,24 +75,47 @@
                         </a>
                     @endif
 
-                    {{-- Numbered Page Links & Ellipses --}}
-                    @foreach ($pageNumbers as $pageItem)
-                        @if ($pageItem === '...')
-                            <span class="relative inline-flex items-center px-3 py-2 text-xs font-semibold text-slate-400 bg-white cursor-default leading-5 select-none">
-                                ...
+                    {{-- Leading Ellipsis --}}
+                    @if ($first > 1)
+                        <a href="{{ $paginator->url($first - 1) }}" class="relative inline-flex items-center px-2.5 py-2 text-xs font-semibold text-slate-400 bg-white hover:bg-slate-100 hover:text-slate-700 leading-5 transition select-none" aria-label="{{ __('Halaman Sebelumnya') }}">
+                            ...
+                        </a>
+                    @endif
+
+                    {{-- First Page Number --}}
+                    @if ($first == $current)
+                        <span aria-current="page">
+                            <span class="relative inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-bold text-slate-900 bg-slate-100 border border-slate-300 leading-5 cursor-default shadow-2xs">
+                                {{ $first }}
                             </span>
-                        @elseif ($pageItem == $current)
+                        </span>
+                    @else
+                        <a href="{{ $paginator->url($first) }}" class="relative inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 bg-white hover:bg-slate-100 hover:text-slate-900 leading-5 transition" aria-label="{{ __('Halaman :page', ['page' => $first]) }}">
+                            {{ $first }}
+                        </a>
+                    @endif
+
+                    {{-- Second Page Number --}}
+                    @if ($second && $second !== $first)
+                        @if ($second == $current)
                             <span aria-current="page">
                                 <span class="relative inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-bold text-slate-900 bg-slate-100 border border-slate-300 leading-5 cursor-default shadow-2xs">
-                                    {{ $pageItem }}
+                                    {{ $second }}
                                 </span>
                             </span>
                         @else
-                            <a href="{{ $paginator->url($pageItem) }}" class="relative inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 bg-white hover:bg-slate-100 hover:text-slate-900 leading-5 transition" aria-label="{{ __('Halaman :page', ['page' => $pageItem]) }}">
-                                {{ $pageItem }}
+                            <a href="{{ $paginator->url($second) }}" class="relative inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 bg-white hover:bg-slate-100 hover:text-slate-900 leading-5 transition" aria-label="{{ __('Halaman :page', ['page' => $second]) }}">
+                                {{ $second }}
                             </a>
                         @endif
-                    @endforeach
+                    @endif
+
+                    {{-- Trailing Ellipsis --}}
+                    @if ($second && $second < $last)
+                        <a href="{{ $paginator->url($second + 1) }}" class="relative inline-flex items-center px-2.5 py-2 text-xs font-semibold text-slate-400 bg-white hover:bg-slate-100 hover:text-slate-700 leading-5 transition select-none" aria-label="{{ __('Halaman Berikutnya') }}">
+                            ...
+                        </a>
+                    @endif
 
                     {{-- Next Page Link --}}
                     @if ($paginator->hasMorePages())
