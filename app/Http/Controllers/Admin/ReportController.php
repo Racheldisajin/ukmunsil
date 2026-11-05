@@ -196,7 +196,7 @@ class ReportController extends Controller
                 'badge' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
             ],
             Activity::CATEGORY_PELAKSANAAN_LOMBA => [
-                'label' => 'Penyelenggaraan Lomba (Host)',
+                'label' => 'Penyelenggaraan Lomba',
                 'badge' => 'bg-amber-50 text-amber-800 border-amber-200',
             ],
             Activity::CATEGORY_LAINNYA => [

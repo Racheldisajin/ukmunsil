@@ -56,9 +56,9 @@
                 <select name="category" onchange="this.form.submit()"
                         class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600 bg-white font-medium">
                     <option value="">Semua Kategori Proker</option>
-                    <option value="lomba" {{ $selectedCategory === 'lomba' ? 'selected' : '' }}>Lomba & Kompetisi</option>
-                    <option value="pelatihan" {{ $selectedCategory === 'pelatihan' ? 'selected' : '' }}>Pelatihan & Workshop</option>
-                    <option value="pelaksanaan_lomba" {{ $selectedCategory === 'pelaksanaan_lomba' ? 'selected' : '' }}>Penyelenggaraan Lomba (Host)</option>
+                    <option value="lomba" {{ $selectedCategory === 'lomba' ? 'selected' : '' }}>Lomba &amp; Kompetisi</option>
+                    <option value="pelatihan" {{ $selectedCategory === 'pelatihan' ? 'selected' : '' }}>Pelatihan &amp; Workshop</option>
+                    <option value="pelaksanaan_lomba" {{ $selectedCategory === 'pelaksanaan_lomba' ? 'selected' : '' }}>Penyelenggaraan Lomba</option>
                     <option value="lainnya" {{ $selectedCategory === 'lainnya' ? 'selected' : '' }}>Lainnya / Umum</option>
                 </select>
             </div>
@@ -132,14 +132,16 @@
             <span class="text-xs font-semibold text-slate-400">Periode {{ $activePeriod->name ?? 'Aktif' }}</span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             @foreach($categoryStats as $cKey => $cData)
                 <div class="p-4 rounded-xl border border-slate-200 hover:border-slate-300 transition bg-slate-50/50 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $cData['badge'] }}">
+                    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/60">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[10px] font-bold border whitespace-nowrap shrink-0 {{ $cData['badge'] }}">
                             {{ $cData['label'] }}
                         </span>
-                        <span class="text-xs font-extrabold text-slate-700">{{ $cData['count'] }} Proker</span>
+                        <span class="text-xs font-bold text-slate-600 whitespace-nowrap shrink-0">
+                            <strong class="text-slate-900 font-extrabold">{{ $cData['count'] }}</strong> Proker
+                        </span>
                     </div>
 
                     <div class="space-y-1.5 text-xs">
