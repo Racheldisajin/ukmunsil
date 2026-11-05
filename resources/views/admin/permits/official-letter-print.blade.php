@@ -267,8 +267,8 @@
         }
 
         .sig-space {
-            height: 65px;
-            min-height: 65px;
+            height: 88px;
+            min-height: 88px;
         }
 
         .signatory-name {
@@ -416,7 +416,7 @@
         <!-- Isi Surat -->
         <div class="letter-body">
             <p>
-                Sehubungan dengan surat Saudara Nomor: {{ $permit->reference_letter_number ?: '019/B/SPM/RK-UNSIL/IX/' . date('Y') }} perihal permohonan izin kegiatan <strong>{{ $permit->title }}</strong> yang akan dilaksanakan sesuai jadwal pada,
+                Sehubungan dengan surat Saudara Nomor: {{ $permit->reference_letter_number ?: '019/B/SPM/RK-UNSIL/IX/' . date('Y') }} perihal permohonan izin kegiatan {{ $permit->title }} yang akan dilaksanakan sesuai jadwal pada,
             </p>
 
             <table class="schedule-table">

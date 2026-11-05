@@ -238,6 +238,11 @@ class SikDocxExportTest extends TestCase
         $this->assertStringContainsString('bottom="1134"', $docXml, 'Document bottom margin must be 2 cm (1134 twips)');
         $this->assertStringContainsString('header="709"', $docXml, 'Header distance must be 1.25 cm (709 twips)');
 
+        // Verify that condition text formatting does not contain bold
+        $conditionFormatted = ActivityPermit::formatConditionWithEmphasis('**Berkoordinasi** dengan pihak terkait');
+        $this->assertStringNotContainsString('<strong>', $conditionFormatted);
+        $this->assertStringNotContainsString('<b>', $conditionFormatted);
+
         $zip->close();
         @unlink($generatedPath);
     }

@@ -80,14 +80,10 @@ def apply_run_font(run, font_name="Times New Roman", size_pt=12, bold=False):
     run.bold = bold
 
 def add_markdown_runs(paragraph, text, default_font="Times New Roman", default_size=12):
-    """Parse **bold** markdown and append runs with native docx <w:b/>."""
-    parts = re.split(r'\*\*(.*?)\*\*', text)
-    for idx, part in enumerate(parts):
-        if not part:
-            continue
-        is_bold = (idx % 2 == 1)
-        run = paragraph.add_run(part)
-        apply_run_font(run, font_name=default_font, size_pt=default_size, bold=is_bold)
+    """Append runs without bolding as requested (clean regular font throughout body)."""
+    clean_text = re.sub(r'\*\*(.*?)\*\*', r'\1', text)
+    run = paragraph.add_run(clean_text)
+    apply_run_font(run, font_name=default_font, size_pt=default_size, bold=False)
 
 def generate_sik_docx(data, template_path, output_path):
     """Generate SIK docx from data dictionary and base template."""
@@ -159,15 +155,15 @@ def generate_sik_docx(data, template_path, output_path):
     p8 = doc.paragraphs[8]
     p8.text = ""
     r = p8.add_run("Sehubungan dengan surat Saudara Nomor: ")
-    apply_run_font(r)
+    apply_run_font(r, bold=False)
     r = p8.add_run(no_surat_pemohon)
-    apply_run_font(r)
+    apply_run_font(r, bold=False)
     r = p8.add_run(" perihal permohonan izin kegiatan ")
-    apply_run_font(r)
+    apply_run_font(r, bold=False)
     r = p8.add_run(nama_kegiatan)
-    apply_run_font(r, bold=True)
+    apply_run_font(r, bold=False)
     r = p8.add_run(" yang akan dilaksanakan sesuai jadwal pada,")
-    apply_run_font(r)
+    apply_run_font(r, bold=False)
 
     # 6. Jadwal Kegiatan (P10, P11, P12)
     hari_tanggal = data.get('hari_tanggal') or format_schedule_day_date(data.get('tanggal_mulai'), data.get('tanggal_selesai'))
@@ -209,21 +205,21 @@ def generate_sik_docx(data, template_path, output_path):
 
     if not conditions:
         default_conditions = [
-            "**Berkoordinasi** dengan pihak terkait sebelum dan selama pelaksanaan kegiatan;",
-            "Mematuhi **peraturan dan ketentuan** yang berlaku di Universitas Siliwangi serta ketentuan yang ditetapkan oleh penyelenggara kegiatan;",
-            "Menjaga **kesehatan dan keselamatan** seluruh peserta selama perjalanan dan pelaksanaan kegiatan;",
-            "Menjaga **nama baik Universitas Siliwangi** selama mengikuti kegiatan;",
-            "Menjaga **keamanan, ketertiban, dan kedisiplinan** selama kegiatan berlangsung;",
-            "Ketua pelaksana/ketua kontingen **bertanggung jawab** atas pelaksanaan kegiatan dan seluruh peserta yang mengikuti kegiatan;"
+            "Berkoordinasi dengan pihak terkait sebelum dan selama pelaksanaan kegiatan;",
+            "Mematuhi peraturan dan ketentuan yang berlaku di Universitas Siliwangi serta ketentuan yang ditetapkan oleh penyelenggara kegiatan;",
+            "Menjaga kesehatan dan keselamatan seluruh peserta selama perjalanan dan pelaksanaan kegiatan;",
+            "Menjaga nama baik Universitas Siliwangi selama mengikuti kegiatan;",
+            "Menjaga keamanan, ketertiban, dan kedisiplinan selama kegiatan berlangsung;",
+            "Ketua pelaksana/ketua kontingen bertanggung jawab atas pelaksanaan kegiatan dan seluruh peserta yang mengikuti kegiatan;"
         ]
         if pendanaan == 'dipa':
             default_conditions.append(
-                "Kegiatan yang menggunakan dana DIPA Universitas Siliwangi **wajib menyampaikan laporan** pelaksanaan kegiatan dan pertanggungjawaban keuangan kepada Wakil Rektor Bidang Kemahasiswaan dan Alumni **paling lambat 7 (tujuh) hari kerja** setelah kegiatan selesai."
+                "Kegiatan yang menggunakan dana DIPA Universitas Siliwangi wajib menyampaikan laporan pelaksanaan kegiatan dan pertanggungjawaban keuangan kepada Wakil Rektor Bidang Kemahasiswaan dan Alumni paling lambat 7 (tujuh) hari kerja setelah kegiatan selesai."
             )
         else:
-            default_conditions.append("Pelaksanaan kegiatan **tidak dibebankan** kepada DIPA Universitas Siliwangi; dan")
+            default_conditions.append("Pelaksanaan kegiatan tidak dibebankan kepada DIPA Universitas Siliwangi; dan")
             default_conditions.append(
-                "Kegiatan yang menggunakan dana DIPA Universitas Siliwangi **wajib menyampaikan laporan** pelaksanaan kegiatan dan pertanggungjawaban keuangan kepada Wakil Rektor Bidang Kemahasiswaan dan Alumni **paling lambat 7 (tujuh) hari kerja** setelah kegiatan selesai."
+                "Kegiatan yang menggunakan dana DIPA Universitas Siliwangi wajib menyampaikan laporan pelaksanaan kegiatan dan pertanggungjawaban keuangan kepada Wakil Rektor Bidang Kemahasiswaan dan Alumni paling lambat 7 (tujuh) hari kerja setelah kegiatan selesai."
             )
         conditions = default_conditions
 

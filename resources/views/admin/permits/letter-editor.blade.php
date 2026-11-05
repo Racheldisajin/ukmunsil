@@ -579,7 +579,7 @@
                         <p>
                             Sehubungan dengan surat Saudara
                             <span x-show="refLetterNumber">Nomor: <span x-text="refLetterNumber"></span></span>
-                            perihal permohonan izin kegiatan <strong class="text-black">{{ $permit->title }}</strong> yang akan dilaksanakan sesuai jadwal pada,
+                            perihal permohonan izin kegiatan <span class="text-black">{{ $permit->title }}</span> yang akan dilaksanakan sesuai jadwal pada,
                         </p>
                     </div>
 
@@ -627,8 +627,8 @@
                     <div style="margin-left: 58%; width: 42%; text-align: left; line-height: 1.25;" class="text-[10pt]">
                         <p>Wakil Rektor Bidang Kemahasiswaan<br>dan Alumni,</p>
 
-                        <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel Resmi (Space 3 Baris / ~65px) -->
-                        <div style="height: 65px; min-height: 65px;" class="select-none" aria-hidden="true"></div>
+                        <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel Resmi (Space 4 Baris / ~88px) -->
+                        <div style="height: 88px; min-height: 88px;" class="select-none" aria-hidden="true"></div>
 
                         <p x-text="signatoryName || 'Nurul Hiron'"></p>
                         <p>NIP <span x-text="signatoryNip || '197508192021211003'"></span></p>
@@ -784,23 +784,8 @@ function letterEditorData() {
 
         formatCondition(text) {
             if (!text) return '';
-            const highlights = [
-                'Berkoordinasi',
-                'peraturan dan ketentuan',
-                'kesehatan dan keselamatan',
-                'nama baik Universitas Siliwangi',
-                'keamanan, ketertiban, dan kedisiplinan',
-                'bertanggung jawab',
-                'tidak dibebankan',
-                'wajib menyampaikan laporan',
-                'paling lambat 7 (tujuh) hari kerja'
-            ];
-            let res = text;
-            highlights.forEach(phrase => {
-                const regex = new RegExp('(' + phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i');
-                res = res.replace(regex, '<strong>$1</strong>');
-            });
-            return res;
+            // Remove markdown bold if present and return clean unbolded text
+            return text.replace(/\*\*(.*?)\*\*/g, '$1');
         },
 
         resetConditions() {

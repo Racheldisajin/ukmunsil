@@ -399,34 +399,13 @@ class ActivityPermit extends Model
     }
 
     /**
-     * Format a condition string with standard university emphasis (bold keywords).
+     * Format a condition string (clean text without bold, stripping any markdown bold).
      */
     public static function formatConditionWithEmphasis(string $condition): string
     {
-        $escaped = e($condition);
+        $clean = preg_replace('/\*\*(.*?)\*\*/', '$1', $condition);
 
-        $highlights = [
-            'Berkoordinasi',
-            'peraturan dan ketentuan',
-            'kesehatan dan keselamatan',
-            'nama baik Universitas Siliwangi',
-            'keamanan, ketertiban, dan kedisiplinan',
-            'bertanggung jawab',
-            'tidak dibebankan',
-            'wajib menyampaikan laporan',
-            'paling lambat 7 (tujuh) hari kerja',
-        ];
-
-        foreach ($highlights as $phrase) {
-            $escaped = preg_replace(
-                '/('.preg_quote($phrase, '/').')/i',
-                '<strong>$1</strong>',
-                $escaped,
-                1
-            );
-        }
-
-        return $escaped;
+        return e((string) $clean);
     }
 
     /**
