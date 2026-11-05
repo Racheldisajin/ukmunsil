@@ -112,7 +112,7 @@
                         Pilih Unit Kegiatan Mahasiswa (UKM) <span class="text-rose-500">*</span>
                     </label>
                     <select name="ukm_id" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 bg-white focus:outline-emerald-600 font-semibold text-slate-800">
-                        <option value="">-- Pilih UKM Terdaftar ({{ $ukms->count() }} UKM) --</option>
+                        <option value="">Pilih UKM Terdaftar ({{ $ukms->count() }} UKM)</option>
                         @foreach($ukms as $u)
                             <option value="{{ $u->id }}" {{ old('ukm_id') == $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
                         @endforeach

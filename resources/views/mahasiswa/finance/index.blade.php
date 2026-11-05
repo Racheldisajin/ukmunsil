@@ -522,7 +522,7 @@
             <div x-show="target === 'single'">
                 <label class="block font-bold text-slate-700 mb-1">Pilih Anggota <span class="text-rose-500">*</span></label>
                 <select name="organization_member_id" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 text-xs">
-                    <option value="">-- Pilih Anggota Pengurus --</option>
+                    <option value="">Pilih Anggota Pengurus</option>
                     @foreach($activeMembers as $mem)
                         <option value="{{ $mem->id }}">{{ $mem->name }} ({{ $mem->position }})</option>
                     @endforeach

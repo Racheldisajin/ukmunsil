@@ -376,7 +376,7 @@ class ActivityPermitWorkflowTest extends TestCase
         $resCreate->assertStatus(200);
         $resCreate->assertSee('Input &amp; Pendaftaran Surat Izin Kegiatan (SIK) Manual', false);
         $resCreate->assertSee('UKM Teater 28');
-        $resCreate->assertSee('-- Pilih UKM Terdaftar (1 UKM) --');
+        $resCreate->assertSee('Pilih UKM Terdaftar (1 UKM)');
 
         // 2. Submit manual non-UKM SIK with direct approve
         $data = [

@@ -60,7 +60,7 @@
                 </label>
                 <select name="activity_id" id="activity_id"
                         class="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 bg-white">
-                    <option value="">-- Usulan Umum / Tidak Terkait Proker Tertentu --</option>
+                    <option value="">Usulan Umum / Tidak Terkait Proker Tertentu</option>
                     @foreach($activities as $act)
                         <option value="{{ $act->id }}"
                                 data-title="{{ $act->title }}"

@@ -281,7 +281,7 @@
                         <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">1 Mahasiswa / UKM</span>
                     </div>
                     <select name="ukm_id" class="w-full text-xs p-2.5 rounded-xl border border-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
-                        <option value="">-- Pilih UKM (Bisa ditugaskan nanti) --</option>
+                        <option value="">Pilih UKM (Bisa ditugaskan nanti)</option>
                         @foreach($ukms as $ukmItem)
                             <option value="{{ $ukmItem->id }}">
                                 {{ $ukmItem->name }} (Saat ini: {{ $ukmItem->leader?->name ?? 'Belum ada perwakilan' }})
@@ -425,7 +425,7 @@
                         <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">1 Mahasiswa / UKM</span>
                     </div>
                     <select name="ukm_id" id="edit-user-ukm" class="w-full text-xs p-2.5 rounded-xl border border-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
-                        <option value="">-- Tidak Ditugaskan ke UKM Manapun --</option>
+                        <option value="">Tidak Ditugaskan ke UKM Manapun</option>
                         @foreach($ukms as $ukmItem)
                             <option value="{{ $ukmItem->id }}">
                                 {{ $ukmItem->name }} (Saat ini: {{ $ukmItem->leader?->name ?? 'Belum ada' }})

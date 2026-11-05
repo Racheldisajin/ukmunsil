@@ -270,7 +270,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Periode Kepengurusan</label>
                     <select name="period_id" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                        <option value="">-- Tanpa Periode Tertentu --</option>
+                        <option value="">Tanpa Periode Tertentu</option>
                         @foreach($periods as $p)
                             <option value="{{ $p->id }}">{{ $p->name }} {{ $p->is_active ? '(Aktif)' : '' }}</option>
                         @endforeach
@@ -288,7 +288,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Periode Kepengurusan</label>
                     <select name="period_id" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                        <option value="">-- Tanpa Periode Tertentu --</option>
+                        <option value="">Tanpa Periode Tertentu</option>
                         @foreach($periods as $p)
                             <option value="{{ $p->id }}">{{ $p->name }} {{ $p->is_active ? '(Aktif)' : '' }}</option>
                         @endforeach
@@ -442,7 +442,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Periode Kepengurusan</label>
                     <select name="period_id" id="edit-act-period" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                        <option value="">-- Tanpa Periode Tertentu --</option>
+                        <option value="">Tanpa Periode Tertentu</option>
                         @foreach($periods as $p)
                             <option value="{{ $p->id }}">{{ $p->name }} {{ $p->is_active ? '(Aktif)' : '' }}</option>
                         @endforeach
@@ -460,7 +460,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Periode Kepengurusan</label>
                     <select name="period_id" id="edit-act-period" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                        <option value="">-- Tanpa Periode Tertentu --</option>
+                        <option value="">Tanpa Periode Tertentu</option>
                         @foreach($periods as $p)
                             <option value="{{ $p->id }}">{{ $p->name }}</option>
                         @endforeach

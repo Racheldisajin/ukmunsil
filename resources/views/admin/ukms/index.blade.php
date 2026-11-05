@@ -61,14 +61,14 @@
         <!-- Search & Filter -->
         <form action="{{ route('admin.ukms.index') }}" method="GET" class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
             <select name="category_id" onchange="this.form.submit()" class="text-xs p-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="">-- Semua Kategori --</option>
+                <option value="">Semua Kategori</option>
                 @foreach($categories as $cat)
                     <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                 @endforeach
             </select>
 
             <select name="status" onchange="this.form.submit()" class="text-xs p-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="">-- Semua Status --</option>
+                <option value="">Semua Status</option>
                 <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Dipublikasikan (Aktif)</option>
                 <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Non-Aktif / Dibekukan</option>
                 <option value="approved_by_lecturer" {{ request('status') === 'approved_by_lecturer' ? 'selected' : '' }}>Menunggu Validasi Admin</option>

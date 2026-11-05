@@ -132,7 +132,7 @@
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Pilih UKM</label>
                     <select name="ukm_id" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs bg-white">
-                        <option value="">-- Semua UKM ({{ $ukms->count() }}) --</option>
+                        <option value="">Semua UKM ({{ $ukms->count() }})</option>
                         @foreach($ukms as $u)
                             <option value="{{ $u->id }}" {{ request('ukm_id') == $u->id ? 'selected' : '' }}>
                                 {{ $u->name }}
@@ -145,7 +145,7 @@
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Kategori Proker</label>
                     <select name="category" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs bg-white">
-                        <option value="">-- Semua Kategori --</option>
+                        <option value="">Semua Kategori</option>
                         @foreach($categories as $catKey => $catLabel)
                             <option value="{{ $catKey }}" {{ request('category') == $catKey ? 'selected' : '' }}>
                                 {{ $catLabel }}
@@ -158,7 +158,7 @@
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Status Dokumentasi</label>
                     <select name="has_photos" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs bg-white">
-                        <option value="">-- Semua Status Foto --</option>
+                        <option value="">Semua Status Foto</option>
                         <option value="yes" {{ request('has_photos') === 'yes' ? 'selected' : '' }}>Ada Dokumentasi Foto</option>
                         <option value="no" {{ request('has_photos') === 'no' ? 'selected' : '' }}>Belum Ada Foto</option>
                     </select>

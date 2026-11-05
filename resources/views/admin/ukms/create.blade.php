@@ -27,7 +27,7 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Kategori UKM</label>
                 <select name="category_id" required class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                    <option value="">-- Pilih Kategori --</option>
+                    <option value="">Pilih Kategori</option>
                     @foreach($categories as $cat)
                         <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                     @endforeach
@@ -57,7 +57,7 @@
                     </span>
                 </div>
                 <select name="leader_id" class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                    <option value="">-- Tetapkan Nanti --</option>
+                    <option value="">Tetapkan Nanti</option>
                     @foreach($students as $mhs)
                         @php
                             $ledUkm = $mhs->ukmAsLeader ? $mhs->ukmAsLeader->name : null;

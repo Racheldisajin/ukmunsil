@@ -45,7 +45,7 @@
                 </label>
                 <select name="facility_id" id="facility_id" required
                         class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                    <option value="">-- Pilih Salah Satu Fasilitas --</option>
+                    <option value="">Pilih Salah Satu Fasilitas</option>
                     @foreach($facilities as $f)
                         <option value="{{ $f->id }}"
                                 {{ (old('facility_id', $selectedFacilityId) == $f->id) ? 'selected' : '' }}
@@ -67,7 +67,7 @@
                 </label>
                 <select name="activity_id"
                         class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                    <option value="">-- Tidak Ditautkan ke Proker Tertentu --</option>
+                    <option value="">Tidak Ditautkan ke Proker Tertentu</option>
                     @foreach($activities as $act)
                         <option value="{{ $act->id }}" {{ old('activity_id') == $act->id ? 'selected' : '' }}>
                             {{ $act->title }} ({{ $act->event_date?->format('d/m/Y') ?? 'Belum ada tanggal' }})

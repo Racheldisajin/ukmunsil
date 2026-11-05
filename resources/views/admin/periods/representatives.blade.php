@@ -118,7 +118,7 @@
             <div class="min-w-[180px]">
                 <select name="category_id" onchange="this.form.submit()"
                         class="w-full text-xs py-2.5 px-3 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <option value="">-- Semua Kategori UKM --</option>
+                    <option value="">Semua Kategori UKM</option>
                     @foreach($categories as $cat)
                         <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>
                             {{ $cat->name }}
@@ -320,7 +320,7 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Pilih UKM</label>
                 <select name="ukm_id" required class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                    <option value="">-- Pilih UKM yang Belum Terdata --</option>
+                    <option value="">Pilih UKM yang Belum Terdata</option>
                     @foreach($availableUkms as $availUkm)
                         <option value="{{ $availUkm->id }}">{{ $availUkm->name }} ({{ $availUkm->category->name }})</option>
                     @endforeach

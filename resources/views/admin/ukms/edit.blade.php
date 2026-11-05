@@ -63,7 +63,7 @@
                     </span>
                 </div>
                 <select name="leader_id" class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                    <option value="">-- Tanpa Perwakilan Aktif --</option>
+                    <option value="">Tanpa Perwakilan Aktif</option>
                     @foreach($students as $mhs)
                         @php
                             $isCurrent = old('leader_id', $ukm->leader_id) == $mhs->id;

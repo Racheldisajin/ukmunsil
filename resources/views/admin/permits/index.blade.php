@@ -107,7 +107,7 @@
             <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Penyelenggara</label>
                 <select name="organizer_filter" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-emerald-600 font-semibold text-slate-700">
-                    <option value="">-- Semua Entitas --</option>
+                    <option value="">Semua Entitas</option>
                     <option value="ukm" {{ request('organizer_filter') === 'ukm' ? 'selected' : '' }}>UKM Terdaftar</option>
                     <option value="non_ukm" {{ request('organizer_filter') === 'non_ukm' ? 'selected' : '' }}>Non-UKM / Manual</option>
                 </select>
@@ -116,7 +116,7 @@
             <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Pilih UKM</label>
                 <select name="ukm_id" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-emerald-600 font-semibold text-slate-700">
-                    <option value="">-- Semua UKM ({{ $ukms->count() }}) --</option>
+                    <option value="">Semua UKM ({{ $ukms->count() }})</option>
                     @foreach($ukms as $u)
                         <option value="{{ $u->id }}" {{ request('ukm_id') == $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
                     @endforeach
@@ -126,7 +126,7 @@
             <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Surat Balasan Dinas</label>
                 <select name="letter_status" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-emerald-600 font-semibold text-slate-700">
-                    <option value="">-- Semua Surat Balasan --</option>
+                    <option value="">Semua Surat Balasan</option>
                     <option value="sent" {{ request('letter_status') === 'sent' ? 'selected' : '' }}>Sudah Terbit (Terkirim)</option>
                     <option value="pending" {{ request('letter_status') === 'pending' ? 'selected' : '' }}>Belum Terbit (Perlu Dibuat)</option>
                 </select>

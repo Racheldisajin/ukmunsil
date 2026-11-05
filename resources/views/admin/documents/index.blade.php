@@ -82,7 +82,7 @@
         <form action="{{ route('admin.documents.index') }}" method="GET" class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             <!-- Filter UKM -->
             <select name="ukm_id" onchange="this.form.submit()" class="text-xs py-2 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="">-- Semua Ormawa UKM --</option>
+                <option value="">Semua Ormawa UKM</option>
                 @foreach($ukms as $u)
                     <option value="{{ $u->id }}" {{ request('ukm_id') == $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
                 @endforeach
@@ -90,7 +90,7 @@
 
             <!-- Filter Kategori Dokumen -->
             <select name="category" onchange="this.form.submit()" class="text-xs py-2 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="">-- Semua Jenis Dokumen --</option>
+                <option value="">Semua Jenis Dokumen</option>
                 @foreach($categories as $catKey => $catLabel)
                     <option value="{{ $catKey }}" {{ request('category') === $catKey ? 'selected' : '' }}>{{ $catLabel }}</option>
                 @endforeach
@@ -253,7 +253,7 @@
                     Organisasi Mahasiswa (UKM) <span class="text-rose-500">*</span>
                 </label>
                 <select name="ukm_id" required class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                    <option value="">-- Pilih UKM Terkait --</option>
+                    <option value="">Pilih UKM Terkait</option>
                     @foreach($ukms as $u)
                         <option value="{{ $u->id }}">{{ $u->name }}</option>
                     @endforeach
