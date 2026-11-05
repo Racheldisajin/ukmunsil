@@ -79,7 +79,7 @@
 
             <!-- Action Filter -->
             <div class="flex items-end gap-2">
-                <button type="submit" class="w-full py-2 px-3 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-black transition shadow-xs">
+                <button type="submit" class="w-full py-2 px-3 rounded-xl text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition shadow-2xs">
                     Terapkan Filter
                 </button>
                 @if($selectedCategory || $selectedUkmId)
