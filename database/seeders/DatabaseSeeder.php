@@ -1196,7 +1196,7 @@ class DatabaseSeeder extends Seeder
             'slug' => 'sound-system-portable-1000w',
             'type' => Facility::TYPE_EQUIPMENT,
             'category' => 'Audio Visual & Multimedia',
-            'location' => 'Gudang Sarpras Kemahasiswaan',
+            'location' => 'Gudang Logistik Kemahasiswaan',
             'capacity' => null,
             'description' => 'Paket sound system aktif portabel lengkap dengan 2 unit wireless microphone, stand speaker, kabel jack, dan bluetooth receiver.',
             'image' => 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=800&q=80',

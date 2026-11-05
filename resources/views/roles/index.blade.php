@@ -75,7 +75,7 @@
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Admin Kemahasiswaan</h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Pengelola master data UKM, penetapan status aktif/non-aktif, manajemen user, sarpras, dan publikasi profil.
+                                Pengelola master data UKM, penetapan status aktif/non-aktif, manajemen user, perizinan kegiatan (SIK), dan publikasi profil.
                             </p>
                         </div>
                         <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1 font-mono">
@@ -249,7 +249,7 @@
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Mahasiswa (Ketua UKM)</h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Penanggung jawab resmi UKM, pengaju proposal dana, pengelola open recruitment, sarpras, dan kas internal.
+                                Penanggung jawab resmi UKM, pengaju proposal dana, pengelola open recruitment, perizinan kegiatan (SIK), dan kas internal.
                             </p>
                         </div>
                         <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1 font-mono">

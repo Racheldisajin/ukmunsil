@@ -44,7 +44,7 @@
                     {{ $roleDetails['title'] ?? 'Administrator Kemahasiswaan' }}
                 </h1>
                 <p class="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                    {{ $roleDetails['permissions_summary'] ?? 'Mengelola pengawasan sistem ormawa, penetapan bantuan dana, peminjaman sarana prasarana, dan data master kampus.' }}
+                    {{ $roleDetails['permissions_summary'] ?? 'Mengelola pengawasan sistem ormawa, penetapan bantuan dana, perizinan kegiatan (SIK), dan data master kampus.' }}
                 </p>
             </div>
         </div>
@@ -78,8 +78,8 @@
                     Validasi UKM
                 </a>
             @elseif(auth()->user()->isOperator())
-                <a href="{{ route('admin.facilities.bookings') }}" class="px-4 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-1.5">
-                    <span>Tinjau Sarpras</span>
+                <a href="{{ route('admin.permits.index') }}" class="px-4 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-1.5">
+                    <span>Tinjau Izin SIK</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>
                 <a href="{{ route('admin.submissions.index') }}" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-200 transition">
@@ -191,9 +191,9 @@
 
         @elseif(auth()->user()->isOperator())
             <div class="bg-white rounded-3xl border border-cyan-300 p-5 sm:p-6 shadow-xs bg-cyan-50/30">
-                <span class="text-xs font-bold text-cyan-900 uppercase tracking-wider block">Peminjaman Sarpras Menunggu</span>
-                <div class="text-2xl sm:text-3xl font-black text-cyan-700 mt-1.5 tracking-tight">{{ $stats['pending_facilities'] }}</div>
-                <div class="text-xs text-cyan-700 mt-1 font-semibold">Butuh persetujuan teknis</div>
+                <span class="text-xs font-bold text-cyan-900 uppercase tracking-wider block">Permohonan Izin SIK</span>
+                <div class="text-2xl sm:text-3xl font-black text-cyan-700 mt-1.5 tracking-tight">{{ $stats['pending_permits'] }}</div>
+                <div class="text-xs text-cyan-700 mt-1 font-semibold">Menunggu tinjauan operator</div>
             </div>
 
             <div class="bg-white rounded-3xl border border-emerald-300 p-5 sm:p-6 shadow-xs bg-emerald-50/30">
@@ -209,9 +209,9 @@
             </div>
 
             <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Sarpras Kampus</span>
-                <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5 tracking-tight">{{ \App\Models\Facility::count() }}</div>
-                <div class="text-xs text-slate-500 mt-1 font-medium">Ruangan & Gedung terdaftar</div>
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Izin SIK Terbit</span>
+                <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5 tracking-tight">{{ $stats['approved_permits'] }}</div>
+                <div class="text-xs text-slate-500 mt-1 font-medium">Kegiatan internal &amp; eksternal</div>
             </div>
 
         @else
@@ -235,8 +235,8 @@
             </div>
 
             <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Peminjaman Sarpras</span>
-                <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5 tracking-tight">{{ $stats['pending_facilities'] }}</div>
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Permohonan Izin SIK</span>
+                <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5 tracking-tight">{{ $stats['pending_permits'] }}</div>
                 <div class="text-xs text-slate-500 mt-1 font-medium">Menunggu persetujuan</div>
             </div>
         @endif
@@ -570,18 +570,18 @@
         </div>
 
     @elseif(auth()->user()->isOperator())
-        <!-- OPERATOR: Antrean Permohonan Peminjaman Sarpras Kampus -->
+        <!-- OPERATOR: Antrean Permohonan Surat Izin Kegiatan (SIK) Ormawa -->
         <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
             <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-100 text-cyan-800 border border-cyan-200 uppercase tracking-wider">
-                        Operasional Sarana &amp; Prasarana Kampus
+                        Operasional Perizinan Kegiatan Kampus
                     </span>
-                    <h3 class="text-base font-bold text-slate-900 mt-1">Permohonan Peminjaman Sarpras Ormawa</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Pengajuan pemakaian gedung, aula, dan perlengkapan kampus oleh UKM yang membutuhkan tinjauan teknis.</p>
+                    <h3 class="text-base font-bold text-slate-900 mt-1">Permohonan Surat Izin Kegiatan (SIK) Ormawa</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Pengajuan izin kegiatan internal &amp; eksternal kampus oleh UKM yang membutuhkan verifikasi teknis dan penerbitan SIK.</p>
                 </div>
-                <a href="{{ route('admin.facilities.bookings') }}" class="text-xs font-bold text-cyan-800 hover:text-cyan-950 transition">
-                    Kelola Seluruh Peminjaman &rarr;
+                <a href="{{ route('admin.permits.index') }}" class="text-xs font-bold text-cyan-800 hover:text-cyan-950 transition">
+                    Kelola Seluruh Izin SIK &rarr;
                 </a>
             </div>
 
@@ -589,37 +589,41 @@
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200/80">
                         <tr>
-                            <th class="py-3.5 px-6">UKM Peminjam</th>
-                            <th class="py-3.5 px-4">Sarana / Fasilitas</th>
-                            <th class="py-3.5 px-4">Jadwal &amp; Keperluan</th>
+                            <th class="py-3.5 px-6">UKM Pemohon</th>
+                            <th class="py-3.5 px-4">Nama Kegiatan &amp; Tipe</th>
+                            <th class="py-3.5 px-4">Waktu &amp; Lokasi</th>
                             <th class="py-3.5 px-4">Status</th>
                             <th class="py-3.5 px-6 text-right">Tindakan</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-slate-700 font-medium">
-                        @forelse($pendingFacilityBookings as $booking)
+                        @forelse($pendingPermits as $permit)
                             <tr class="hover:bg-slate-50/70 transition">
                                 <td class="py-4 px-6">
-                                    <p class="font-bold text-slate-900 text-xs">{{ $booking->ukm->name }}</p>
-                                    <p class="text-[11px] text-slate-500">Pemohon: {{ $booking->user->name ?? '-' }}</p>
+                                    <p class="font-bold text-slate-900 text-xs">{{ $permit->ukm->name }}</p>
+                                    <p class="text-[11px] text-slate-500">Pemohon: {{ $permit->user->name ?? '-' }}</p>
                                 </td>
                                 <td class="py-4 px-4 font-semibold text-slate-800">
-                                    {{ $booking->facility->name }}
-                                    <span class="block text-[11px] text-slate-500 font-normal">{{ $booking->facility->location ?? '-' }}</span>
+                                    {{ $permit->title }}
+                                    <span class="block text-[11px] text-slate-500 font-normal mt-0.5">
+                                        <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold {{ $permit->isInternal() ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
+                                            {{ $permit->isInternal() ? 'Internal Kampus' : 'Eksternal Kampus' }}
+                                        </span>
+                                    </span>
                                 </td>
                                 <td class="py-4 px-4 text-slate-600">
-                                    <span class="font-bold text-slate-800 block">{{ $booking->start_time ? $booking->start_time->format('d M Y, H:i') : '-' }}</span>
-                                    <span class="text-[11px] text-slate-500 italic truncate block max-w-xs">{{ $booking->purpose ?? '-' }}</span>
+                                    <span class="font-bold text-slate-800 block">{{ $permit->start_date ? $permit->start_date->format('d M Y') : '-' }}</span>
+                                    <span class="text-[11px] text-slate-500 italic truncate block max-w-xs">{{ $permit->location ?? '-' }}</span>
                                 </td>
                                 <td class="py-4 px-4 whitespace-nowrap">
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300">
-                                        Menunggu Persetujuan
+                                        Menunggu Tinjauan
                                     </span>
                                 </td>
                                 <td class="py-4 px-6 text-right whitespace-nowrap">
-                                    <a href="{{ route('admin.facilities.bookings') }}"
+                                    <a href="{{ route('admin.permits.show', $permit) }}"
                                        class="px-3.5 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-1.5">
-                                        <span>Tinjau Sarpras</span>
+                                        <span>Tinjau SIK</span>
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                     </a>
                                 </td>
@@ -627,7 +631,7 @@
                         @empty
                             <tr>
                                 <td colspan="5" class="py-10 text-center text-slate-400 italic">
-                                    Tidak ada peminjaman sarana prasarana yang menunggu persetujuan saat ini.
+                                    Tidak ada permohonan izin kegiatan (SIK) yang menunggu persetujuan saat ini.
                                 </td>
                             </tr>
                         @endforelse

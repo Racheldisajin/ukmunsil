@@ -696,7 +696,7 @@ class User extends Authenticatable
                     'position' => 'Operator Data & Pagu Kemahasiswaan',
                     'badge_classes' => 'bg-cyan-100 text-cyan-900 border-cyan-300',
                     'dot_class' => 'bg-cyan-600',
-                    'permissions_summary' => 'Verifikasi Usulan Baru, Rasionalisasi Pagu Anggaran, Sarpras Kampus, dan Master Kategori/Periode',
+                    'permissions_summary' => 'Verifikasi Usulan Baru, Rasionalisasi Pagu Anggaran, Perizinan Kegiatan (SIK), dan Master Kategori/Periode',
                 ],
                 self::ROLE_ADMIN => [
                     'title' => 'Administrator Sistem Kemahasiswaan',
