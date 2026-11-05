@@ -523,23 +523,28 @@
 
                 <!-- The Formal White Letter Sheet (Format Kertas A4: 210mm x 297mm) -->
                 <div class="bg-white rounded-lg shadow-xl border border-slate-300 text-black relative mx-auto"
-                     style="font-family: 'Times New Roman', Times, serif; font-size: 11pt; line-height: 1.25; width: 100%; max-width: 794px; min-height: 1123px; height: 1123px; padding: 56px 75px 45px 75px; box-sizing: border-box; overflow: hidden; position: relative;">
+                     style="font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.25; width: 100%; max-width: 794px; min-height: 1123px; height: 1123px; padding: 15mm 20mm 20mm 20mm; box-sizing: border-box; overflow: hidden; position: relative;">
 
-                    <!-- Kop Surat Resmi (Format Template UNSIL) -->
-                    <div class="flex items-center justify-center gap-4 pb-2 border-b-2 border-black mb-3.5 text-center">
+                    <!-- Kop Surat Resmi (Sesuai Spesifikasi Teknis) -->
+                    <div style="position: relative; width: 100%; margin-bottom: 12px;">
+                        <!-- Logo di sisi kiri, ukuran 3 × 3 cm (rasio dikunci), rata margin kiri, ±0.13 cm di bawah awal paragraf pertama -->
                         <img src="{{ asset('images/logo-unsil.png') }}"
                              alt="Logo UNSIL"
-                             onerror="this.src='https://upload.wikimedia.org/wikipedia/id/8/87/Logo_Universitas_Siliwangi.png'"
-                             class="w-16 h-16 object-contain shrink-0">
-                        <div class="text-center">
-                            <h3 class="text-[10pt] font-bold uppercase" style="margin: 0; line-height: 1.2;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,<br>DAN TEKNOLOGI</h3>
-                            <h2 class="text-[12pt] font-bold uppercase tracking-wider" style="margin: 2px 0 1px; line-height: 1.2;">UNIVERSITAS SILIWANGI</h2>
-                            <p class="text-[7.5pt] text-slate-800" style="margin: 0; line-height: 1.25;">
-                                Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115<br>
-                                Jalan Mugarsari Kecamatan Tamansari 46146<br>
-                                Telepon (0265) 330634, 333092 Faksimil (0265) 325812<br>
-                                Laman: www.unsil.ac.id Posel: info@unsil.ac.id
-                            </p>
+                             onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/2/29/Logo_Universitas_Siliwangi.png'"
+                             style="position: absolute; left: 0; top: 1.3mm; width: 30mm; height: 30mm; object-fit: contain; pointer-events: none; z-index: 10;">
+                        <!-- Teks Kop: font Times New Roman, warna hitam, rata tengah (center), indent kiri 1,75 cm -->
+                        <div style="margin-left: 17.5mm; text-align: center; color: #000000; font-family: 'Times New Roman', Times, serif; letter-spacing: normal;">
+                            <p style="margin: 0; padding: 0; font-size: 16pt; font-weight: normal; line-height: 1.15;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,</p>
+                            <p style="margin: 0; padding: 0; font-size: 16pt; font-weight: normal; line-height: 1.15;">DAN TEKNOLOGI</p>
+                            <p style="margin: 0; padding: 0; font-size: 14pt; font-weight: bold; line-height: 1.15;">UNIVERSITAS SILIWANGI</p>
+                            <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115</p>
+                            <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Jalan Mugarsari Kecamatan Tamansari 46146</p>
+                            <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Telepon (0265) 330634, 333092 Faksimile (0265) 325812</p>
+                            <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Laman: <a href="http://www.unsil.ac.id" style="color: #000000; text-decoration: none;">www.unsil.ac.id</a> Posel: <a href="mailto:info@unsil.ac.id" style="color: #000000; text-decoration: none;">info@unsil.ac.id</a></p>
+                        </div>
+                        <!-- Garis Pemisah Kop: Panjang 17 cm, tebal 2.75 pt solid, 5 pt di bawah baris ke-7 -->
+                        <div style="margin: 0; padding-top: 5pt; width: 100%;">
+                            <div style="width: 100%; border-bottom: 2.75pt solid #000000; height: 0; margin: 0;"></div>
                         </div>
                     </div>
 

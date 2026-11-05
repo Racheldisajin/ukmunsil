@@ -69,7 +69,7 @@
             background: #f8fafc;
         }
 
-        /* True A4 Paper Dimension (210mm x 297mm, Margins: Top/Bottom 15mm, Left/Right 20mm) */
+        /* True A4 Paper Dimension (210mm x 297mm, Margins: Top 15mm, Bottom 20mm, Left 20mm, Right 20mm) */
         .page {
             width: 210mm;
             height: 297mm;
@@ -77,7 +77,7 @@
             max-height: 297mm;
             margin: 0 auto;
             background: #ffffff;
-            padding: 15mm 20mm 15mm 20mm;
+            padding: 15mm 20mm 20mm 20mm;
             border: 1px solid #e2e8f0;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             position: relative;
@@ -87,45 +87,75 @@
             line-height: 1.25;
         }
 
-        /* Kop Surat Resmi Universitas */
-        .kop {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 16px;
-            padding-bottom: 6px;
-            border-bottom: 2.5px solid #000000;
-            margin-bottom: 14px;
-            text-align: center;
+        /* Kop Surat Resmi Universitas (Sesuai Spesifikasi Teknis) */
+        .kop-container {
+            position: relative;
+            width: 170mm; /* Selebar area teks 17 cm */
+            margin-bottom: 12px;
         }
 
         .kop-logo {
-            width: 70px;
-            height: 70px;
+            position: absolute;
+            left: 0; /* Rata margin kiri (offset ≈ 0 cm) */
+            top: 1.3mm; /* ±0,13 cm di bawah awal paragraf pertama */
+            width: 30mm; /* 3 × 3 cm (rasio dikunci) */
+            height: 30mm;
             object-fit: contain;
-            flex-shrink: 0;
+            pointer-events: none;
+            z-index: 10;
         }
 
-        .kop-text h3 {
-            font-size: 12pt;
-            font-weight: bold;
-            text-transform: uppercase;
-            line-height: 1.2;
+        .kop-content {
+            margin-left: 17.5mm; /* Indent kiri 1,75 cm agar tidak tertimpa logo */
+            text-align: center; /* Rata tengah (center) */
+            color: #000000;
+            font-family: "Times New Roman", Times, serif;
+            letter-spacing: normal;
+        }
+
+        .kop-p {
             margin: 0;
+            padding: 0;
+            line-height: 1.15; /* Spasi Single */
+            font-family: "Times New Roman", Times, serif;
+            color: #000000;
         }
 
-        .kop-text h1 {
+        .kop-line-1,
+        .kop-line-2 {
+            font-size: 16pt;
+            font-weight: normal;
+        }
+
+        .kop-line-3 {
             font-size: 14pt;
             font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            line-height: 1.2;
-            margin: 2px 0 1px;
         }
 
-        .kop-text p {
-            font-size: 8.5pt;
-            line-height: 1.25;
+        .kop-line-4,
+        .kop-line-5,
+        .kop-line-6,
+        .kop-line-7 {
+            font-size: 12pt;
+            font-weight: normal;
+        }
+
+        .kop-line-7 a {
+            color: #000000;
+            text-decoration: none;
+        }
+
+        /* Garis Pemisah Kop: Panjang 17 cm, tebal 2.75 pt solid, 5 pt di bawah baris ke-7 */
+        .kop-divider-p {
+            margin: 0;
+            padding-top: 5pt;
+            width: 170mm;
+        }
+
+        .kop-divider-line {
+            width: 170mm;
+            border-bottom: 2.75pt solid #000000;
+            height: 0;
             margin: 0;
         }
 
@@ -291,7 +321,7 @@
                 max-height: 297mm !important;
                 border: none !important;
                 box-shadow: none !important;
-                padding: 15mm 20mm !important;
+                padding: 15mm 20mm 20mm 20mm !important;
                 margin: 0 !important;
                 overflow: hidden !important;
                 page-break-after: avoid !important;
@@ -327,17 +357,21 @@
     </div>
 
     <div class="page">
-        <!-- Kop Surat Resmi (Sesuai Format Fisik Template UNSIL) -->
-        <div class="kop">
+        <!-- Kop Surat Resmi (Sesuai Spesifikasi Teknis) -->
+        <div class="kop-container">
             <img src="{{ asset('images/logo-unsil.png') }}" alt="Logo Universitas Siliwangi" class="kop-logo"
                  onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/2/29/Logo_Universitas_Siliwangi.png'">
-            <div class="kop-text">
-                <h3>KEMENTERIAN PENDIDIKAN TINGGI, SAINS,<br>DAN TEKNOLOGI</h3>
-                <h1>UNIVERSITAS SILIWANGI</h1>
-                <p>Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115</p>
-                <p>Jalan Mugarsari Kecamatan Tamansari 46146</p>
-                <p>Telepon (0265) 330634, 333092 Faksimil (0265) 325812</p>
-                <p>Laman: www.unsil.ac.id Posel: info@unsil.ac.id</p>
+            <div class="kop-content">
+                <p class="kop-p kop-line-1">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,</p>
+                <p class="kop-p kop-line-2">DAN TEKNOLOGI</p>
+                <p class="kop-p kop-line-3">UNIVERSITAS SILIWANGI</p>
+                <p class="kop-p kop-line-4">Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115</p>
+                <p class="kop-p kop-line-5">Jalan Mugarsari Kecamatan Tamansari 46146</p>
+                <p class="kop-p kop-line-6">Telepon (0265) 330634, 333092 Faksimile (0265) 325812</p>
+                <p class="kop-p kop-line-7">Laman: <a href="http://www.unsil.ac.id">www.unsil.ac.id</a> Posel: <a href="mailto:info@unsil.ac.id">info@unsil.ac.id</a></p>
+            </div>
+            <div class="kop-divider-p">
+                <div class="kop-divider-line"></div>
             </div>
         </div>
 

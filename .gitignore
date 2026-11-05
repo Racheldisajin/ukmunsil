@@ -26,5 +26,8 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 *.docx
+!resources/templates/Format_Surat_Izin_Kegiatan.docx
 ~$*
+__pycache__/
+*.pyc
 scripts/generate_report_docx.py

@@ -223,11 +223,20 @@ class SikDocxExportTest extends TestCase
         $this->assertNotFalse($zip->locateName('word/media/image1.png'), 'Unsil logo must exist in docx media');
         $this->assertNotFalse($zip->locateName('word/media/image2.jpeg'), 'BLU logo must exist in docx media');
 
+        $headerXml = $zip->getFromName('word/header1.xml');
+        $this->assertStringContainsString('Faksimile', $headerXml, 'Header must use Faksimile spelling');
+        $this->assertStringContainsString('1080000', $headerXml, 'Header logo must have 3x3 cm extent (1080000 EMU)');
+        $this->assertStringContainsString('6120000', $headerXml, 'Divider line must have 17 cm length (6120000 EMU)');
+        $this->assertStringContainsString('34925', $headerXml, 'Divider line must be 2.75 pt thickness (34925 EMU)');
+        $this->assertStringContainsString('left="992"', $headerXml, 'Kop text must have 1.75 cm left indent (992 twips)');
+
         $docXml = $zip->getFromName('word/document.xml');
         $this->assertStringContainsString('0123/UN58/KM.01.00/2026', $docXml);
         $this->assertStringContainsString('Sosialisasi dan Aktivasi Layanan BSI', $docXml);
         $this->assertStringContainsString('Nurul Hiron', $docXml);
         $this->assertStringContainsString('197508192021211003', $docXml);
+        $this->assertStringContainsString('bottom="1134"', $docXml, 'Document bottom margin must be 2 cm (1134 twips)');
+        $this->assertStringContainsString('header="709"', $docXml, 'Header distance must be 1.25 cm (709 twips)');
 
         $zip->close();
         @unlink($generatedPath);
