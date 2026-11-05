@@ -14,14 +14,18 @@ const INDONESIAN_MONTHS = [
     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
 ];
 
-function formatDateId(dateStr, mode = 'full') {
+function formatDateId(dateStr, mode = 'dmy') {
     if (!dateStr) return '';
     try {
         const d = new Date(dateStr);
         if (isNaN(d.getTime())) return dateStr;
+        const day = String(d.getDate()).padStart(2, '0');
+        const monthNum = String(d.getMonth() + 1).padStart(2, '0');
         const monthName = INDONESIAN_MONTHS[d.getMonth()];
         if (mode === 'month_year') {
             return `${monthName} ${d.getFullYear()}`;
+        } else if (mode === 'dmy' || mode === 'dmy_slash' || mode === 'slash') {
+            return `${day}/${monthNum}/${d.getFullYear()}`;
         }
         return `${d.getDate()} ${monthName} ${d.getFullYear()}`;
     } catch (e) {
@@ -87,7 +91,7 @@ function main() {
     const tahun = data.tahun || new Date().getFullYear();
     const nomorDisplay = nomorUrut ? nomorUrut.padStart(4, '0') : '          ';
 
-    const dateMode = data.date_mode || 'month_year';
+    const dateMode = data.date_mode || 'dmy';
     const tanggalSurat = data.tanggal_surat_formatted || formatDateId(data.tanggal_surat, dateMode);
 
     const hariTanggal = data.hari_tanggal || formatScheduleDayDate(data.tanggal_mulai, data.tanggal_selesai);

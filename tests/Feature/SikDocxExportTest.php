@@ -246,4 +246,41 @@ class SikDocxExportTest extends TestCase
         $zip->close();
         @unlink($generatedPath);
     }
+
+    public function test_docx_generation_defaults_to_dmy_date_format(): void
+    {
+        $service = new SikDocxService;
+        $outputPath = storage_path('app/templates/test_unit_dmy.docx');
+
+        $payload = [
+            'nomor_urut' => '0555',
+            'tahun' => '2026',
+            'tanggal_surat' => '2026-09-20',
+            // date_mode omitted to verify default 'dmy'
+            'lampiran' => '-',
+            'perihal' => 'Izin Kegiatan',
+            'penerima' => 'Ketua Umum UKM',
+            'instansi_penerima' => 'di Universitas Siliwangi',
+            'no_surat_pemohon' => '001/A/2026',
+            'nama_kegiatan' => 'Seminar Mahasiswa',
+            'tanggal_mulai' => '2026-09-20',
+            'tanggal_selesai' => '2026-09-20',
+            'waktu' => '08.00 WIB s.d Selesai',
+            'tempat' => 'Aula Rektorat',
+            'pendanaan' => 'non_dipa',
+            'jabatan_pejabat' => 'Wakil Rektor Bidang Kemahasiswaan dan Alumni',
+            'nama_pejabat' => 'Nurul Hiron',
+            'nip_pejabat' => '197508192021211003',
+        ];
+
+        $generatedPath = $service->generateDocx($payload, $outputPath);
+        $this->assertFileExists($generatedPath);
+
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($generatedPath));
+        $docXml = $zip->getFromName('word/document.xml');
+        $this->assertStringContainsString('20/09/2026', $docXml);
+        $zip->close();
+        @unlink($generatedPath);
+    }
 }

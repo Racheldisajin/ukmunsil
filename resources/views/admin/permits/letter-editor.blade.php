@@ -38,7 +38,7 @@
                 <span>Unduh .docx</span>
             </button>
 
-            <a href="{{ route('admin.permits.letter.print', $permit->id) }}" target="_blank"
+            <a :href="'{{ route('admin.permits.letter.print', $permit->id) }}?date_mode=' + dateMode" target="_blank"
                class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
                 <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                 <span>Pratinjau / Cetak</span>
@@ -198,7 +198,7 @@
                 </div>
             </div>
             <div class="shrink-0">
-                <a href="{{ route('admin.permits.letter.print', $permit->id) }}" target="_blank"
+                <a :href="'{{ route('admin.permits.letter.print', $permit->id) }}?date_mode=' + dateMode" target="_blank"
                    class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
                     <span>Cetak Lembar Resmi</span>
                 </a>
@@ -234,6 +234,7 @@
             <form id="letterForm" method="POST" action="{{ route('admin.permits.letter.update', $permit->id) }}" class="space-y-4">
                 @csrf
                 <input type="hidden" name="_method" id="formMethod" value="PUT">
+                <input type="hidden" name="date_mode" :value="dateMode">
 
                 <!-- Meta Surat Card -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
@@ -274,16 +275,20 @@
                             </div>
                         </div>
 
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                            <span class="text-[11px] font-semibold text-slate-600">Tampilan Tanggal Surat:</span>
+                        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold text-slate-600">Format Tanggal:</span>
                             <div class="flex items-center gap-3">
                                 <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-700 font-medium">
-                                    <input type="radio" value="month_year" x-model="dateMode" class="text-emerald-600">
-                                    <span>Bulan &amp; Tahun (Template)</span>
+                                    <input type="radio" value="dmy" x-model="dateMode" class="text-emerald-600">
+                                    <span>d/m/y</span>
                                 </label>
                                 <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-700 font-medium">
                                     <input type="radio" value="full" x-model="dateMode" class="text-emerald-600">
                                     <span>Tanggal Lengkap</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-700 font-medium">
+                                    <input type="radio" value="month_year" x-model="dateMode" class="text-emerald-600">
+                                    <span>Bulan &amp; Tahun</span>
                                 </label>
                             </div>
                         </div>
@@ -697,7 +702,7 @@ function letterEditorData() {
     return {
         letterNumber: @json($permit->letter_number ?: \App\Models\ActivityPermit::generateOfficialLetterNumber()),
         letterDate: @json($permit->letter_date ? $permit->letter_date->format('Y-m-d') : now()->format('Y-m-d')),
-        dateMode: 'month_year',
+        dateMode: 'dmy',
         letterAttachment: @json($permit->letter_attachment ?: '-'),
         letterSubject: @json($permit->letter_subject ?: 'Izin Kegiatan'),
         letterRecipient: @json($permit->letter_recipient ?: $permit->getDefaultRecipient()),
@@ -718,8 +723,13 @@ function letterEditorData() {
             if (!this.letterDate) return '';
             try {
                 const d = new Date(this.letterDate);
+                const day = String(d.getDate()).padStart(2, '0');
+                const monthNum = String(d.getMonth() + 1).padStart(2, '0');
                 const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-                if (this.dateMode === 'month_year') {
+
+                if (this.dateMode === 'dmy') {
+                    return `${day}/${monthNum}/${d.getFullYear()}`;
+                } else if (this.dateMode === 'month_year') {
                     return `${months[d.getMonth()]} ${d.getFullYear()}`;
                 }
                 return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;

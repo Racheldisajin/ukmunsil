@@ -398,7 +398,13 @@
             </div>
             <div class="meta-right">
                 <p>
-                    {{ $permit->letter_date ? $permit->letter_date->translatedFormat('d F Y') : now()->translatedFormat('d F Y') }}
+                    @if(request('date_mode') === 'month_year')
+                        {{ $permit->letter_date ? $permit->letter_date->translatedFormat('F Y') : now()->translatedFormat('F Y') }}
+                    @elseif(request('date_mode') === 'full')
+                        {{ $permit->letter_date ? $permit->letter_date->translatedFormat('d F Y') : now()->translatedFormat('d F Y') }}
+                    @else
+                        {{ $permit->letter_date ? $permit->letter_date->format('d/m/Y') : now()->format('d/m/Y') }}
+                    @endif
                 </p>
             </div>
         </div>
