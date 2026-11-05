@@ -107,129 +107,137 @@
     <!-- Top KPI Stats Row (Role-Tailored) -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
         @if(auth()->user()->isBendahara())
-            <div class="bg-white rounded-3xl border border-blue-200 p-6 shadow-xs bg-blue-50/20">
-                <span class="text-xs font-bold text-blue-900 uppercase tracking-wider block">Dana Bantuan Cair</span>
-                <div class="text-2xl sm:text-3xl font-black text-blue-950 mt-2">Rp {{ number_format($stats['total_disbursed'], 0, ',', '.') }}</div>
-                <div class="text-xs text-blue-700 mt-1 font-semibold">Tersalurkan ke UKM</div>
+            <div class="bg-white rounded-3xl border border-blue-200 p-5 sm:p-6 shadow-xs bg-blue-50/20">
+                <span class="text-[11px] font-bold text-blue-900 uppercase tracking-wider block">Dana Bantuan Cair</span>
+                <div class="text-lg sm:text-xl font-black text-blue-950 mt-1.5 whitespace-nowrap tracking-tight">
+                    <span class="text-xs sm:text-sm font-bold text-blue-700/80 mr-1">Rp</span>{{ number_format($stats['total_disbursed'], 0, ',', '.') }}
+                </div>
+                <div class="text-[11px] text-blue-700 mt-1 font-medium">Tersalurkan ke UKM</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-amber-300 p-6 shadow-xs bg-amber-50/30">
-                <span class="text-xs font-bold text-amber-800 uppercase tracking-wider block">Kuitansi LPJ Menunggu Audit</span>
-                <div class="text-3xl font-extrabold text-amber-700 mt-2">{{ $stats['pending_receipts'] }}</div>
-                <div class="text-xs text-amber-700 mt-1 font-semibold">Menunggu verifikasi bendahara</div>
+            <div class="bg-white rounded-3xl border border-amber-300 p-5 sm:p-6 shadow-xs bg-amber-50/30">
+                <span class="text-[11px] font-bold text-amber-800 uppercase tracking-wider block">Kuitansi LPJ Menunggu Audit</span>
+                <div class="text-xl sm:text-2xl font-black text-amber-700 mt-1.5 tracking-tight">{{ $stats['pending_receipts'] }}</div>
+                <div class="text-[11px] text-amber-700 mt-1 font-medium">Menunggu verifikasi bendahara</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-emerald-200 p-6 shadow-xs bg-emerald-50/20">
-                <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider block">Kuitansi Terverifikasi</span>
-                <div class="text-2xl sm:text-3xl font-black text-emerald-700 mt-2">Rp {{ number_format($stats['total_verified_receipts'], 0, ',', '.') }}</div>
-                <div class="text-xs text-emerald-700 mt-1 font-semibold">Kuitansi valid tersimpan</div>
+            <div class="bg-white rounded-3xl border border-emerald-200 p-5 sm:p-6 shadow-xs bg-emerald-50/20">
+                <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">Kuitansi Terverifikasi</span>
+                <div class="text-lg sm:text-xl font-black text-emerald-700 mt-1.5 whitespace-nowrap tracking-tight">
+                    <span class="text-xs sm:text-sm font-bold text-emerald-600/80 mr-1">Rp</span>{{ number_format($stats['total_verified_receipts'], 0, ',', '.') }}
+                </div>
+                <div class="text-[11px] text-emerald-700 mt-1 font-medium">Kuitansi valid tersimpan</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Rasio Penyerapan Anggaran</span>
-                <div class="text-3xl font-extrabold text-slate-900 mt-2">{{ $stats['absorption_rate'] }}%</div>
-                <div class="text-xs text-slate-500 mt-1">Dari pagu yang disetujui</div>
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Rasio Penyerapan Anggaran</span>
+                <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5 tracking-tight">{{ $stats['absorption_rate'] }}%</div>
+                <div class="text-[11px] text-slate-500 mt-1">Dari pagu yang disetujui</div>
             </div>
 
         @elseif(auth()->user()->isWr3())
-            <div class="bg-white rounded-3xl border border-purple-300 p-6 shadow-xs bg-purple-50/30">
-                <span class="text-xs font-bold text-purple-900 uppercase tracking-wider block">Disposisi Akhir Diperlukan</span>
-                <div class="text-3xl font-extrabold text-purple-700 mt-2">{{ $stats['pending_wr3_proposals'] }}</div>
-                <div class="text-xs text-purple-700 mt-1 font-semibold">Tahap 3 persetujuan WR 3</div>
+            <div class="bg-white rounded-3xl border border-purple-300 p-5 sm:p-6 shadow-xs bg-purple-50/30">
+                <span class="text-[11px] font-bold text-purple-900 uppercase tracking-wider block">Disposisi Akhir Diperlukan</span>
+                <div class="text-xl sm:text-2xl font-black text-purple-700 mt-1.5 tracking-tight">{{ $stats['pending_wr3_proposals'] }}</div>
+                <div class="text-[11px] text-purple-700 mt-1 font-medium">Tahap 3 persetujuan WR 3</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-emerald-200 p-6 shadow-xs bg-emerald-50/20">
-                <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider block">Total Bantuan Disahkan</span>
-                <div class="text-2xl sm:text-3xl font-black text-emerald-800 mt-2">Rp {{ number_format($stats['total_disbursed'], 0, ',', '.') }}</div>
-                <div class="text-xs text-emerald-700 mt-1 font-semibold">Cair untuk kegiatan ormawa</div>
+            <div class="bg-white rounded-3xl border border-emerald-200 p-5 sm:p-6 shadow-xs bg-emerald-50/20">
+                <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">Total Bantuan Disahkan</span>
+                <div class="text-lg sm:text-xl font-black text-emerald-800 mt-1.5 whitespace-nowrap tracking-tight">
+                    <span class="text-xs sm:text-sm font-bold text-emerald-600/80 mr-1">Rp</span>{{ number_format($stats['total_disbursed'], 0, ',', '.') }}
+                </div>
+                <div class="text-[11px] text-emerald-700 mt-1 font-medium">Cair untuk kegiatan ormawa</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">UKM Aktif Terverifikasi</span>
-                <div class="text-3xl font-extrabold text-slate-900 mt-2">{{ $stats['published_ukms'] }} <span class="text-base font-normal text-slate-400">/ {{ $stats['total_ukms'] }}</span></div>
-                <div class="text-xs text-slate-500 mt-1">Unit kegiatan mahasiswa aktif</div>
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">UKM Aktif Terverifikasi</span>
+                <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5 tracking-tight">{{ $stats['published_ukms'] }} <span class="text-sm font-normal text-slate-400">/ {{ $stats['total_ukms'] }}</span></div>
+                <div class="text-[11px] text-slate-500 mt-1">Unit kegiatan mahasiswa aktif</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Penyerapan Pagu Kampus</span>
-                <div class="text-3xl font-extrabold text-slate-900 mt-2">{{ $stats['absorption_rate'] }}%</div>
-                <div class="text-xs text-slate-500 mt-1">Efektivitas anggaran ormawa</div>
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Penyerapan Pagu Kampus</span>
+                <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5 tracking-tight">{{ $stats['absorption_rate'] }}%</div>
+                <div class="text-[11px] text-slate-500 mt-1">Efektivitas anggaran ormawa</div>
             </div>
 
         @elseif(auth()->user()->isKatim())
-            <div class="bg-white rounded-3xl border border-indigo-300 p-6 shadow-xs bg-indigo-50/30">
-                <span class="text-xs font-bold text-indigo-900 uppercase tracking-wider block">Evaluasi RAB Tahap 2</span>
-                <div class="text-3xl font-extrabold text-indigo-700 mt-2">{{ $stats['pending_katim_proposals'] }}</div>
-                <div class="text-xs text-indigo-700 mt-1 font-semibold">Telah disetujui Dosen Pembimbing</div>
+            <div class="bg-white rounded-3xl border border-indigo-300 p-5 sm:p-6 shadow-xs bg-indigo-50/30">
+                <span class="text-[11px] font-bold text-indigo-900 uppercase tracking-wider block">Evaluasi RAB Tahap 2</span>
+                <div class="text-xl sm:text-2xl font-black text-indigo-700 mt-1.5 tracking-tight">{{ $stats['pending_katim_proposals'] }}</div>
+                <div class="text-[11px] text-indigo-700 mt-1 font-medium">Telah disetujui Dosen Pembimbing</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-emerald-300 p-6 shadow-xs bg-emerald-50/30">
-                <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider block">Validasi Profil UKM</span>
-                <div class="text-3xl font-extrabold text-emerald-700 mt-2">{{ $stats['pending_admin_validation'] }}</div>
-                <div class="text-xs text-emerald-700 mt-1 font-semibold">Siap dipublikasikan</div>
+            <div class="bg-white rounded-3xl border border-emerald-300 p-5 sm:p-6 shadow-xs bg-emerald-50/30">
+                <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">Validasi Profil UKM</span>
+                <div class="text-xl sm:text-2xl font-black text-emerald-700 mt-1.5 tracking-tight">{{ $stats['pending_admin_validation'] }}</div>
+                <div class="text-[11px] text-emerald-700 mt-1 font-medium">Siap dipublikasikan</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">UKM Tayang Publik</span>
-                <div class="text-3xl font-extrabold text-slate-900 mt-2">{{ $stats['published_ukms'] }}</div>
-                <div class="text-xs text-slate-500 mt-1">Dari {{ $stats['total_ukms'] }} total terdaftar</div>
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">UKM Tayang Publik</span>
+                <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5 tracking-tight">{{ $stats['published_ukms'] }}</div>
+                <div class="text-[11px] text-slate-500 mt-1">Dari {{ $stats['total_ukms'] }} total terdaftar</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Dana Bantuan Tersalurkan</span>
-                <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Rp {{ number_format($stats['total_disbursed'], 0, ',', '.') }}</div>
-                <div class="text-xs text-slate-500 mt-1">Realisasi anggaran aktif</div>
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Dana Bantuan Tersalurkan</span>
+                <div class="text-lg sm:text-xl font-black text-slate-900 mt-1.5 whitespace-nowrap tracking-tight">
+                    <span class="text-xs sm:text-sm font-bold text-slate-500 mr-1">Rp</span>{{ number_format($stats['total_disbursed'], 0, ',', '.') }}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-1">Realisasi anggaran aktif</div>
             </div>
 
         @elseif(auth()->user()->isOperator())
-            <div class="bg-white rounded-3xl border border-cyan-300 p-6 shadow-xs bg-cyan-50/30">
-                <span class="text-xs font-bold text-cyan-900 uppercase tracking-wider block">Peminjaman Sarpras Menunggu</span>
-                <div class="text-3xl font-extrabold text-cyan-700 mt-2">{{ $stats['pending_facilities'] }}</div>
-                <div class="text-xs text-cyan-700 mt-1 font-semibold">Butuh persetujuan teknis</div>
+            <div class="bg-white rounded-3xl border border-cyan-300 p-5 sm:p-6 shadow-xs bg-cyan-50/30">
+                <span class="text-[11px] font-bold text-cyan-900 uppercase tracking-wider block">Peminjaman Sarpras Menunggu</span>
+                <div class="text-xl sm:text-2xl font-black text-cyan-700 mt-1.5 tracking-tight">{{ $stats['pending_facilities'] }}</div>
+                <div class="text-[11px] text-cyan-700 mt-1 font-medium">Butuh persetujuan teknis</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-emerald-300 p-6 shadow-xs bg-emerald-50/30">
-                <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider block">Pengajuan UKM Masuk</span>
-                <div class="text-3xl font-extrabold text-emerald-700 mt-2">{{ $stats['pending_admin_validation'] }}</div>
-                <div class="text-xs text-emerald-700 mt-1 font-semibold">Siap verifikasi operator</div>
+            <div class="bg-white rounded-3xl border border-emerald-300 p-5 sm:p-6 shadow-xs bg-emerald-50/30">
+                <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">Pengajuan UKM Masuk</span>
+                <div class="text-xl sm:text-2xl font-black text-emerald-700 mt-1.5 tracking-tight">{{ $stats['pending_admin_validation'] }}</div>
+                <div class="text-[11px] text-emerald-700 mt-1 font-medium">Siap verifikasi operator</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-amber-200 p-6 shadow-xs bg-amber-50/20">
-                <span class="text-xs font-bold text-amber-800 uppercase tracking-wider block">Usulan Anggaran RAB Masuk</span>
-                <div class="text-3xl font-extrabold text-amber-600 mt-2">{{ $stats['pending_funding'] }}</div>
-                <div class="text-xs text-slate-500 mt-1">Proposal butuh telaah</div>
+            <div class="bg-white rounded-3xl border border-amber-200 p-5 sm:p-6 shadow-xs bg-amber-50/20">
+                <span class="text-[11px] font-bold text-amber-800 uppercase tracking-wider block">Usulan Anggaran RAB Masuk</span>
+                <div class="text-xl sm:text-2xl font-black text-amber-600 mt-1.5 tracking-tight">{{ $stats['pending_funding'] }}</div>
+                <div class="text-[11px] text-slate-500 mt-1">Proposal butuh telaah</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Sarpras Kampus</span>
-                <div class="text-3xl font-extrabold text-slate-900 mt-2">{{ \App\Models\Facility::count() }}</div>
-                <div class="text-xs text-slate-500 mt-1">Ruangan & Gedung terdaftar</div>
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Sarpras Kampus</span>
+                <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5 tracking-tight">{{ \App\Models\Facility::count() }}</div>
+                <div class="text-[11px] text-slate-500 mt-1">Ruangan & Gedung terdaftar</div>
             </div>
 
         @else
             <!-- Super Admin Kemahasiswaan -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
-                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Total UKM Terdaftar</span>
-                <div class="text-3xl font-extrabold text-slate-900 mt-2">{{ $stats['total_ukms'] }}</div>
-                <div class="text-xs text-slate-500 mt-1">{{ $stats['published_ukms'] }} Tayang &bull; {{ $stats['inactive_ukms'] }} Non-aktif</div>
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total UKM Terdaftar</span>
+                <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5 tracking-tight">{{ $stats['total_ukms'] }}</div>
+                <div class="text-[11px] text-slate-500 mt-1">{{ $stats['published_ukms'] }} Tayang &bull; {{ $stats['inactive_ukms'] }} Non-aktif</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-emerald-300 p-6 shadow-xs bg-emerald-50/30">
-                <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider block">Menunggu Validasi Admin</span>
-                <div class="text-3xl font-extrabold text-emerald-700 mt-2">{{ $stats['pending_admin_validation'] }}</div>
-                <div class="text-xs text-emerald-700 mt-1 font-semibold">Telah disetujui dosen</div>
+            <div class="bg-white rounded-3xl border border-emerald-300 p-5 sm:p-6 shadow-xs bg-emerald-50/30">
+                <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">Menunggu Validasi Admin</span>
+                <div class="text-xl sm:text-2xl font-black text-emerald-700 mt-1.5 tracking-tight">{{ $stats['pending_admin_validation'] }}</div>
+                <div class="text-[11px] text-emerald-700 mt-1 font-medium">Telah disetujui dosen</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-amber-200 p-6 shadow-xs bg-amber-50/20">
-                <span class="text-xs font-bold text-amber-800 uppercase tracking-wider block">Usulan Dana Masuk</span>
-                <div class="text-3xl font-extrabold text-amber-600 mt-2">{{ $stats['pending_funding'] }}</div>
-                <div class="text-xs text-amber-700 mt-1 font-semibold">Proposal butuh penetapan</div>
+            <div class="bg-white rounded-3xl border border-amber-200 p-5 sm:p-6 shadow-xs bg-amber-50/20">
+                <span class="text-[11px] font-bold text-amber-800 uppercase tracking-wider block">Usulan Dana Masuk</span>
+                <div class="text-xl sm:text-2xl font-black text-amber-600 mt-1.5 tracking-tight">{{ $stats['pending_funding'] }}</div>
+                <div class="text-[11px] text-amber-700 mt-1 font-medium">Proposal butuh penetapan</div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Peminjaman Sarpras</span>
-                <div class="text-3xl font-extrabold text-slate-900 mt-2">{{ $stats['pending_facilities'] }}</div>
-                <div class="text-xs text-slate-500 mt-1">Menunggu persetujuan</div>
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Peminjaman Sarpras</span>
+                <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5 tracking-tight">{{ $stats['pending_facilities'] }}</div>
+                <div class="text-[11px] text-slate-500 mt-1">Menunggu persetujuan</div>
             </div>
         @endif
     </div>
