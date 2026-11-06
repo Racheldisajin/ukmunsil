@@ -264,10 +264,9 @@
         }
 
         .sig-space {
-            height: 55px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            height: 72px;
+            min-height: 72px;
+            line-height: 18px;
         }
 
         .sig-name {
@@ -277,6 +276,26 @@
 
         .sig-nim {
             font-weight: 700;
+        }
+
+        /* BLU Emblem (Bottom Right of A4 Page Footer) */
+        .blu-footer {
+            position: absolute;
+            right: 20mm;
+            bottom: 10mm;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .blu-footer img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            display: block;
         }
 
         @media print {
@@ -304,6 +323,12 @@
                 overflow: hidden !important;
                 page-break-after: avoid !important;
                 page-break-inside: avoid !important;
+            }
+
+            .blu-footer {
+                position: absolute !important;
+                right: 20mm !important;
+                bottom: 10mm !important;
             }
         }
     </style>
@@ -444,8 +469,7 @@
                 <p>Hormat kami,</p>
                 <p>Ketua Pelaksana Kegiatan,</p>
                 <div class="sig-space">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data={{ urlencode(route('sik.verify', $permit->permit_number ?: $permit->id)) }}"
-                         alt="QR Validasi" style="width: 55px; height: 55px; border: 1px solid #e2e8f0; padding: 2px;">
+                    <br><br><br><br>
                 </div>
                 <p class="sig-name">{{ $permit->person_in_charge_name }}</p>
                 <p class="sig-nim">NIM. {{ $permit->person_in_charge_nim ?: '-' }}</p>
@@ -455,11 +479,16 @@
                 <p>Mengetahui,</p>
                 <p>Ketua Umum {{ $permit->organizer_display }},</p>
                 <div class="sig-space">
-                    <span style="color: #64748b; font-size: 9pt; font-style: italic;">[Tanda Tangan Digital]</span>
+                    <br><br><br><br>
                 </div>
                 <p class="sig-name">{{ $permit->ukm?->leader?->name ?: $permit->user->name }}</p>
                 <p class="sig-nim">NIM. {{ $permit->ukm?->leader?->nip_nim ?: $permit->user->nip_nim ?? '-' }}</p>
             </div>
+        </div>
+
+        <!-- BLU Logo Emblem (Bottom Right Footer) -->
+        <div class="blu-footer">
+            <img src="{{ asset('images/logo-blu.png') }}" alt="Logo BLU SPEED">
         </div>
     </div>
 
