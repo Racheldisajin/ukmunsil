@@ -142,7 +142,7 @@
 
         .kop-line-3 {
             font-size: 14pt;
-            font-weight: bold;
+            font-weight: normal;
         }
 
         .kop-line-ormawa {
@@ -275,6 +275,10 @@
             text-decoration: underline;
         }
 
+        .sig-nim {
+            font-weight: 700;
+        }
+
         @media print {
             html, body {
                 background: #ffffff !important;
@@ -351,7 +355,7 @@
                     <tr>
                         <td style="width: 85px;">Nomor</td>
                         <td style="width: 15px; text-align: center;">:</td>
-                        <td><strong>{{ $permit->reference_letter_number ?: \App\Models\ActivityPermit::generateReferenceLetterNumber($permit->ukm_id) }}</strong></td>
+                        <td>{{ $permit->reference_letter_number ?: \App\Models\ActivityPermit::generateReferenceLetterNumber($permit->ukm_id) }}</td>
                     </tr>
                     <tr>
                         <td>Lampiran</td>
@@ -361,7 +365,7 @@
                     <tr>
                         <td>Hal</td>
                         <td style="text-align: center;">:</td>
-                        <td><strong>Permohonan Izin Kegiatan (SIK)</strong></td>
+                        <td>Permohonan Izin Kegiatan (SIK)</td>
                     </tr>
                 </table>
             </div>
@@ -375,7 +379,7 @@
         <!-- Yth. Penerima -->
         <div class="letter-recipient">
             <p>
-                Yth. <strong>Wakil Rektor Bidang Kemahasiswaan dan Alumni</strong><br>
+                Yth. Wakil Rektor Bidang Kemahasiswaan dan Alumni<br>
                 Universitas Siliwangi<br>
                 di Tasikmalaya
             </p>
@@ -387,14 +391,14 @@
                 Dengan hormat,
             </p>
             <p>
-                Sehubungan dengan program kerja dan agenda kegiatan mahasiswa pada <strong>{{ $permit->organizer_display }}</strong>, bersama ini kami mengajukan permohonan izin penyelenggaraan kegiatan resmi kampus <strong>"{{ $permit->title }}"</strong> yang insya Allah akan dilaksanakan pada:
+                Sehubungan dengan program kerja dan agenda kegiatan mahasiswa pada {{ $permit->organizer_display }}, bersama ini kami mengajukan permohonan izin penyelenggaraan kegiatan resmi kampus "{{ $permit->title }}" yang insya Allah akan dilaksanakan pada:
             </p>
 
             <table class="schedule-table">
                 <tr>
                     <td style="width: 130px;">Hari, Tanggal</td>
                     <td class="colon">:</td>
-                    <td><strong>{{ $permit->formatted_schedule_day_date }}</strong></td>
+                    <td>{{ $permit->formatted_schedule_day_date }}</td>
                 </tr>
                 @if($permit->letter_schedule_time && $permit->letter_schedule_time !== 'Sesuai Jadwal')
                 <tr>
@@ -406,7 +410,7 @@
                 <tr>
                     <td>Tempat / Lokasi</td>
                     <td class="colon">:</td>
-                    <td><strong>{{ $permit->location }}</strong></td>
+                    <td>{{ $permit->location }}</td>
                 </tr>
                 <tr>
                     <td>Lingkup Kegiatan</td>
@@ -444,7 +448,7 @@
                          alt="QR Validasi" style="width: 55px; height: 55px; border: 1px solid #e2e8f0; padding: 2px;">
                 </div>
                 <p class="sig-name">{{ $permit->person_in_charge_name }}</p>
-                <p>NIM. {{ $permit->person_in_charge_nim ?: '-' }}</p>
+                <p class="sig-nim">NIM. {{ $permit->person_in_charge_nim ?: '-' }}</p>
             </div>
 
             <div class="sig-block">
@@ -454,7 +458,7 @@
                     <span style="color: #64748b; font-size: 9pt; font-style: italic;">[Tanda Tangan Digital]</span>
                 </div>
                 <p class="sig-name">{{ $permit->ukm?->leader?->name ?: $permit->user->name }}</p>
-                <p>NIM. {{ $permit->ukm?->leader?->nip_nim ?: $permit->user->nip_nim ?? '-' }}</p>
+                <p class="sig-nim">NIM. {{ $permit->ukm?->leader?->nip_nim ?: $permit->user->nip_nim ?? '-' }}</p>
             </div>
         </div>
     </div>
