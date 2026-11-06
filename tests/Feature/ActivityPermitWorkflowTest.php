@@ -887,4 +887,105 @@ class ActivityPermitWorkflowTest extends TestCase
 
         $revisionResponse->assertStatus(403);
     }
+
+    /**
+     * Test digital and drawn signatures can be stored and cleared for student request and admin official letters.
+     */
+    public function test_digital_signature_can_be_saved_and_cleared_for_letters(): void
+    {
+        $permit = ActivityPermit::create([
+            'ukm_id' => $this->ukm->id,
+            'user_id' => $this->student->id,
+            'period_id' => $this->period->id,
+            'type' => ActivityPermit::TYPE_INTERNAL,
+            'title' => 'Latihan Rutin Taekwondo',
+            'location' => 'GOR Siliwangi',
+            'start_date' => now()->addDays(3)->toDateString(),
+            'end_date' => now()->addDays(3)->toDateString(),
+            'participant_count' => 30,
+            'person_in_charge_name' => 'Ketua Pelaksana',
+            'person_in_charge_phone' => '081234567890',
+            'person_in_charge_nim' => '220102001',
+            'status' => ActivityPermit::STATUS_PENDING,
+        ]);
+
+        $fakeBase64Sig = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+        // 1. Student updates request letter with digital signatures
+        $response = $this->actingAs($this->student)
+            ->postJson(route('mahasiswa.permits.request.update', $permit->id), [
+                'reference_letter_number' => '001/UKM-TKD/XI/2026',
+                'letter_schedule_day_date' => 'Kamis - Senin, 5 - 9 November 2026',
+                'person_in_charge_name' => 'Ahmad Farhan',
+                'person_in_charge_nim' => '220102001',
+                'approver_title' => 'Ketua Umum UKM Taekwondo Siliwangi',
+                'approver_name' => 'Budi Santoso',
+                'approver_nim' => '220102002',
+                'pic_signature' => $fakeBase64Sig,
+                'approver_signature' => $fakeBase64Sig,
+            ]);
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.pic_signature_url', $fakeBase64Sig)
+            ->assertJsonPath('data.approver_signature_url', $fakeBase64Sig);
+
+        $permit->refresh();
+        $this->assertEquals($fakeBase64Sig, $permit->pic_signature);
+        $this->assertEquals($fakeBase64Sig, $permit->approver_signature);
+        $this->assertEquals($fakeBase64Sig, $permit->pic_signature_url);
+        $this->assertEquals($fakeBase64Sig, $permit->approver_signature_url);
+
+        // 2. Admin saves official letter with Warek 3 signature
+        $admin = User::factory()->create([
+            'role' => User::ROLE_ADMIN,
+            'name' => 'Admin Kemahasiswaan',
+        ]);
+
+        $adminResponse = $this->actingAs($admin)
+            ->put(route('admin.permits.letter.update', $permit->id), [
+                'letter_number' => '1940/UN58/KM.01.00/2026',
+                'letter_date' => now()->toDateString(),
+                'letter_attachment' => '-',
+                'letter_subject' => 'Izin Kegiatan',
+                'letter_recipient' => 'Yth. Ketua Umum UKM Taekwondo Siliwangi',
+                'reference_letter_number' => '001/UKM-TKD/XI/2026',
+                'letter_schedule_day_date' => 'Kamis - Senin, 5 - 9 November 2026',
+                'letter_schedule_time' => '08:00 WIB s.d Selesai',
+                'letter_schedule_place' => 'GOR Siliwangi',
+                'letter_conditions' => implode("\n", ActivityPermit::defaultConditions()),
+                'signatory_title' => 'Wakil Rektor Bidang Kemahasiswaan dan Alumni',
+                'signatory_name' => 'Dr. Nurul Hiron',
+                'signatory_nip' => '197508192021211003',
+                'signatory_signature' => $fakeBase64Sig,
+            ]);
+
+        $adminResponse->assertRedirect();
+        $permit->refresh();
+        $this->assertEquals($fakeBase64Sig, $permit->signatory_signature);
+        $this->assertEquals($fakeBase64Sig, $permit->signatory_signature_url);
+
+        // 3. Clear signature (reverts to manual wet ink)
+        $this->actingAs($admin)
+            ->put(route('admin.permits.letter.update', $permit->id), [
+                'letter_number' => '1940/UN58/KM.01.00/2026',
+                'letter_date' => now()->toDateString(),
+                'letter_attachment' => '-',
+                'letter_subject' => 'Izin Kegiatan',
+                'letter_recipient' => 'Yth. Ketua Umum UKM Taekwondo Siliwangi',
+                'reference_letter_number' => '001/UKM-TKD/XI/2026',
+                'letter_schedule_day_date' => 'Kamis - Senin, 5 - 9 November 2026',
+                'letter_schedule_time' => '08:00 WIB s.d Selesai',
+                'letter_schedule_place' => 'GOR Siliwangi',
+                'letter_conditions' => implode("\n", ActivityPermit::defaultConditions()),
+                'signatory_title' => 'Wakil Rektor Bidang Kemahasiswaan dan Alumni',
+                'signatory_name' => 'Dr. Nurul Hiron',
+                'signatory_nip' => '197508192021211003',
+                'signatory_signature' => '',
+            ]);
+
+        $permit->refresh();
+        $this->assertNull($permit->signatory_signature);
+        $this->assertNull($permit->signatory_signature_url);
+    }
 }

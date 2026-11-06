@@ -259,10 +259,11 @@
 
         <!-- Form Column (Full-width on Stacked, or 4-cols on Split) -->
         <div :class="layoutMode === 'stacked' ? 'w-full space-y-5' : 'lg:col-span-4 space-y-4'">
-            <form id="letterForm" method="POST" action="{{ route('admin.permits.letter.update', $permit->id) }}" class="space-y-4">
+            <form id="letterForm" method="POST" action="{{ route('admin.permits.letter.update', $permit->id) }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <input type="hidden" name="_method" id="formMethod" value="PUT">
                 <input type="hidden" name="date_mode" :value="dateMode">
+                <input type="hidden" name="signatory_signature" :value="signatorySignature">
 
                 <!-- Responsive Grid for Cards 1 to 4 when Stacked -->
                 <div :class="layoutMode === 'stacked' ? 'grid grid-cols-1 lg:grid-cols-2 gap-5' : 'space-y-4'">
@@ -524,6 +525,98 @@
                                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
                             </div>
                         </div>
+
+                        <!-- Kolom Tanda Tangan (Unggah PNG atau Gambar TTD Langsung) -->
+                        <div class="pt-3 border-t border-slate-100 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                                    Tanda Tangan Pejabat
+                                </label>
+                                <template x-if="signatorySignature">
+                                    <button type="button" @click="clearSignature()"
+                                            class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 flex items-center gap-1 transition">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        <span>Hapus (Kembalikan ke TTD Basah)</span>
+                                    </button>
+                                </template>
+                            </div>
+
+                            <!-- Pilihan Mode Input TTD: Unggah File vs Buat Langsung -->
+                            <div class="flex items-center p-1 bg-slate-100 rounded-xl gap-1">
+                                <button type="button" @click="sigTab = 'upload'"
+                                        :class="sigTab === 'upload' ? 'bg-white text-slate-800 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-800 font-medium'"
+                                        class="flex-1 py-1.5 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                    <span>Unggah PNG</span>
+                                </button>
+                                <button type="button" @click="sigTab = 'draw'; $nextTick(() => initCanvas())"
+                                        :class="sigTab === 'draw' ? 'bg-white text-slate-800 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-800 font-medium'"
+                                        class="flex-1 py-1.5 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                    <span>Buat TTD Langsung</span>
+                                </button>
+                            </div>
+
+                            <!-- Opsi 1: Unggah File PNG -->
+                            <div x-show="sigTab === 'upload'" class="space-y-2">
+                                <div class="border-2 border-dashed border-slate-200 hover:border-slate-300 rounded-2xl p-4 text-center bg-slate-50/50 transition">
+                                    <input type="file" id="sigFileInput" accept="image/png,image/jpeg,image/webp"
+                                           @change="handleFileUpload($event)" class="hidden">
+                                    <label for="sigFileInput" class="cursor-pointer block space-y-1.5">
+                                        <div class="w-10 h-10 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        </div>
+                                        <p class="text-xs font-semibold text-slate-700">Pilih file gambar TTD (.png transparan disarankan)</p>
+                                        <p class="text-[10px] text-slate-400">Format PNG, JPG, atau WEBP maks 2MB</p>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Opsi 2: Buat Tanda Tangan Langsung (Canvas) -->
+                            <div x-show="sigTab === 'draw'" class="space-y-2">
+                                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+                                    <div class="relative bg-white rounded-xl border border-slate-300 overflow-hidden shadow-inner">
+                                        <canvas id="sigCanvas"
+                                                class="w-full h-36 block touch-none cursor-crosshair bg-white"
+                                                style="touch-action: none;"></canvas>
+                                        <div class="absolute bottom-2 left-2 text-[10px] text-slate-400 pointer-events-none select-none">
+                                            Tandatangani langsung dengan mouse, stylus, atau sentuhan jari
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <button type="button" @click="clearCanvas()"
+                                                class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium transition flex items-center gap-1">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                            <span>Bersihkan</span>
+                                        </button>
+                                        <button type="button" @click="saveCanvas()"
+                                                class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1 shadow-xs">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                            <span>Terapkan TTD</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Preview Status TTD Saat Ini -->
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl border bg-slate-50 transition"
+                                 :class="signatorySignature ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'">
+                                <div class="w-16 h-12 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                                    <template x-if="signatorySignature">
+                                        <img :src="signatorySignature" class="max-h-11 max-w-15 object-contain" alt="TTD Pejabat">
+                                    </template>
+                                    <template x-if="!signatorySignature">
+                                        <span class="text-[9px] text-slate-400 text-center font-medium leading-tight">Kosong<br>(Manual)</span>
+                                    </template>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-xs font-bold text-slate-800"
+                                       x-text="signatorySignature ? 'Tanda Tangan Digital Terpasang' : 'Tanda Tangan Manual (Fisik)'"></p>
+                                    <p class="text-[10px] text-slate-500"
+                                       x-text="signatorySignature ? 'Gambar tanda tangan akan tampil pada surat resmi.' : 'Menyediakan ruang kosong 4 baris untuk tanda tangan basah & cap stempel.'"></p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -677,8 +770,12 @@
                     <div style="margin-left: 58%; width: 42%; text-align: left; line-height: 1.25;" class="text-[10pt]">
                         <p>Wakil Rektor Bidang Kemahasiswaan<br>dan Alumni,</p>
 
-                        <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel Resmi (Space 4 Baris / ~88px) -->
-                        <div style="height: 88px; min-height: 88px;" class="select-none" aria-hidden="true"></div>
+                        <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel Resmi (Space 4 Baris / ~88px) atau Gambar TTD -->
+                        <div style="height: 88px; min-height: 88px; display: flex; align-items: center; justify-content: flex-start;" class="select-none" aria-hidden="true">
+                            <template x-if="signatorySignature">
+                                <img :src="signatorySignature" alt="Tanda Tangan Pejabat" style="max-height: 84px; max-width: 180px; object-fit: contain;">
+                            </template>
+                        </div>
 
                         <p x-text="signatoryName || 'Nurul Hiron'"></p>
                         <p>NIP <span x-text="signatoryNip || '197508192021211003'"></span></p>
@@ -774,6 +871,13 @@ function letterEditorData() {
         signatoryTitle: @json($permit->signatory_title ?: 'Wakil Rektor Bidang Kemahasiswaan dan Alumni'),
         signatoryName: @json($permit->signatory_name ?: 'Nurul Hiron'),
         signatoryNip: @json($permit->signatory_nip ?: '197508192021211003'),
+        sigTab: 'upload',
+        signatorySignature: @json($permit->signatory_signature_url ?: ''),
+        isDrawing: false,
+        hasDrawn: false,
+        sigCanvasEl: null,
+        sigCtx: null,
+        _canvasBound: false,
 
         get formattedDate() {
             if (!this.letterDate) return '';
@@ -860,6 +964,101 @@ function letterEditorData() {
             if (confirm('Pulihkan poin ketentuan ke format template standar universitas (8 poin)?')) {
                 this.conditionsRaw = defaultTemplateConditions.join('\n');
             }
+        },
+
+        initCanvas() {
+            const canvas = document.getElementById('sigCanvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            this.sigCtx = ctx;
+            this.sigCanvasEl = canvas;
+
+            if (this._canvasBound) return;
+            this._canvasBound = true;
+
+            const getPos = (e) => {
+                const r = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - r.left, y: clientY - r.top };
+            };
+
+            const startDraw = (e) => {
+                e.preventDefault();
+                this.isDrawing = true;
+                this.hasDrawn = true;
+                const pos = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+            };
+
+            const drawMove = (e) => {
+                if (!this.isDrawing) return;
+                e.preventDefault();
+                const pos = getPos(e);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+            };
+
+            const endDraw = (e) => {
+                if (this.isDrawing) {
+                    ctx.closePath();
+                    this.isDrawing = false;
+                }
+            };
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', drawMove);
+            window.addEventListener('mouseup', endDraw);
+
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', drawMove, { passive: false });
+            window.addEventListener('touchend', endDraw);
+        },
+
+        clearCanvas() {
+            if (!this.sigCanvasEl || !this.sigCtx) return;
+            const dpr = window.devicePixelRatio || 1;
+            this.sigCtx.clearRect(0, 0, this.sigCanvasEl.width / dpr, this.sigCanvasEl.height / dpr);
+            this.hasDrawn = false;
+        },
+
+        saveCanvas() {
+            if (!this.sigCanvasEl || !this.hasDrawn) {
+                alert('Silakan buat goresan tanda tangan terlebih dahulu pada bidang tanda tangan.');
+                return;
+            }
+            this.signatorySignature = this.sigCanvasEl.toDataURL('image/png');
+        },
+
+        handleFileUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Ukuran file gambar tanda tangan maksimal 2MB.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                this.signatorySignature = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        },
+
+        clearSignature() {
+            this.signatorySignature = '';
+            const fileInput = document.getElementById('sigFileInput');
+            if (fileInput) fileInput.value = '';
+            this.clearCanvas();
         },
 
         submitDownloadDocx() {

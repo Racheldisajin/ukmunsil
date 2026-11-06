@@ -418,7 +418,17 @@ class ActivityPermitManagementController extends Controller
             'signatory_title' => ['required', 'string', 'max:150'],
             'signatory_name' => ['required', 'string', 'max:150'],
             'signatory_nip' => ['required', 'string', 'max:50'],
+            'signatory_signature' => ['nullable', 'string'],
+            'signatory_signature_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
         ]);
+
+        if ($request->hasFile('signatory_signature_file')) {
+            $path = $request->file('signatory_signature_file')->store('signatures', 'public');
+            $validated['signatory_signature'] = $path;
+        } elseif ($request->has('signatory_signature')) {
+            $validated['signatory_signature'] = $request->input('signatory_signature') ?: null;
+        }
+        unset($validated['signatory_signature_file']);
 
         $permit->update($validated);
 
@@ -445,7 +455,17 @@ class ActivityPermitManagementController extends Controller
             'signatory_title' => ['required', 'string', 'max:150'],
             'signatory_name' => ['required', 'string', 'max:150'],
             'signatory_nip' => ['required', 'string', 'max:50'],
+            'signatory_signature' => ['nullable', 'string'],
+            'signatory_signature_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
         ]);
+
+        if ($request->hasFile('signatory_signature_file')) {
+            $path = $request->file('signatory_signature_file')->store('signatures', 'public');
+            $validated['signatory_signature'] = $path;
+        } elseif ($request->has('signatory_signature')) {
+            $validated['signatory_signature'] = $request->input('signatory_signature') ?: null;
+        }
+        unset($validated['signatory_signature_file']);
 
         $permit->update(array_merge($validated, [
             'letter_status' => ActivityPermit::LETTER_STATUS_SENT_TO_WR3,
@@ -486,6 +506,13 @@ class ActivityPermitManagementController extends Controller
             'letter_wr3_notes' => $request->input('letter_wr3_notes'),
             'permit_number' => $permitNumber,
         ];
+
+        if ($request->hasFile('signatory_signature_file')) {
+            $path = $request->file('signatory_signature_file')->store('signatures', 'public');
+            $updateData['signatory_signature'] = $path;
+        } elseif ($request->filled('signatory_signature')) {
+            $updateData['signatory_signature'] = $request->input('signatory_signature');
+        }
 
         // If permit still pending, approve it upon WR 3 signature
         if ($permit->status === ActivityPermit::STATUS_PENDING) {
@@ -591,7 +618,17 @@ class ActivityPermitManagementController extends Controller
             'signatory_title' => ['required', 'string', 'max:150'],
             'signatory_name' => ['required', 'string', 'max:150'],
             'signatory_nip' => ['required', 'string', 'max:50'],
+            'signatory_signature' => ['nullable', 'string'],
+            'signatory_signature_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
         ]);
+
+        if ($request->hasFile('signatory_signature_file')) {
+            $path = $request->file('signatory_signature_file')->store('signatures', 'public');
+            $validated['signatory_signature'] = $path;
+        } elseif ($request->has('signatory_signature')) {
+            $validated['signatory_signature'] = $request->input('signatory_signature') ?: null;
+        }
+        unset($validated['signatory_signature_file']);
 
         $permitNumber = $permit->permit_number ?: ActivityPermit::generatePermitNumber();
 

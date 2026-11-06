@@ -53,6 +53,9 @@ use Illuminate\Support\Facades\Storage;
     'signatory_title',
     'signatory_name',
     'signatory_nip',
+    'signatory_signature',
+    'approver_signature',
+    'pic_signature',
     'letter_status',
     'letter_sent_at',
     'letter_signed_at',
@@ -440,6 +443,54 @@ class ActivityPermit extends Model
         $clean = preg_replace('/\*\*(.*?)\*\*/', '$1', $condition);
 
         return e((string) $clean);
+    }
+
+    /**
+     * Get signatory signature URL or Data URI.
+     */
+    public function getSignatorySignatureUrlAttribute(): ?string
+    {
+        if (! $this->signatory_signature) {
+            return null;
+        }
+
+        if (str_starts_with($this->signatory_signature, 'data:image/') || str_starts_with($this->signatory_signature, 'http://') || str_starts_with($this->signatory_signature, 'https://')) {
+            return $this->signatory_signature;
+        }
+
+        return asset('storage/'.$this->signatory_signature);
+    }
+
+    /**
+     * Get approver signature URL or Data URI.
+     */
+    public function getApproverSignatureUrlAttribute(): ?string
+    {
+        if (! $this->approver_signature) {
+            return null;
+        }
+
+        if (str_starts_with($this->approver_signature, 'data:image/') || str_starts_with($this->approver_signature, 'http://') || str_starts_with($this->approver_signature, 'https://')) {
+            return $this->approver_signature;
+        }
+
+        return asset('storage/'.$this->approver_signature);
+    }
+
+    /**
+     * Get PIC signature URL or Data URI.
+     */
+    public function getPicSignatureUrlAttribute(): ?string
+    {
+        if (! $this->pic_signature) {
+            return null;
+        }
+
+        if (str_starts_with($this->pic_signature, 'data:image/') || str_starts_with($this->pic_signature, 'http://') || str_starts_with($this->pic_signature, 'https://')) {
+            return $this->pic_signature;
+        }
+
+        return asset('storage/'.$this->pic_signature);
     }
 
     /**

@@ -314,7 +314,10 @@
             background: #ffffff;
             border-radius: 20px;
             width: 100%;
-            max-width: 460px;
+            max-width: 600px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
             border: 1px solid #e2e8f0;
             overflow: hidden;
@@ -328,10 +331,13 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            background: #ffffff;
         }
 
         .modal-body {
             padding: 18px 20px;
+            overflow-y: auto;
+            max-height: calc(90vh - 140px);
         }
 
         .modal-footer {
@@ -341,6 +347,20 @@
             display: flex;
             justify-content: flex-end;
             gap: 8px;
+        }
+
+        .form-section-title {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #475569;
+            margin: 14px 0 8px 0;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
         .form-group {
@@ -370,6 +390,84 @@
             outline: none;
             border-color: #0d9488;
             box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.2);
+        }
+
+        .sig-tab-container {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .sig-tab-btn {
+            flex: 1;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            background: transparent;
+            color: #64748b;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .sig-tab-btn.active {
+            background: #ffffff;
+            color: #0f172a;
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .sig-upload-box {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: block;
+        }
+
+        .sig-upload-box:hover {
+            border-color: #94a3b8;
+            background: #f1f5f9;
+        }
+
+        .sig-canvas-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .sig-canvas-el {
+            width: 100%;
+            height: 120px;
+            display: block;
+            touch-action: none;
+            cursor: crosshair;
+            background: #ffffff;
+        }
+
+        .sig-status-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            margin-top: 8px;
         }
 
         /* BLU Emblem (Bottom Right of A4 Page Footer) */
@@ -581,8 +679,10 @@
             <div class="sig-block">
                 <p>Hormat kami,</p>
                 <p>Ketua Pelaksana Kegiatan,</p>
-                <div class="sig-space">
-                    <br><br><br><br>
+                <div class="sig-space" style="display: flex; align-items: center; justify-content: center; min-height: 88px; height: 88px;">
+                    <img id="dispPicSig" src="{{ $permit->pic_signature_url ?: '' }}" alt="TTD Ketua Pelaksana"
+                         style="max-height: 80px; max-width: 170px; object-fit: contain; {{ $permit->pic_signature_url ? '' : 'display: none;' }}">
+                    <span id="dispPicPlaceholder" style="{{ $permit->pic_signature_url ? 'display: none;' : '' }}"><br><br><br><br></span>
                 </div>
                 <p class="sig-name editable-field" id="dispPicName" contenteditable="true" title="Klik langsung untuk mengedit nama Ketua Pelaksana" onblur="syncSigFromSheet()">{{ $permit->person_in_charge_name }}</p>
                 <p class="sig-nim editable-field" id="dispPicNim" contenteditable="true" title="Klik langsung untuk mengedit NIM Ketua Pelaksana" onblur="syncSigFromSheet()">{{ str_starts_with($permit->person_in_charge_nim ?? '', 'NIM.') ? $permit->person_in_charge_nim : ('NIM. ' . ($permit->person_in_charge_nim ?: '-')) }}</p>
@@ -591,8 +691,10 @@
             <div class="sig-block">
                 <p>Mengetahui,</p>
                 <p id="dispApproverTitle" class="editable-field" contenteditable="true" title="Klik langsung untuk mengedit jabatan manual" onblur="syncSigFromSheet()">{{ $permit->approver_title_display }},</p>
-                <div class="sig-space">
-                    <br><br><br><br>
+                <div class="sig-space" style="display: flex; align-items: center; justify-content: center; min-height: 88px; height: 88px;">
+                    <img id="dispApproverSig" src="{{ $permit->approver_signature_url ?: '' }}" alt="TTD Mengetahui"
+                         style="max-height: 80px; max-width: 170px; object-fit: contain; {{ $permit->approver_signature_url ? '' : 'display: none;' }}">
+                    <span id="dispApproverPlaceholder" style="{{ $permit->approver_signature_url ? 'display: none;' : '' }}"><br><br><br><br></span>
                 </div>
                 <p class="sig-name editable-field" id="dispApproverName" contenteditable="true" title="Klik langsung untuk mengedit nama manual" onblur="syncSigFromSheet()">{{ $permit->approver_name_display }}</p>
                 <p class="sig-nim editable-field" id="dispApproverNim" contenteditable="true" title="Klik langsung untuk mengedit NIM manual" onblur="syncSigFromSheet()">{{ str_starts_with($permit->approver_nim_display, 'NIM.') ? $permit->approver_nim_display : ('NIM. ' . $permit->approver_nim_display) }}</p>
@@ -610,8 +712,8 @@
         <div class="modal-card">
             <div class="modal-header">
                 <div>
-                    <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">Isi Manual Nomor Surat & TTD</h3>
-                    <p style="margin: 3px 0 0 0; font-size: 11px; color: #64748b;">Sesuaikan nomor surat, nama, jabatan, atau NIM penandatangan.</p>
+                    <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">Isi Manual Nomor Surat &amp; TTD</h3>
+                    <p style="margin: 3px 0 0 0; font-size: 11px; color: #64748b;">Sesuaikan nomor surat, nama, jabatan, NIM, atau tanda tangan digital/manual.</p>
                 </div>
                 <button type="button" onclick="closeSigModal()" style="border: none; background: transparent; cursor: pointer; color: #94a3b8; padding: 4px;">
                     <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -619,6 +721,12 @@
             </div>
             <form id="sigForm" onsubmit="submitSigForm(event)">
                 <div class="modal-body">
+
+                    <!-- Section: Meta Surat -->
+                    <div class="form-section-title">
+                        <span>Informasi Surat</span>
+                    </div>
+
                     <div class="form-group">
                         <label class="form-label" for="inputLetterNumber">Nomor Surat Permohonan</label>
                         <input type="text" id="inputLetterNumber" class="form-input" placeholder="Contoh: 020/KM/UN58.33.4/2026">
@@ -627,18 +735,146 @@
                         <label class="form-label" for="inputScheduleDayDate">Hari, Tanggal Pelaksanaan</label>
                         <input type="text" id="inputScheduleDayDate" class="form-input" placeholder="Contoh: Kamis - Senin, 5 - 9 November 2026">
                     </div>
+
+                    <!-- Section: Ketua Pelaksana (Hormat Kami) -->
+                    <div class="form-section-title">
+                        <span>1. Ketua Pelaksana Kegiatan (Hormat Kami)</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px;">
+                        <div>
+                            <label class="form-label" for="inputPicName">Nama Ketua Pelaksana</label>
+                            <input type="text" id="inputPicName" class="form-input" placeholder="Contoh: {{ $permit->person_in_charge_name }}">
+                        </div>
+                        <div>
+                            <label class="form-label" for="inputPicNim">NIM Ketua Pelaksana</label>
+                            <input type="text" id="inputPicNim" class="form-input" placeholder="Contoh: {{ $permit->person_in_charge_nim }}">
+                        </div>
+                    </div>
+
+                    <!-- TTD Ketua Pelaksana: Unggah vs Gambar Langsung -->
+                    <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px;">
+                        <label class="form-label" style="margin-bottom: 6px;">Tanda Tangan Ketua Pelaksana:</label>
+                        <div class="sig-tab-container">
+                            <button type="button" id="tabBtnPicUpload" onclick="switchPicTab('upload')" class="sig-tab-btn active">
+                                <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                <span>Unggah PNG</span>
+                            </button>
+                            <button type="button" id="tabBtnPicDraw" onclick="switchPicTab('draw')" class="sig-tab-btn">
+                                <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                <span>Buat TTD Langsung</span>
+                            </button>
+                        </div>
+
+                        <!-- Tab Unggah PIC -->
+                        <div id="tabContentPicUpload">
+                            <label class="sig-upload-box">
+                                <input type="file" id="filePicSig" accept="image/png,image/jpeg,image/webp" style="display: none;" onchange="handlePicFileUpload(event)">
+                                <div style="font-size: 11px; font-weight: 600; color: #0f766e;">+ Pilih File TTD PNG / Gambar</div>
+                                <div style="font-size: 10px; color: #94a3b8; margin-top: 2px;">PNG transparan direkomendasikan (maks. 2MB)</div>
+                            </label>
+                        </div>
+
+                        <!-- Tab Draw PIC -->
+                        <div id="tabContentPicDraw" style="display: none;">
+                            <div class="sig-canvas-box">
+                                <canvas id="canvasPicSig" class="sig-canvas-el"></canvas>
+                                <div style="position: absolute; bottom: 4px; left: 6px; font-size: 9px; color: #94a3b8; pointer-events: none;">Goreskan tanda tangan di sini</div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                                <button type="button" onclick="clearPicPad()" class="btn btn-secondary" style="font-size: 11px; padding: 4px 8px;">Bersihkan</button>
+                                <button type="button" onclick="savePicPad()" class="btn btn-primary" style="font-size: 11px; padding: 4px 10px; background: #0f766e;">Terapkan TTD</button>
+                            </div>
+                        </div>
+
+                        <!-- Status TTD PIC -->
+                        <div class="sig-status-badge">
+                            <div style="width: 50px; height: 35px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;">
+                                <img id="previewPicSigImg" src="" alt="TTD PIC" style="max-height: 33px; max-width: 48px; object-fit: contain; display: none;">
+                                <span id="previewPicSigEmpty" style="font-size: 8px; color: #94a3b8; text-align: center;">Kosong<br>(Manual)</span>
+                            </div>
+                            <div style="flex: 1; min-width: 0;">
+                                <div id="previewPicSigStatus" style="font-size: 11px; font-weight: 700; color: #334155;">Tanda Tangan Manual (Basah)</div>
+                                <div style="font-size: 10px; color: #64748b;">Ruang 4 enter disediakan untuk tanda tangan fisik.</div>
+                            </div>
+                            <button type="button" onclick="removePicSig()" id="btnRemovePicSig" style="display: none; border: none; background: transparent; color: #e11d48; font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px;">
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Section: Mengetahui (Ketua Umum / Pembina) -->
+                    <div class="form-section-title">
+                        <span>2. Pejabat Mengetahui (Ketua Umum / Pembina)</span>
+                    </div>
+
                     <div class="form-group">
                         <label class="form-label" for="inputApproverTitle">Jabatan Penandatangan (Mengetahui)</label>
                         <input type="text" id="inputApproverTitle" class="form-input" placeholder="Contoh: Ketua Umum UKM Taekwondo Siliwangi">
                     </div>
-                    <div class="form-group">
-                        <label class="form-label" for="inputApproverName">Nama Lengkap Penandatangan (Mengetahui)</label>
-                        <input type="text" id="inputApproverName" class="form-input" placeholder="Contoh: Ahmad Farhan">
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px;">
+                        <div>
+                            <label class="form-label" for="inputApproverName">Nama Lengkap</label>
+                            <input type="text" id="inputApproverName" class="form-input" placeholder="Contoh: Ahmad Farhan">
+                        </div>
+                        <div>
+                            <label class="form-label" for="inputApproverNim">NIM Penandatangan</label>
+                            <input type="text" id="inputApproverNim" class="form-input" placeholder="Contoh: 220102001">
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label" for="inputApproverNim">NIM Penandatangan (Mengetahui)</label>
-                        <input type="text" id="inputApproverNim" class="form-input" placeholder="Contoh: 220102001">
+
+                    <!-- TTD Mengetahui: Unggah vs Gambar Langsung -->
+                    <div style="margin-bottom: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px;">
+                        <label class="form-label" style="margin-bottom: 6px;">Tanda Tangan Mengetahui:</label>
+                        <div class="sig-tab-container">
+                            <button type="button" id="tabBtnApproverUpload" onclick="switchApproverTab('upload')" class="sig-tab-btn active">
+                                <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                <span>Unggah PNG</span>
+                            </button>
+                            <button type="button" id="tabBtnApproverDraw" onclick="switchApproverTab('draw')" class="sig-tab-btn">
+                                <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                <span>Buat TTD Langsung</span>
+                            </button>
+                        </div>
+
+                        <!-- Tab Unggah Approver -->
+                        <div id="tabContentApproverUpload">
+                            <label class="sig-upload-box">
+                                <input type="file" id="fileApproverSig" accept="image/png,image/jpeg,image/webp" style="display: none;" onchange="handleApproverFileUpload(event)">
+                                <div style="font-size: 11px; font-weight: 600; color: #0f766e;">+ Pilih File TTD PNG / Gambar</div>
+                                <div style="font-size: 10px; color: #94a3b8; margin-top: 2px;">PNG transparan direkomendasikan (maks. 2MB)</div>
+                            </label>
+                        </div>
+
+                        <!-- Tab Draw Approver -->
+                        <div id="tabContentApproverDraw" style="display: none;">
+                            <div class="sig-canvas-box">
+                                <canvas id="canvasApproverSig" class="sig-canvas-el"></canvas>
+                                <div style="position: absolute; bottom: 4px; left: 6px; font-size: 9px; color: #94a3b8; pointer-events: none;">Goreskan tanda tangan di sini</div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                                <button type="button" onclick="clearApproverPad()" class="btn btn-secondary" style="font-size: 11px; padding: 4px 8px;">Bersihkan</button>
+                                <button type="button" onclick="saveApproverPad()" class="btn btn-primary" style="font-size: 11px; padding: 4px 10px; background: #0f766e;">Terapkan TTD</button>
+                            </div>
+                        </div>
+
+                        <!-- Status TTD Approver -->
+                        <div class="sig-status-badge">
+                            <div style="width: 50px; height: 35px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;">
+                                <img id="previewApproverSigImg" src="" alt="TTD Mengetahui" style="max-height: 33px; max-width: 48px; object-fit: contain; display: none;">
+                                <span id="previewApproverSigEmpty" style="font-size: 8px; color: #94a3b8; text-align: center;">Kosong<br>(Manual)</span>
+                            </div>
+                            <div style="flex: 1; min-width: 0;">
+                                <div id="previewApproverSigStatus" style="font-size: 11px; font-weight: 700; color: #334155;">Tanda Tangan Manual (Basah)</div>
+                                <div style="font-size: 10px; color: #64748b;">Ruang 4 enter disediakan untuk tanda tangan fisik.</div>
+                            </div>
+                            <button type="button" onclick="removeApproverSig()" id="btnRemoveApproverSig" style="display: none; border: none; background: transparent; color: #e11d48; font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px;">
+                                Hapus
+                            </button>
+                        </div>
                     </div>
+
                     <div id="modalAlert" style="display: none; padding: 10px 14px; border-radius: 10px; font-size: 12px; margin-top: 10px;"></div>
                 </div>
                 <div class="modal-footer">
@@ -654,12 +890,279 @@
         const defaultSigData = {
             letterNumber: @json($permit->reference_letter_number ?: \App\Models\ActivityPermit::generateReferenceLetterNumber($permit->ukm_id)),
             scheduleDayDate: @json($permit->formatted_schedule_day_date),
+            picName: @json($permit->person_in_charge_name),
+            picNim: @json($permit->person_in_charge_nim),
             title: @json($permit->approver_title_display),
             name: @json($permit->approver_name_display),
-            nim: @json($permit->approver_nim_display)
+            nim: @json($permit->approver_nim_display),
+            picSig: @json($permit->pic_signature_url ?: ''),
+            approverSig: @json($permit->approver_signature_url ?: '')
         };
 
         const storageKey = 'sik_request_sig_{{ $permit->id }}';
+
+        let currentPicSig = defaultSigData.picSig;
+        let currentApproverSig = defaultSigData.approverSig;
+
+        let picPadHelper = null;
+        let approverPadHelper = null;
+
+        function createPadHelper(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return null;
+            const ctx = canvas.getContext('2d');
+            let isDrawing = false;
+            let hasDrawn = false;
+
+            function initSize() {
+                const rect = canvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = (rect.width || 360) * dpr;
+                canvas.height = (rect.height || 120) * dpr;
+                ctx.scale(dpr, dpr);
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 2.4;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+            }
+            initSize();
+
+            const getPos = (e) => {
+                const r = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - r.left, y: clientY - r.top };
+            };
+
+            const startDraw = (e) => {
+                e.preventDefault();
+                isDrawing = true;
+                hasDrawn = true;
+                const pos = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+            };
+
+            const drawMove = (e) => {
+                if (!isDrawing) return;
+                e.preventDefault();
+                const pos = getPos(e);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+            };
+
+            const endDraw = (e) => {
+                if (isDrawing) {
+                    ctx.closePath();
+                    isDrawing = false;
+                }
+            };
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', drawMove);
+            window.addEventListener('mouseup', endDraw);
+
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', drawMove, { passive: false });
+            window.addEventListener('touchend', endDraw);
+
+            return {
+                clear() {
+                    const dpr = window.devicePixelRatio || 1;
+                    ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+                    hasDrawn = false;
+                },
+                hasDrawn() {
+                    return hasDrawn;
+                },
+                toDataURL() {
+                    return canvas.toDataURL('image/png');
+                },
+                initSize
+            };
+        }
+
+        function switchPicTab(tab) {
+            const btnUpload = document.getElementById('tabBtnPicUpload');
+            const btnDraw = document.getElementById('tabBtnPicDraw');
+            const boxUpload = document.getElementById('tabContentPicUpload');
+            const boxDraw = document.getElementById('tabContentPicDraw');
+
+            if (tab === 'upload') {
+                btnUpload.classList.add('active');
+                btnDraw.classList.remove('active');
+                boxUpload.style.display = 'block';
+                boxDraw.style.display = 'none';
+            } else {
+                btnDraw.classList.add('active');
+                btnUpload.classList.remove('active');
+                boxDraw.style.display = 'block';
+                boxUpload.style.display = 'none';
+                setTimeout(() => {
+                    if (!picPadHelper) picPadHelper = createPadHelper('canvasPicSig');
+                    else picPadHelper.initSize();
+                }, 50);
+            }
+        }
+
+        function switchApproverTab(tab) {
+            const btnUpload = document.getElementById('tabBtnApproverUpload');
+            const btnDraw = document.getElementById('tabBtnApproverDraw');
+            const boxUpload = document.getElementById('tabContentApproverUpload');
+            const boxDraw = document.getElementById('tabContentApproverDraw');
+
+            if (tab === 'upload') {
+                btnUpload.classList.add('active');
+                btnDraw.classList.remove('active');
+                boxUpload.style.display = 'block';
+                boxDraw.style.display = 'none';
+            } else {
+                btnDraw.classList.add('active');
+                btnUpload.classList.remove('active');
+                boxDraw.style.display = 'block';
+                boxUpload.style.display = 'none';
+                setTimeout(() => {
+                    if (!approverPadHelper) approverPadHelper = createPadHelper('canvasApproverSig');
+                    else approverPadHelper.initSize();
+                }, 50);
+            }
+        }
+
+        function handlePicFileUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Ukuran file tanda tangan maksimal 2MB.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                currentPicSig = evt.target.result;
+                updatePicPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearPicPad() {
+            if (picPadHelper) picPadHelper.clear();
+        }
+
+        function savePicPad() {
+            if (!picPadHelper || !picPadHelper.hasDrawn()) {
+                alert('Silakan goreskan tanda tangan pada bidang terlebih dahulu.');
+                return;
+            }
+            currentPicSig = picPadHelper.toDataURL();
+            updatePicPreview();
+        }
+
+        function removePicSig() {
+            currentPicSig = '';
+            const f = document.getElementById('filePicSig');
+            if (f) f.value = '';
+            if (picPadHelper) picPadHelper.clear();
+            updatePicPreview();
+        }
+
+        function updatePicPreview() {
+            const img = document.getElementById('previewPicSigImg');
+            const empty = document.getElementById('previewPicSigEmpty');
+            const status = document.getElementById('previewPicSigStatus');
+            const btnRemove = document.getElementById('btnRemovePicSig');
+
+            if (currentPicSig) {
+                img.src = currentPicSig;
+                img.style.display = 'block';
+                empty.style.display = 'none';
+                status.innerText = 'Tanda Tangan Digital Terpasang';
+                btnRemove.style.display = 'inline-block';
+            } else {
+                img.style.display = 'none';
+                empty.style.display = 'block';
+                status.innerText = 'Tanda Tangan Manual (Basah)';
+                btnRemove.style.display = 'none';
+            }
+        }
+
+        function handleApproverFileUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Ukuran file tanda tangan maksimal 2MB.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                currentApproverSig = evt.target.result;
+                updateApproverPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearApproverPad() {
+            if (approverPadHelper) approverPadHelper.clear();
+        }
+
+        function saveApproverPad() {
+            if (!approverPadHelper || !approverPadHelper.hasDrawn()) {
+                alert('Silakan goreskan tanda tangan pada bidang terlebih dahulu.');
+                return;
+            }
+            currentApproverSig = approverPadHelper.toDataURL();
+            updateApproverPreview();
+        }
+
+        function removeApproverSig() {
+            currentApproverSig = '';
+            const f = document.getElementById('fileApproverSig');
+            if (f) f.value = '';
+            if (approverPadHelper) approverPadHelper.clear();
+            updateApproverPreview();
+        }
+
+        function updateApproverPreview() {
+            const img = document.getElementById('previewApproverSigImg');
+            const empty = document.getElementById('previewApproverSigEmpty');
+            const status = document.getElementById('previewApproverSigStatus');
+            const btnRemove = document.getElementById('btnRemoveApproverSig');
+
+            if (currentApproverSig) {
+                img.src = currentApproverSig;
+                img.style.display = 'block';
+                empty.style.display = 'none';
+                status.innerText = 'Tanda Tangan Digital Terpasang';
+                btnRemove.style.display = 'inline-block';
+            } else {
+                img.style.display = 'none';
+                empty.style.display = 'block';
+                status.innerText = 'Tanda Tangan Manual (Basah)';
+                btnRemove.style.display = 'none';
+            }
+        }
+
+        function renderSheetSignatures() {
+            const dispPic = document.getElementById('dispPicSig');
+            const placeholderPic = document.getElementById('dispPicPlaceholder');
+            if (currentPicSig) {
+                dispPic.src = currentPicSig;
+                dispPic.style.display = 'block';
+                placeholderPic.style.display = 'none';
+            } else {
+                dispPic.style.display = 'none';
+                placeholderPic.style.display = 'inline';
+            }
+
+            const dispApprover = document.getElementById('dispApproverSig');
+            const placeholderApprover = document.getElementById('dispApproverPlaceholder');
+            if (currentApproverSig) {
+                dispApprover.src = currentApproverSig;
+                dispApprover.style.display = 'block';
+                placeholderApprover.style.display = 'none';
+            } else {
+                dispApprover.style.display = 'none';
+                placeholderApprover.style.display = 'inline';
+            }
+        }
 
         function loadStoredSig() {
             try {
@@ -668,28 +1171,45 @@
                     const data = JSON.parse(stored);
                     if (data.letterNumber) document.getElementById('dispLetterNumber').innerText = data.letterNumber;
                     if (data.scheduleDayDate) document.getElementById('dispScheduleDayDate').innerText = data.scheduleDayDate;
+                    if (data.picName) document.getElementById('dispPicName').innerText = data.picName;
+                    if (data.picNim) {
+                        const cleanPicNim = data.picNim.replace(/^NIM\.\s*/i, '');
+                        document.getElementById('dispPicNim').innerText = 'NIM. ' + cleanPicNim;
+                    }
                     if (data.title) document.getElementById('dispApproverTitle').innerText = data.title.endsWith(',') ? data.title : (data.title + ',');
                     if (data.name) document.getElementById('dispApproverName').innerText = data.name;
                     if (data.nim) {
                         const cleanNim = data.nim.replace(/^NIM\.\s*/i, '');
                         document.getElementById('dispApproverNim').innerText = 'NIM. ' + cleanNim;
                     }
+                    if (typeof data.picSig !== 'undefined') currentPicSig = data.picSig;
+                    if (typeof data.approverSig !== 'undefined') currentApproverSig = data.approverSig;
                 }
             } catch (e) {}
+
+            renderSheetSignatures();
         }
 
         function openSigModal() {
             const rawLetterNumber = document.getElementById('dispLetterNumber').innerText.trim();
             const rawScheduleDayDate = document.getElementById('dispScheduleDayDate').innerText.trim();
+            const rawPicName = document.getElementById('dispPicName').innerText.trim();
+            const rawPicNim = document.getElementById('dispPicNim').innerText.replace(/^NIM\.\s*/i, '').trim();
             const rawTitle = document.getElementById('dispApproverTitle').innerText.replace(/,\s*$/, '').trim();
             const rawName = document.getElementById('dispApproverName').innerText.trim();
             const rawNim = document.getElementById('dispApproverNim').innerText.replace(/^NIM\.\s*/i, '').trim();
 
             document.getElementById('inputLetterNumber').value = rawLetterNumber;
             document.getElementById('inputScheduleDayDate').value = rawScheduleDayDate;
+            document.getElementById('inputPicName').value = rawPicName;
+            document.getElementById('inputPicNim').value = rawPicNim;
             document.getElementById('inputApproverTitle').value = rawTitle;
             document.getElementById('inputApproverName').value = rawName;
             document.getElementById('inputApproverNim').value = rawNim;
+
+            updatePicPreview();
+            updateApproverPreview();
+
             document.getElementById('modalAlert').style.display = 'none';
             document.getElementById('sigModal').style.display = 'flex';
         }
@@ -701,18 +1221,34 @@
         function applyLocalOnly() {
             const letterNumber = document.getElementById('inputLetterNumber').value.trim();
             const scheduleDayDate = document.getElementById('inputScheduleDayDate').value.trim();
+            const picName = document.getElementById('inputPicName').value.trim();
+            const picNim = document.getElementById('inputPicNim').value.trim();
             const title = document.getElementById('inputApproverTitle').value.trim();
             const name = document.getElementById('inputApproverName').value.trim();
             const nim = document.getElementById('inputApproverNim').value.trim();
 
             if (letterNumber) document.getElementById('dispLetterNumber').innerText = letterNumber;
             if (scheduleDayDate) document.getElementById('dispScheduleDayDate').innerText = scheduleDayDate;
+            if (picName) document.getElementById('dispPicName').innerText = picName;
+            if (picNim) document.getElementById('dispPicNim').innerText = 'NIM. ' + picNim.replace(/^NIM\.\s*/i, '');
             if (title) document.getElementById('dispApproverTitle').innerText = title.endsWith(',') ? title : (title + ',');
             if (name) document.getElementById('dispApproverName').innerText = name;
-            if (nim) document.getElementById('dispApproverNim').innerText = 'NIM. ' + nim;
+            if (nim) document.getElementById('dispApproverNim').innerText = 'NIM. ' + nim.replace(/^NIM\.\s*/i, '');
+
+            renderSheetSignatures();
 
             try {
-                localStorage.setItem(storageKey, JSON.stringify({ letterNumber, scheduleDayDate, title, name, nim }));
+                localStorage.setItem(storageKey, JSON.stringify({
+                    letterNumber,
+                    scheduleDayDate,
+                    picName,
+                    picNim,
+                    title,
+                    name,
+                    nim,
+                    picSig: currentPicSig,
+                    approverSig: currentApproverSig
+                }));
             } catch (e) {}
 
             closeSigModal();
@@ -721,15 +1257,26 @@
         function resetToDefault() {
             document.getElementById('inputLetterNumber').value = defaultSigData.letterNumber;
             document.getElementById('inputScheduleDayDate').value = defaultSigData.scheduleDayDate;
+            document.getElementById('inputPicName').value = defaultSigData.picName;
+            document.getElementById('inputPicNim').value = defaultSigData.picNim;
             document.getElementById('inputApproverTitle').value = defaultSigData.title;
             document.getElementById('inputApproverName').value = defaultSigData.name;
             document.getElementById('inputApproverNim').value = defaultSigData.nim;
 
             document.getElementById('dispLetterNumber').innerText = defaultSigData.letterNumber;
             document.getElementById('dispScheduleDayDate').innerText = defaultSigData.scheduleDayDate;
+            document.getElementById('dispPicName').innerText = defaultSigData.picName;
+            document.getElementById('dispPicNim').innerText = 'NIM. ' + (defaultSigData.picNim || '').replace(/^NIM\.\s*/i, '');
             document.getElementById('dispApproverTitle').innerText = defaultSigData.title + ',';
             document.getElementById('dispApproverName').innerText = defaultSigData.name;
-            document.getElementById('dispApproverNim').innerText = 'NIM. ' + defaultSigData.nim;
+            document.getElementById('dispApproverNim').innerText = 'NIM. ' + (defaultSigData.nim || '').replace(/^NIM\.\s*/i, '');
+
+            currentPicSig = defaultSigData.picSig;
+            currentApproverSig = defaultSigData.approverSig;
+
+            updatePicPreview();
+            updateApproverPreview();
+            renderSheetSignatures();
 
             try {
                 localStorage.removeItem(storageKey);
@@ -741,11 +1288,23 @@
         function syncSigFromSheet() {
             const letterNumber = document.getElementById('dispLetterNumber').innerText.trim();
             const scheduleDayDate = document.getElementById('dispScheduleDayDate').innerText.trim();
+            const picName = document.getElementById('dispPicName').innerText.trim();
+            const picNim = document.getElementById('dispPicNim').innerText.replace(/^NIM\.\s*/i, '').trim();
             const title = document.getElementById('dispApproverTitle').innerText.replace(/,\s*$/, '').trim();
             const name = document.getElementById('dispApproverName').innerText.trim();
             const nim = document.getElementById('dispApproverNim').innerText.replace(/^NIM\.\s*/i, '').trim();
             try {
-                localStorage.setItem(storageKey, JSON.stringify({ letterNumber, scheduleDayDate, title, name, nim }));
+                localStorage.setItem(storageKey, JSON.stringify({
+                    letterNumber,
+                    scheduleDayDate,
+                    picName,
+                    picNim,
+                    title,
+                    name,
+                    nim,
+                    picSig: currentPicSig,
+                    approverSig: currentApproverSig
+                }));
             } catch (e) {}
         }
 
@@ -755,6 +1314,8 @@
             const alertBox = document.getElementById('modalAlert');
             const letterNumber = document.getElementById('inputLetterNumber').value.trim();
             const scheduleDayDate = document.getElementById('inputScheduleDayDate').value.trim();
+            const picName = document.getElementById('inputPicName').value.trim();
+            const picNim = document.getElementById('inputPicNim').value.trim();
             const title = document.getElementById('inputApproverTitle').value.trim();
             const name = document.getElementById('inputApproverName').value.trim();
             const nim = document.getElementById('inputApproverNim').value.trim();
@@ -773,9 +1334,13 @@
                     body: JSON.stringify({
                         reference_letter_number: letterNumber,
                         letter_schedule_day_date: scheduleDayDate,
+                        person_in_charge_name: picName,
+                        person_in_charge_nim: picNim,
                         approver_title: title,
                         approver_name: name,
-                        approver_nim: nim
+                        approver_nim: nim,
+                        pic_signature: currentPicSig,
+                        approver_signature: currentApproverSig
                     })
                 });
 

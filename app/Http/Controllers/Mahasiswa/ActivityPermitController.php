@@ -381,9 +381,29 @@ class ActivityPermitController extends Controller
             'approver_nim' => ['nullable', 'string', 'max:50'],
             'person_in_charge_name' => ['nullable', 'string', 'max:255'],
             'person_in_charge_nim' => ['nullable', 'string', 'max:50'],
+            'approver_signature' => ['nullable', 'string'],
+            'approver_signature_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'pic_signature' => ['nullable', 'string'],
+            'pic_signature_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
-        $permit->update(array_filter($validated, fn ($val) => ! is_null($val)));
+        if ($request->hasFile('approver_signature_file')) {
+            $path = $request->file('approver_signature_file')->store('signatures', 'public');
+            $validated['approver_signature'] = $path;
+        } elseif ($request->has('approver_signature')) {
+            $validated['approver_signature'] = $request->input('approver_signature') ?: null;
+        }
+        unset($validated['approver_signature_file']);
+
+        if ($request->hasFile('pic_signature_file')) {
+            $path = $request->file('pic_signature_file')->store('signatures', 'public');
+            $validated['pic_signature'] = $path;
+        } elseif ($request->has('pic_signature')) {
+            $validated['pic_signature'] = $request->input('pic_signature') ?: null;
+        }
+        unset($validated['pic_signature_file']);
+
+        $permit->update(array_filter($validated, fn ($val, $key) => in_array($key, ['approver_signature', 'pic_signature']) ? true : ! is_null($val), ARRAY_FILTER_USE_BOTH));
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -397,6 +417,8 @@ class ActivityPermitController extends Controller
                     'approver_nim' => $permit->approver_nim_display,
                     'person_in_charge_name' => $permit->person_in_charge_name,
                     'person_in_charge_nim' => $permit->person_in_charge_nim,
+                    'approver_signature_url' => $permit->approver_signature_url,
+                    'pic_signature_url' => $permit->pic_signature_url,
                 ],
             ]);
         }
