@@ -32,6 +32,24 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+            <!-- Mode Tata Letak (Atas-Bawah / Berdampingan) -->
+            <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
+                <button type="button" @click="setLayoutMode('stacked')"
+                        :class="layoutMode === 'stacked' ? 'bg-white text-emerald-800 shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'"
+                        class="px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5"
+                        title="Tata Letak Atas-Bawah (Formulir di atas, Pratinjau di bawah)">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+                    <span>Atas-Bawah</span>
+                </button>
+                <button type="button" @click="setLayoutMode('split')"
+                        :class="layoutMode === 'split' ? 'bg-white text-emerald-800 shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'"
+                        class="px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5"
+                        title="Tata Letak Berdampingan (Formulir di kiri diperkecil, Pratinjau di kanan)">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v16m6-16v16M4 4h16M4 20h16"/></svg>
+                    <span>Berdampingan</span>
+                </button>
+            </div>
+
             <button type="button" @click="submitDownloadDocx()"
                class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
                 <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -236,17 +254,20 @@
         </div>
     @endif
 
-    <!-- Split Screen: Form Editor on Left, Live Sheet Preview on Right -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Main Content Layout (Atas-Bawah / Stacked by default, or Berdampingan / Split) -->
+    <div :class="layoutMode === 'stacked' ? 'space-y-8' : 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start'">
 
-        <!-- Form Column (5 cols on lg) -->
-        <div class="lg:col-span-5 space-y-4">
+        <!-- Form Column (Full-width on Stacked, or 4-cols on Split) -->
+        <div :class="layoutMode === 'stacked' ? 'w-full space-y-5' : 'lg:col-span-4 space-y-4'">
             <form id="letterForm" method="POST" action="{{ route('admin.permits.letter.update', $permit->id) }}" class="space-y-4">
                 @csrf
                 <input type="hidden" name="_method" id="formMethod" value="PUT">
                 <input type="hidden" name="date_mode" :value="dateMode">
 
-                <!-- Meta Surat Card -->
+                <!-- Responsive Grid for Cards 1 to 4 when Stacked -->
+                <div :class="layoutMode === 'stacked' ? 'grid grid-cols-1 lg:grid-cols-2 gap-5' : 'space-y-4'">
+
+                    <!-- Meta Surat Card -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
@@ -441,6 +462,8 @@
                     </div>
                 </div>
 
+                </div>
+
                 <!-- Poin-Poin Ketentuan Resmi (Daftar Ketentuan) -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -505,9 +528,10 @@
                 </div>
 
                 <!-- Action Sticky Bar -->
-                <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between gap-3 sticky bottom-4 z-10">
-                    <span class="text-[11px] text-slate-500 font-medium">Perubahan langsung terpratinjau di lembar kanan.</span>
-                    <div class="flex items-center gap-2">
+                <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky bottom-4 z-20">
+                    <span class="text-[11px] text-slate-500 font-medium"
+                          x-text="layoutMode === 'stacked' ? 'Perubahan formulir langsung terpratinjau pada lembar surat di bawah.' : 'Perubahan formulir langsung terpratinjau pada lembar kanan.'"></span>
+                    <div class="flex items-center gap-2 flex-wrap">
                         <button type="button" @click="submitDownloadDocx()"
                                 class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -526,43 +550,53 @@
             </form>
         </div>
 
-        <!-- Live Preview Sheet Column (7 cols on lg) -->
-        <div class="lg:col-span-7 sticky top-6">
-            <div class="bg-slate-200/70 p-3 sm:p-5 rounded-3xl border border-slate-300 shadow-inner">
-                <div class="flex items-center justify-between mb-3 px-2">
+        <!-- Live Preview Sheet Column -->
+        <div :class="layoutMode === 'stacked' ? 'w-full' : 'lg:col-span-8 sticky top-6'">
+            <div class="bg-slate-200/80 p-4 sm:p-6 rounded-3xl border border-slate-300 shadow-inner">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 px-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span class="text-xs font-black uppercase tracking-wider text-slate-700">Live Pratinjau Lembar Surat Resmi</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200">Format A4</span>
                     </div>
-                    <span class="text-[11px] font-mono text-slate-500">Format Dinas UNSIL</span>
+                    <div class="flex items-center gap-3">
+                        <span class="text-[11px] font-mono text-slate-500">210 × 297 mm</span>
+                        <a :href="'{{ route('admin.permits.letter.print', $permit->id) }}?date_mode=' + dateMode" target="_blank"
+                           class="text-xs font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-1 hover:underline">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                            <span>Buka Pratinjau Cetak Penuh</span>
+                        </a>
+                    </div>
                 </div>
 
-                <!-- The Formal White Letter Sheet (Format Kertas A4: 210mm x 297mm) -->
-                <div class="bg-white rounded-lg shadow-xl border border-slate-300 text-black relative mx-auto"
-                     style="font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.25; width: 100%; max-width: 794px; min-height: 1123px; height: 1123px; padding: 15mm 20mm 20mm 20mm; box-sizing: border-box; overflow: hidden; position: relative;">
+                <!-- Overflow wrapper to prevent squishing on narrow viewports -->
+                <div class="overflow-x-auto pb-4 flex justify-center">
+                    <!-- The Formal White Letter Sheet (Format Kertas A4: 210mm x 297mm) -->
+                    <div class="bg-white rounded-lg shadow-xl border border-slate-300 text-black relative"
+                         style="font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.25; width: 210mm; min-width: 210mm; max-width: 210mm; min-height: 297mm; padding: 15mm 20mm 20mm 20mm; box-sizing: border-box; position: relative;">
 
-                    <!-- Kop Surat Resmi (Sesuai Spesifikasi Teknis) -->
-                    <div style="position: relative; width: 100%; margin-bottom: 12px;">
-                        <!-- Logo di sisi kiri, ukuran 3 × 3 cm (rasio dikunci), rata margin kiri, ±0.13 cm di bawah awal paragraf pertama -->
-                        <img src="{{ asset('images/logo-unsil.png') }}"
-                             alt="Logo UNSIL"
-                             onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/2/29/Logo_Universitas_Siliwangi.png'"
-                             style="position: absolute; left: 0; top: 1.3mm; width: 30mm; height: 30mm; object-fit: contain; pointer-events: none; z-index: 10;">
-                        <!-- Teks Kop: font Times New Roman, warna hitam, rata tengah (center), indent kiri 1,75 cm -->
-                        <div style="margin-left: 17.5mm; text-align: center; color: #000000; font-family: 'Times New Roman', Times, serif; letter-spacing: normal;">
-                            <p style="margin: 0; padding: 0; font-size: 16pt; font-weight: normal; line-height: 1.15;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,</p>
-                            <p style="margin: 0; padding: 0; font-size: 16pt; font-weight: normal; line-height: 1.15;">DAN TEKNOLOGI</p>
-                            <p style="margin: 0; padding: 0; font-size: 14pt; font-weight: bold; line-height: 1.15;">UNIVERSITAS SILIWANGI</p>
-                            <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115</p>
-                            <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Jalan Mugarsari Kecamatan Tamansari 46146</p>
-                            <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Telepon (0265) 330634, 333092 Faksimile (0265) 325812</p>
-                            <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Laman: <a href="http://www.unsil.ac.id" style="color: #000000; text-decoration: none;">www.unsil.ac.id</a> Posel: <a href="mailto:info@unsil.ac.id" style="color: #000000; text-decoration: none;">info@unsil.ac.id</a></p>
+                        <!-- Kop Surat Resmi (Sesuai Spesifikasi Teknis: Lebar Teks 170mm) -->
+                        <div style="position: relative; width: 170mm; margin: 0 auto 12px auto;">
+                            <!-- Logo di sisi kiri, ukuran 3 × 3 cm (rasio dikunci), rata margin kiri, ±0.13 cm di bawah awal paragraf pertama -->
+                            <img src="{{ asset('images/logo-unsil.png') }}"
+                                 alt="Logo UNSIL"
+                                 onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/2/29/Logo_Universitas_Siliwangi.png'"
+                                 style="position: absolute; left: 0; top: 1.3mm; width: 30mm; height: 30mm; object-fit: contain; pointer-events: none; z-index: 10;">
+                            <!-- Teks Kop: font Times New Roman, warna hitam, rata tengah (center), indent/padding 24mm -->
+                            <div style="margin: 0; padding: 0 24mm; text-align: center; color: #000000; font-family: 'Times New Roman', Times, serif; letter-spacing: normal;">
+                                <p style="margin: 0; padding: 0; font-size: 16pt; font-weight: normal; line-height: 1.15;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,</p>
+                                <p style="margin: 0; padding: 0; font-size: 16pt; font-weight: normal; line-height: 1.15;">DAN TEKNOLOGI</p>
+                                <p style="margin: 0; padding: 0; font-size: 14pt; font-weight: bold; line-height: 1.15;">UNIVERSITAS SILIWANGI</p>
+                                <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115</p>
+                                <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Jalan Mugarsari Kecamatan Tamansari 46146</p>
+                                <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Telepon (0265) 330634, 333092 Faksimile (0265) 325812</p>
+                                <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Laman: <a href="http://www.unsil.ac.id" style="color: #000000; text-decoration: none;">www.unsil.ac.id</a> Posel: <a href="mailto:info@unsil.ac.id" style="color: #000000; text-decoration: none;">info@unsil.ac.id</a></p>
+                            </div>
+                            <!-- Garis Pemisah Kop: Panjang 17 cm, tebal 2.75 pt solid, 5 pt di bawah baris ke-7 -->
+                            <div style="margin: 0; padding-top: 5pt; width: 170mm;">
+                                <div style="width: 170mm; border-bottom: 2.75pt solid #000000; height: 0; margin: 0;"></div>
+                            </div>
                         </div>
-                        <!-- Garis Pemisah Kop: Panjang 17 cm, tebal 2.75 pt solid, 5 pt di bawah baris ke-7 -->
-                        <div style="margin: 0; padding-top: 5pt; width: 100%;">
-                            <div style="width: 100%; border-bottom: 2.75pt solid #000000; height: 0; margin: 0;"></div>
-                        </div>
-                    </div>
 
                     <!-- Letter Meta Table -->
                     <table class="w-full text-[10pt] mb-3" style="border-collapse: collapse; line-height: 1.25;">
@@ -663,6 +697,8 @@
 
     </div>
 
+    </div>
+
     <!-- Modal Catatan Revisi Warek 3 -->
     <div id="revisionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
@@ -713,6 +749,13 @@ function letterEditorData() {
     const defaultTemplateConditions = @json(\App\Models\ActivityPermit::defaultConditions());
 
     return {
+        layoutMode: localStorage.getItem('sik_editor_layout') || 'stacked',
+        setLayoutMode(mode) {
+            this.layoutMode = mode;
+            try {
+                localStorage.setItem('sik_editor_layout', mode);
+            } catch (e) {}
+        },
         letterNumber: @json($permit->letter_number ?: ''),
         letterDate: @json($permit->letter_date ? $permit->letter_date->format('Y-m-d') : now()->format('Y-m-d')),
         dateMode: 'full',
@@ -769,9 +812,11 @@ function letterEditorData() {
             const day2 = days[d2.getDay()];
 
             if (d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear()) {
-                this.scheduleDayDate = `${day1} s.d ${day2}, ${d1.getDate()} s.d ${d2.getDate()} ${months[d1.getMonth()]} ${d1.getFullYear()}`;
+                this.scheduleDayDate = `${day1} - ${day2}, ${d1.getDate()} - ${d2.getDate()} ${months[d1.getMonth()]} ${d1.getFullYear()}`;
+            } else if (d1.getFullYear() === d2.getFullYear()) {
+                this.scheduleDayDate = `${day1} - ${day2}, ${d1.getDate()} ${months[d1.getMonth()]} - ${d2.getDate()} ${months[d2.getMonth()]} ${d1.getFullYear()}`;
             } else {
-                this.scheduleDayDate = `${day1}, ${d1.getDate()} ${months[d1.getMonth()]} ${d1.getFullYear()} s.d ${day2}, ${d2.getDate()} ${months[d2.getMonth()]} ${d2.getFullYear()}`;
+                this.scheduleDayDate = `${day1}, ${d1.getDate()} ${months[d1.getMonth()]} ${d1.getFullYear()} - ${day2}, ${d2.getDate()} ${months[d2.getMonth()]} ${d2.getFullYear()}`;
             }
         },
 
