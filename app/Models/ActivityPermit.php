@@ -426,7 +426,41 @@ class ActivityPermit extends Model
     }
 
     /**
-     * Get default schedule day and date formatted.
+     * Convert English day and month names to Indonesian.
+     */
+    public static function formatToIndonesianDayDate(?string $value): string
+    {
+        if (! $value) {
+            return '-';
+        }
+
+        $enToId = [
+            'Sunday' => 'Minggu',
+            'Monday' => 'Senin',
+            'Tuesday' => 'Selasa',
+            'Wednesday' => 'Rabu',
+            'Thursday' => 'Kamis',
+            'Friday' => 'Jumat',
+            'Saturday' => 'Sabtu',
+            'January' => 'Januari',
+            'February' => 'Februari',
+            'March' => 'Maret',
+            'April' => 'April',
+            'May' => 'Mei',
+            'June' => 'Juni',
+            'July' => 'Juli',
+            'August' => 'Agustus',
+            'September' => 'September',
+            'October' => 'Oktober',
+            'November' => 'November',
+            'December' => 'Desember',
+        ];
+
+        return strtr($value, $enToId);
+    }
+
+    /**
+     * Get default schedule day and date formatted in Indonesian.
      */
     public function getDefaultScheduleDayDate(): string
     {
@@ -434,12 +468,25 @@ class ActivityPermit extends Model
             return '-';
         }
 
-        $formatted = $this->start_date->translatedFormat('l, d F Y');
+        $startFormatted = $this->start_date->copy()->locale('id')->translatedFormat('l, d F Y');
+
         if ($this->end_date && $this->end_date->ne($this->start_date)) {
-            $formatted .= ' s.d '.$this->end_date->translatedFormat('l, d F Y');
+            $endFormatted = $this->end_date->copy()->locale('id')->translatedFormat('l, d F Y');
+
+            return static::formatToIndonesianDayDate($startFormatted.' s.d '.$endFormatted);
         }
 
-        return $formatted;
+        return static::formatToIndonesianDayDate($startFormatted);
+    }
+
+    /**
+     * Get formatted schedule day and date in Indonesian.
+     */
+    public function getFormattedScheduleDayDateAttribute(): string
+    {
+        $raw = $this->letter_schedule_day_date ?: $this->getDefaultScheduleDayDate();
+
+        return static::formatToIndonesianDayDate($raw);
     }
 
     /**

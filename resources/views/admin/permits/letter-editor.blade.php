@@ -722,7 +722,7 @@ function letterEditorData() {
         refLetterNumber: @json($permit->reference_letter_number ?: ''),
         startDateInput: @json($permit->start_date ? $permit->start_date->format('Y-m-d') : now()->format('Y-m-d')),
         endDateInput: @json($permit->end_date ? $permit->end_date->format('Y-m-d') : ($permit->start_date ? $permit->start_date->format('Y-m-d') : now()->format('Y-m-d'))),
-        scheduleDayDate: @json($permit->letter_schedule_day_date ?: $permit->getDefaultScheduleDayDate()),
+        scheduleDayDate: @json($permit->formatted_schedule_day_date),
         scheduleTime: @json($permit->letter_schedule_time ?: $permit->getDefaultScheduleTime()),
         isSampaiSelesai: true,
         schedulePlace: @json($permit->letter_schedule_place ?: $permit->location),

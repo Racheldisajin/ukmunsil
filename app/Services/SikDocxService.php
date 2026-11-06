@@ -115,7 +115,7 @@ class SikDocxService
             'nama_kegiatan' => $permit->title,
             'tanggal_mulai' => $startDate,
             'tanggal_selesai' => $endDate,
-            'hari_tanggal' => $permit->letter_schedule_day_date ?: $permit->getDefaultScheduleDayDate(),
+            'hari_tanggal' => $permit->formatted_schedule_day_date,
             'waktu' => $permit->letter_schedule_time ?: $permit->getDefaultScheduleTime(),
             'tempat' => $permit->letter_schedule_place ?: $permit->location,
             'pendanaan' => 'non_dipa',

@@ -87,14 +87,15 @@
             line-height: 1.25;
         }
 
-        /* Kop Surat Resmi Ormawa (Sesuai Spesifikasi Teknis Kop Surat Balasan) */
+        /* Kop Surat Resmi Ormawa (Logo Unsil di Kiri, Logo UKM di Kanan) */
         .kop-container {
             position: relative;
             width: 170mm; /* Selebar area teks 17 cm */
             margin-bottom: 12px;
         }
 
-        .kop-logo {
+        .kop-logo,
+        .kop-logo-left {
             position: absolute;
             left: 0; /* Rata margin kiri (offset ≈ 0 cm) */
             top: 1.3mm; /* ±0,13 cm di bawah awal paragraf pertama */
@@ -105,8 +106,20 @@
             z-index: 10;
         }
 
+        .kop-logo-right {
+            position: absolute;
+            right: 0; /* Rata margin kanan */
+            top: 1.3mm; /* ±0,13 cm di bawah awal paragraf pertama */
+            width: 30mm; /* 3 × 3 cm (rasio dikunci) */
+            height: 30mm;
+            object-fit: contain;
+            pointer-events: none;
+            z-index: 10;
+        }
+
         .kop-content {
-            margin-left: 17.5mm; /* Indent kiri 1,75 cm agar tidak tertimpa logo */
+            margin: 0;
+            padding: 0 24mm; /* Ruang simetris agar teks rata tengah sempurna di antara kedua logo */
             text-align: center; /* Rata tengah (center) */
             color: #000000;
             font-family: "Times New Roman", Times, serif;
@@ -305,10 +318,17 @@
     </div>
 
     <div class="page">
-        <!-- Kop Surat Resmi Ormawa (Sesuai Spesifikasi Teknis Kop Surat Balasan) -->
+        <!-- Kop Surat Resmi Ormawa (Logo Unsil di Kiri, Logo UKM di Kanan) -->
         <div class="kop-container">
-            <img src="{{ asset('images/logo-unsil.png') }}" alt="Logo Universitas Siliwangi" class="kop-logo"
+            <img src="{{ asset('images/logo-unsil.png') }}" alt="Logo Universitas Siliwangi" class="kop-logo-left"
                  onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/2/29/Logo_Universitas_Siliwangi.png'">
+            @php
+                $ukmLogoUrl = $permit->ukm?->logo_url;
+            @endphp
+            @if($ukmLogoUrl)
+                <img src="{{ $ukmLogoUrl }}" alt="Logo {{ $permit->organizer_display }}" class="kop-logo-right"
+                     onerror="this.style.display='none'">
+            @endif
             <div class="kop-content">
                 <p class="kop-p kop-line-1">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,</p>
                 <p class="kop-p kop-line-2">DAN TEKNOLOGI</p>
@@ -374,7 +394,7 @@
                 <tr>
                     <td style="width: 130px;">Hari, Tanggal</td>
                     <td class="colon">:</td>
-                    <td><strong>{{ $permit->letter_schedule_day_date ?: $permit->getDefaultScheduleDayDate() }}</strong></td>
+                    <td><strong>{{ $permit->formatted_schedule_day_date }}</strong></td>
                 </tr>
                 @if($permit->letter_schedule_time && $permit->letter_schedule_time !== 'Sesuai Jadwal')
                 <tr>

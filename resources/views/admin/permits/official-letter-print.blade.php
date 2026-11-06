@@ -429,7 +429,7 @@
                 <tr>
                     <td style="width: 110px;">Hari, Tanggal</td>
                     <td class="colon">:</td>
-                    <td>{{ $permit->letter_schedule_day_date ?: $permit->getDefaultScheduleDayDate() }}</td>
+                    <td>{{ $permit->formatted_schedule_day_date }}</td>
                 </tr>
                 @if($permit->letter_schedule_time && $permit->letter_schedule_time !== 'Sesuai Jadwal')
                 <tr>
