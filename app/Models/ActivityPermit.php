@@ -29,6 +29,9 @@ use Illuminate\Support\Facades\Storage;
     'person_in_charge_name',
     'person_in_charge_nim',
     'person_in_charge_phone',
+    'approver_title',
+    'approver_name',
+    'approver_nim',
     'proposal_file',
     'cover_letter_file',
     'external_invitation_file',
@@ -201,6 +204,30 @@ class ActivityPermit extends Model
         }
 
         return $this->organizer_name ?: 'Non-UKM / Lembaga Mahasiswa';
+    }
+
+    /**
+     * Get display title for the approving official/leader.
+     */
+    public function getApproverTitleDisplayAttribute(): string
+    {
+        return $this->approver_title ?: "Ketua Umum {$this->organizer_display}";
+    }
+
+    /**
+     * Get display name for the approving official/leader.
+     */
+    public function getApproverNameDisplayAttribute(): string
+    {
+        return $this->approver_name ?: ($this->ukm?->leader?->name ?: $this->user->name);
+    }
+
+    /**
+     * Get display NIM for the approving official/leader.
+     */
+    public function getApproverNimDisplayAttribute(): string
+    {
+        return $this->approver_nim ?: ($this->ukm?->leader?->nip_nim ?: ($this->user->nip_nim ?? '-'));
     }
 
     public function isPending(): bool

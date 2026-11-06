@@ -129,6 +129,7 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::get('/sik/{permit}/surat-balasan/cetak', [MahasiswaPermitController::class, 'printOfficialLetter'])->name('permits.letter.print');
         Route::get('/sik/{permit}/surat-balasan/docx', [MahasiswaPermitController::class, 'downloadDocx'])->name('permits.letter.docx');
         Route::get('/sik/{permit}/surat-permohonan/cetak', [MahasiswaPermitController::class, 'printRequestLetter'])->name('permits.request.print');
+        Route::post('/sik/{permit}/surat-permohonan/update', [MahasiswaPermitController::class, 'updateRequestLetter'])->name('permits.request.update');
 
         // Legacy facility aliases
         Route::get('/facilities', fn () => redirect()->route('mahasiswa.permits.index'))->name('facilities.index');

@@ -339,6 +339,40 @@
                            class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-emerald-600 font-mono text-slate-700">
                 </div>
             </div>
+
+            <!-- Bagian Mengetahui (Ketua Umum / Pimpinan Ormawa) -->
+            <div class="pt-4 border-t border-slate-100">
+                <div class="mb-3">
+                    <h3 class="text-xs font-bold text-slate-900">Pimpinan / Ketua Mengetahui (Untuk Tanda Tangan Surat Permohonan)</h3>
+                    <p class="text-[11px] text-slate-500">Opsional, bila ingin mengisi manual nama dan NIM pimpinan/ketua ormawa yang bertanda tangan (default: otomatis dari data UKM).</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            Jabatan Mengetahui
+                        </label>
+                        <input type="text" name="approver_title" value="{{ old('approver_title') }}"
+                               placeholder="Contoh: Ketua Umum UKM Taekwondo Siliwangi"
+                               class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-emerald-600 font-medium text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            Nama Pimpinan / Ketua
+                        </label>
+                        <input type="text" name="approver_name" value="{{ old('approver_name') }}"
+                               placeholder="Contoh: Ahmad Farhan"
+                               class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-emerald-600 font-medium text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            NIM Pimpinan / Ketua
+                        </label>
+                        <input type="text" name="approver_nim" value="{{ old('approver_nim') }}"
+                               placeholder="Contoh: 220102001"
+                               class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-emerald-600 font-mono text-slate-700">
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Card 5: Dokumen & Berkas Pendukung -->

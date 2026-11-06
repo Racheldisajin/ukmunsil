@@ -11,6 +11,7 @@ use App\Models\Ukm;
 use App\Models\User;
 use App\Services\SikDocxService;
 use Exception;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -135,6 +136,9 @@ class ActivityPermitController extends Controller
             'person_in_charge_name' => ['required', 'string', 'max:255'],
             'person_in_charge_nim' => ['nullable', 'string', 'max:50'],
             'person_in_charge_phone' => ['required', 'string', 'max:30'],
+            'approver_title' => ['nullable', 'string', 'max:255'],
+            'approver_name' => ['nullable', 'string', 'max:255'],
+            'approver_nim' => ['nullable', 'string', 'max:50'],
             'reference_letter_number' => ['nullable', 'string', 'max:150'],
             'proposal_file' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
             'cover_letter_file' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
@@ -200,6 +204,9 @@ class ActivityPermitController extends Controller
             'person_in_charge_name' => $validated['person_in_charge_name'],
             'person_in_charge_nim' => $validated['person_in_charge_nim'] ?? null,
             'person_in_charge_phone' => $validated['person_in_charge_phone'],
+            'approver_title' => $validated['approver_title'] ?? null,
+            'approver_name' => $validated['approver_name'] ?? null,
+            'approver_nim' => $validated['approver_nim'] ?? null,
             'reference_letter_number' => $referenceNumber,
             'proposal_file' => $proposalPath,
             'cover_letter_file' => $coverLetterPath,
@@ -345,6 +352,52 @@ class ActivityPermitController extends Controller
         $permit->load(['ukm.category', 'ukm.leader', 'user', 'activity']);
 
         return view('mahasiswa.permits.request-letter-print', compact('ukm', 'permit'));
+    }
+
+    /**
+     * Update manual signatures / approver details for the student request letter.
+     */
+    public function updateRequestLetter(Request $request, ActivityPermit $permit): JsonResponse|RedirectResponse
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $ukm = $user->activeRepresentedUkm();
+
+        $canAccess = ($permit->user_id === $user->id) || ($ukm && $permit->ukm_id === $ukm->id) || $user->isAdmin();
+
+        if (! $canAccess) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+            }
+
+            return redirect()->route('mahasiswa.permits.index')->with('error', 'Akses ditolak.');
+        }
+
+        $validated = $request->validate([
+            'approver_title' => ['nullable', 'string', 'max:255'],
+            'approver_name' => ['nullable', 'string', 'max:255'],
+            'approver_nim' => ['nullable', 'string', 'max:50'],
+            'person_in_charge_name' => ['nullable', 'string', 'max:255'],
+            'person_in_charge_nim' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        $permit->update(array_filter($validated, fn ($val) => ! is_null($val)));
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Data penandatangan berhasil disimpan.',
+                'data' => [
+                    'approver_title' => $permit->approver_title_display,
+                    'approver_name' => $permit->approver_name_display,
+                    'approver_nim' => $permit->approver_nim_display,
+                    'person_in_charge_name' => $permit->person_in_charge_name,
+                    'person_in_charge_nim' => $permit->person_in_charge_nim,
+                ],
+            ]);
+        }
+
+        return back()->with('success', 'Data penandatangan berhasil diperbarui.');
     }
 
     /**
