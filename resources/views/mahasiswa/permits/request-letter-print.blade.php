@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Surat Permohonan Izin Kegiatan - {{ $permit->reference_letter_number ?: $permit->title }}</title>
     <style>
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -15,18 +20,20 @@
         body {
             background-color: #f1f5f9;
             color: #000000;
-            padding: 25px 15px;
+            padding: 25px 0;
             font-size: 12pt;
-            line-height: 1.5;
+            line-height: 1.25;
         }
 
         .no-print {
-            max-width: 800px;
+            width: 210mm;
+            max-width: 100%;
             margin: 0 auto 20px auto;
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 0 5px;
         }
 
         .btn {
@@ -62,102 +69,146 @@
             background: #f8fafc;
         }
 
+        /* True A4 Paper Dimension (210mm x 297mm, Margins: Top 15mm, Bottom 20mm, Left 20mm, Right 20mm) */
         .page {
-            max-width: 800px;
+            width: 210mm;
+            height: 297mm;
+            min-height: 297mm;
+            max-height: 297mm;
             margin: 0 auto;
             background: #ffffff;
-            padding: 40px 60px 50px 60px;
+            padding: 15mm 20mm 20mm 20mm;
             border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             position: relative;
+            box-sizing: border-box;
+            overflow: hidden;
+            font-size: 12pt;
+            line-height: 1.25;
         }
 
-        /* Kop Surat Ormawa / UKM */
-        .kop {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 18px;
-            padding-bottom: 12px;
-            border-bottom: 3px double #000000;
-            margin-bottom: 22px;
-            text-align: center;
+        /* Kop Surat Resmi Ormawa (Sesuai Spesifikasi Teknis Kop Surat Balasan) */
+        .kop-container {
+            position: relative;
+            width: 170mm; /* Selebar area teks 17 cm */
+            margin-bottom: 12px;
         }
 
         .kop-logo {
-            width: 75px;
-            height: 75px;
+            position: absolute;
+            left: 0; /* Rata margin kiri (offset ≈ 0 cm) */
+            top: 1.3mm; /* ±0,13 cm di bawah awal paragraf pertama */
+            width: 30mm; /* 3 × 3 cm (rasio dikunci) */
+            height: 30mm;
             object-fit: contain;
-            flex-shrink: 0;
+            pointer-events: none;
+            z-index: 10;
         }
 
-        .kop-text h3 {
-            font-size: 11pt;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 2px;
+        .kop-content {
+            margin-left: 17.5mm; /* Indent kiri 1,75 cm agar tidak tertimpa logo */
+            text-align: center; /* Rata tengah (center) */
+            color: #000000;
+            font-family: "Times New Roman", Times, serif;
+            letter-spacing: normal;
         }
 
-        .kop-text h2 {
-            font-size: 13pt;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #0f172a;
-            margin-bottom: 2px;
+        .kop-p {
+            margin: 0;
+            padding: 0;
+            line-height: 1.15; /* Spasi Single */
+            font-family: "Times New Roman", Times, serif;
+            color: #000000;
         }
 
-        .kop-text h1 {
+        .kop-line-1,
+        .kop-line-2 {
+            font-size: 16pt;
+            font-weight: normal;
+        }
+
+        .kop-line-3 {
+            font-size: 14pt;
+            font-weight: bold;
+        }
+
+        .kop-line-ormawa {
+            font-size: 14pt;
+            font-weight: bold;
+        }
+
+        .kop-line-4,
+        .kop-line-5,
+        .kop-line-6,
+        .kop-line-7 {
             font-size: 12pt;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 2px;
+            font-weight: normal;
         }
 
-        .kop-text p {
-            font-size: 9pt;
-            line-height: 1.35;
+        .kop-line-7 a {
+            color: #000000;
+            text-decoration: none;
+        }
+
+        /* Garis Pemisah Kop: Panjang 17 cm, tebal 2.75 pt solid, 5 pt di bawah baris */
+        .kop-divider-p {
+            margin: 0;
+            padding-top: 5pt;
+            width: 170mm;
+        }
+
+        .kop-divider-line {
+            width: 170mm;
+            border-bottom: 2.75pt solid #000000;
+            height: 0;
+            margin: 0;
         }
 
         /* Meta Header Surat */
         .letter-meta-header {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 20px;
-            font-size: 12pt;
+            margin-bottom: 12px;
+            font-size: 10pt;
+            line-height: 1.25;
         }
 
         .meta-left table {
             border-collapse: collapse;
+            font-size: 10pt;
+            line-height: 1.25;
         }
 
         .meta-left td {
-            padding: 1.5px 0;
+            padding: 1px 0;
             vertical-align: top;
         }
 
         .meta-right {
             text-align: right;
+            font-size: 10pt;
+            line-height: 1.25;
             white-space: nowrap;
         }
 
         /* Yth */
         .letter-recipient {
-            margin-bottom: 20px;
-            line-height: 1.4;
+            margin-bottom: 12px;
+            font-size: 10pt;
+            line-height: 1.25;
         }
 
         /* Isi */
         .letter-body {
             text-align: justify;
-            margin-bottom: 25px;
+            margin-bottom: 14px;
+            font-size: 10.5pt;
+            line-height: 1.25;
         }
 
         .letter-body p {
-            margin-bottom: 12px;
-            text-indent: 36px;
+            margin-bottom: 8px;
+            text-indent: 0;
         }
 
         .letter-body p.no-indent {
@@ -166,15 +217,15 @@
 
         .schedule-table {
             width: 100%;
-            margin: 12px 0 16px 0;
-            padding-left: 36px;
+            margin: 8px 0;
             border-collapse: collapse;
+            font-size: 10pt;
+            line-height: 1.25;
         }
 
         .schedule-table td {
-            padding: 3px 0;
+            padding: 1.5px 0;
             vertical-align: top;
-            font-size: 11.5pt;
         }
 
         .schedule-table td.colon {
@@ -184,11 +235,12 @@
 
         /* Tanda Tangan */
         .signature-grid {
-            margin-top: 35px;
+            margin-top: 15px;
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
-            font-size: 11.5pt;
+            font-size: 10pt;
+            line-height: 1.2;
             text-align: center;
         }
 
@@ -199,7 +251,7 @@
         }
 
         .sig-space {
-            height: 75px;
+            height: 55px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -211,9 +263,12 @@
         }
 
         @media print {
-            body {
-                background: #ffffff;
-                padding: 0;
+            html, body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 210mm !important;
+                height: 297mm !important;
             }
 
             .no-print {
@@ -221,11 +276,17 @@
             }
 
             .page {
-                border: none;
-                box-shadow: none;
-                padding: 20mm 20mm 20mm 20mm;
-                max-width: 100%;
-                width: 100%;
+                width: 210mm !important;
+                height: 297mm !important;
+                min-height: 297mm !important;
+                max-height: 297mm !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 15mm 20mm 20mm 20mm !important;
+                margin: 0 !important;
+                overflow: hidden !important;
+                page-break-after: avoid !important;
+                page-break-inside: avoid !important;
             }
         }
     </style>
@@ -244,21 +305,22 @@
     </div>
 
     <div class="page">
-        <!-- Kop Surat Ormawa / Panitia Pelaksana -->
-        <div class="kop">
-            @if($permit->ukm && $permit->ukm->logo_url)
-                <img src="{{ $permit->ukm->logo_url }}" alt="Logo {{ $permit->organizer_display }}" class="kop-logo"
-                     onerror="this.src='{{ asset('images/logo-unsil.png') }}'">
-            @else
-                <img src="{{ asset('images/logo-unsil.png') }}" alt="Logo Universitas Siliwangi" class="kop-logo"
-                     onerror="this.style.display='none'">
-            @endif
-            <div class="kop-text">
-                <h3>KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI</h3>
-                <h1>UNIVERSITAS SILIWANGI</h1>
-                <h2>{{ $permit->organizer_display }}</h2>
-                <p>Kampus Universitas Siliwangi, Jalan Siliwangi Nomor 24 Kota Tasikmalaya 46115</p>
-                <p>Surel / Kontak: {{ $permit->person_in_charge_phone }} | Sistem Informasi Mahasiswa (SIM UKM)</p>
+        <!-- Kop Surat Resmi Ormawa (Sesuai Spesifikasi Teknis Kop Surat Balasan) -->
+        <div class="kop-container">
+            <img src="{{ asset('images/logo-unsil.png') }}" alt="Logo Universitas Siliwangi" class="kop-logo"
+                 onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/2/29/Logo_Universitas_Siliwangi.png'">
+            <div class="kop-content">
+                <p class="kop-p kop-line-1">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,</p>
+                <p class="kop-p kop-line-2">DAN TEKNOLOGI</p>
+                <p class="kop-p kop-line-3">UNIVERSITAS SILIWANGI</p>
+                <p class="kop-p kop-line-ormawa">{{ strtoupper($permit->organizer_display) }}</p>
+                <p class="kop-p kop-line-4">Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115</p>
+                <p class="kop-p kop-line-5">Jalan Mugarsari Kecamatan Tamansari 46146</p>
+                <p class="kop-p kop-line-6">Telepon (0265) 330634, 333092 Faksimile (0265) 325812</p>
+                <p class="kop-p kop-line-7">Laman: <a href="http://www.unsil.ac.id">www.unsil.ac.id</a> Posel: <a href="mailto:{{ $permit->ukm->email ?? 'info@unsil.ac.id' }}">{{ $permit->ukm->email ?? 'info@unsil.ac.id' }}</a></p>
+            </div>
+            <div class="kop-divider-p">
+                <div class="kop-divider-line"></div>
             </div>
         </div>
 
@@ -359,7 +421,7 @@
                 <p>Ketua Pelaksana Kegiatan,</p>
                 <div class="sig-space">
                     <img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data={{ urlencode(route('sik.verify', $permit->permit_number ?: $permit->id)) }}"
-                         alt="QR Validasi" style="width: 60px; height: 60px; border: 1px solid #e2e8f0; padding: 2px;">
+                         alt="QR Validasi" style="width: 55px; height: 55px; border: 1px solid #e2e8f0; padding: 2px;">
                 </div>
                 <p class="sig-name">{{ $permit->person_in_charge_name }}</p>
                 <p>NIM. {{ $permit->person_in_charge_nim ?: '-' }}</p>
@@ -369,7 +431,7 @@
                 <p>Mengetahui,</p>
                 <p>Ketua Umum {{ $permit->organizer_display }},</p>
                 <div class="sig-space">
-                    <span style="color: #64748b; font-size: 10pt; font-style: italic;">[Tanda Tangan Digital]</span>
+                    <span style="color: #64748b; font-size: 9pt; font-style: italic;">[Tanda Tangan Digital]</span>
                 </div>
                 <p class="sig-name">{{ $permit->ukm?->leader?->name ?: $permit->user->name }}</p>
                 <p>NIM. {{ $permit->ukm?->leader?->nip_nim ?: $permit->user->nip_nim ?? '-' }}</p>
@@ -379,4 +441,3 @@
 
 </body>
 </html>
-
