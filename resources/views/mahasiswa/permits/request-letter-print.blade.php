@@ -142,7 +142,7 @@
 
         .kop-line-3 {
             font-size: 14pt;
-            font-weight: normal;
+            font-weight: bold;
         }
 
         .kop-line-ormawa {
