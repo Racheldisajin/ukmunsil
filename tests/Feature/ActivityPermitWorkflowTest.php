@@ -650,6 +650,38 @@ class ActivityPermitWorkflowTest extends TestCase
         $printReqResponse->assertSee('Permohonan Izin Kegiatan');
         $printReqResponse->assertSee('Campus League Futsal 2026');
         $printReqResponse->assertSee('Gor ITB Jatinangor, Jawa Barat');
+
+        // Student can update manual letter number and approver signature
+        $updateReqResponse = $this->postJson(route('mahasiswa.permits.request.update', $permit->id), [
+            'reference_letter_number' => '099/MANUAL/UKM/XI/2026',
+            'approver_title' => 'Ketua Umum Futsal Siliwangi',
+            'approver_name' => 'Faris Pratama',
+            'approver_nim' => '220102099',
+        ]);
+        $updateReqResponse->assertStatus(200);
+        $updateReqResponse->assertJson([
+            'success' => true,
+            'data' => [
+                'reference_letter_number' => '099/MANUAL/UKM/XI/2026',
+                'approver_title' => 'Ketua Umum Futsal Siliwangi',
+                'approver_name' => 'Faris Pratama',
+                'approver_nim' => '220102099',
+            ],
+        ]);
+
+        $permit->refresh();
+        $this->assertEquals('099/MANUAL/UKM/XI/2026', $permit->reference_letter_number);
+        $this->assertEquals('Ketua Umum Futsal Siliwangi', $permit->approver_title);
+        $this->assertEquals('Faris Pratama', $permit->approver_name);
+        $this->assertEquals('220102099', $permit->approver_nim);
+
+        // Printing again shows the updated manual letter number and approver
+        $printReqResponse2 = $this->get(route('mahasiswa.permits.request.print', $permit->id));
+        $printReqResponse2->assertStatus(200);
+        $printReqResponse2->assertSee('099/MANUAL/UKM/XI/2026');
+        $printReqResponse2->assertSee('Ketua Umum Futsal Siliwangi');
+        $printReqResponse2->assertSee('Faris Pratama');
+        $printReqResponse2->assertSee('220102099');
     }
 
     /**

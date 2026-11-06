@@ -447,7 +447,7 @@
         <div style="display: flex; gap: 10px; align-items: center;">
             <button type="button" onclick="openSigModal()" class="btn btn-secondary" style="color: #0f766e; border-color: #99f6e4; background: #f0fdfa;">
                 <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                <span>Isi Manual TTD Mengetahui</span>
+                <span>Isi Manual Nomor Surat & TTD</span>
             </button>
             <button onclick="window.print()" class="btn btn-primary">
                 Cetak Surat Permohonan (PDF)
@@ -489,7 +489,9 @@
                     <tr>
                         <td style="width: 85px;">Nomor</td>
                         <td style="width: 15px; text-align: center;">:</td>
-                        <td>{{ $permit->reference_letter_number ?: \App\Models\ActivityPermit::generateReferenceLetterNumber($permit->ukm_id) }}</td>
+                        <td>
+                            <span id="dispLetterNumber" class="editable-field" contenteditable="true" title="Klik langsung untuk mengedit nomor surat" onblur="syncSigFromSheet()">{{ $permit->reference_letter_number ?: \App\Models\ActivityPermit::generateReferenceLetterNumber($permit->ukm_id) }}</span>
+                        </td>
                     </tr>
                     <tr>
                         <td>Lampiran</td>
@@ -601,13 +603,13 @@
         </div>
     </div>
 
-    <!-- Modal Isi Manual TTD Mengetahui -->
+    <!-- Modal Isi Manual Nomor Surat & TTD -->
     <div id="sigModal" class="modal-backdrop" style="display: none;">
         <div class="modal-card">
             <div class="modal-header">
                 <div>
-                    <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">Isi Manual TTD Mengetahui</h3>
-                    <p style="margin: 3px 0 0 0; font-size: 11px; color: #64748b;">Sesuaikan nama, jabatan, atau NIM pimpinan ormawa yang bertanda tangan.</p>
+                    <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">Isi Manual Nomor Surat & TTD</h3>
+                    <p style="margin: 3px 0 0 0; font-size: 11px; color: #64748b;">Sesuaikan nomor surat, nama, jabatan, atau NIM penandatangan.</p>
                 </div>
                 <button type="button" onclick="closeSigModal()" style="border: none; background: transparent; cursor: pointer; color: #94a3b8; padding: 4px;">
                     <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -616,15 +618,19 @@
             <form id="sigForm" onsubmit="submitSigForm(event)">
                 <div class="modal-body">
                     <div class="form-group">
-                        <label class="form-label" for="inputApproverTitle">Jabatan Penandatangan</label>
+                        <label class="form-label" for="inputLetterNumber">Nomor Surat Permohonan</label>
+                        <input type="text" id="inputLetterNumber" class="form-input" placeholder="Contoh: 020/KM/UN58.33.4/2026">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="inputApproverTitle">Jabatan Penandatangan (Mengetahui)</label>
                         <input type="text" id="inputApproverTitle" class="form-input" placeholder="Contoh: Ketua Umum UKM Taekwondo Siliwangi">
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="inputApproverName">Nama Lengkap Penandatangan</label>
+                        <label class="form-label" for="inputApproverName">Nama Lengkap Penandatangan (Mengetahui)</label>
                         <input type="text" id="inputApproverName" class="form-input" placeholder="Contoh: Ahmad Farhan">
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="inputApproverNim">NIM Penandatangan</label>
+                        <label class="form-label" for="inputApproverNim">NIM Penandatangan (Mengetahui)</label>
                         <input type="text" id="inputApproverNim" class="form-input" placeholder="Contoh: 220102001">
                     </div>
                     <div id="modalAlert" style="display: none; padding: 10px 14px; border-radius: 10px; font-size: 12px; margin-top: 10px;"></div>
@@ -640,6 +646,7 @@
 
     <script>
         const defaultSigData = {
+            letterNumber: @json($permit->reference_letter_number ?: \App\Models\ActivityPermit::generateReferenceLetterNumber($permit->ukm_id)),
             title: @json($permit->approver_title_display),
             name: @json($permit->approver_name_display),
             nim: @json($permit->approver_nim_display)
@@ -652,6 +659,7 @@
                 const stored = localStorage.getItem(storageKey);
                 if (stored) {
                     const data = JSON.parse(stored);
+                    if (data.letterNumber) document.getElementById('dispLetterNumber').innerText = data.letterNumber;
                     if (data.title) document.getElementById('dispApproverTitle').innerText = data.title.endsWith(',') ? data.title : (data.title + ',');
                     if (data.name) document.getElementById('dispApproverName').innerText = data.name;
                     if (data.nim) {
@@ -663,10 +671,12 @@
         }
 
         function openSigModal() {
+            const rawLetterNumber = document.getElementById('dispLetterNumber').innerText.trim();
             const rawTitle = document.getElementById('dispApproverTitle').innerText.replace(/,\s*$/, '').trim();
             const rawName = document.getElementById('dispApproverName').innerText.trim();
             const rawNim = document.getElementById('dispApproverNim').innerText.replace(/^NIM\.\s*/i, '').trim();
 
+            document.getElementById('inputLetterNumber').value = rawLetterNumber;
             document.getElementById('inputApproverTitle').value = rawTitle;
             document.getElementById('inputApproverName').value = rawName;
             document.getElementById('inputApproverNim').value = rawNim;
@@ -679,26 +689,30 @@
         }
 
         function applyLocalOnly() {
+            const letterNumber = document.getElementById('inputLetterNumber').value.trim();
             const title = document.getElementById('inputApproverTitle').value.trim();
             const name = document.getElementById('inputApproverName').value.trim();
             const nim = document.getElementById('inputApproverNim').value.trim();
 
+            if (letterNumber) document.getElementById('dispLetterNumber').innerText = letterNumber;
             if (title) document.getElementById('dispApproverTitle').innerText = title.endsWith(',') ? title : (title + ',');
             if (name) document.getElementById('dispApproverName').innerText = name;
             if (nim) document.getElementById('dispApproverNim').innerText = 'NIM. ' + nim;
 
             try {
-                localStorage.setItem(storageKey, JSON.stringify({ title, name, nim }));
+                localStorage.setItem(storageKey, JSON.stringify({ letterNumber, title, name, nim }));
             } catch (e) {}
 
             closeSigModal();
         }
 
         function resetToDefault() {
+            document.getElementById('inputLetterNumber').value = defaultSigData.letterNumber;
             document.getElementById('inputApproverTitle').value = defaultSigData.title;
             document.getElementById('inputApproverName').value = defaultSigData.name;
             document.getElementById('inputApproverNim').value = defaultSigData.nim;
 
+            document.getElementById('dispLetterNumber').innerText = defaultSigData.letterNumber;
             document.getElementById('dispApproverTitle').innerText = defaultSigData.title + ',';
             document.getElementById('dispApproverName').innerText = defaultSigData.name;
             document.getElementById('dispApproverNim').innerText = 'NIM. ' + defaultSigData.nim;
@@ -711,11 +725,12 @@
         }
 
         function syncSigFromSheet() {
+            const letterNumber = document.getElementById('dispLetterNumber').innerText.trim();
             const title = document.getElementById('dispApproverTitle').innerText.replace(/,\s*$/, '').trim();
             const name = document.getElementById('dispApproverName').innerText.trim();
             const nim = document.getElementById('dispApproverNim').innerText.replace(/^NIM\.\s*/i, '').trim();
             try {
-                localStorage.setItem(storageKey, JSON.stringify({ title, name, nim }));
+                localStorage.setItem(storageKey, JSON.stringify({ letterNumber, title, name, nim }));
             } catch (e) {}
         }
 
@@ -723,6 +738,7 @@
             event.preventDefault();
             const btn = document.getElementById('btnSaveSig');
             const alertBox = document.getElementById('modalAlert');
+            const letterNumber = document.getElementById('inputLetterNumber').value.trim();
             const title = document.getElementById('inputApproverTitle').value.trim();
             const name = document.getElementById('inputApproverName').value.trim();
             const nim = document.getElementById('inputApproverNim').value.trim();
@@ -739,6 +755,7 @@
                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
                     },
                     body: JSON.stringify({
+                        reference_letter_number: letterNumber,
                         approver_title: title,
                         approver_name: name,
                         approver_nim: nim

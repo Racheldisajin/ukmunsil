@@ -374,6 +374,7 @@ class ActivityPermitController extends Controller
         }
 
         $validated = $request->validate([
+            'reference_letter_number' => ['nullable', 'string', 'max:150'],
             'approver_title' => ['nullable', 'string', 'max:255'],
             'approver_name' => ['nullable', 'string', 'max:255'],
             'approver_nim' => ['nullable', 'string', 'max:50'],
@@ -386,8 +387,9 @@ class ActivityPermitController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Data penandatangan berhasil disimpan.',
+                'message' => 'Data surat permohonan berhasil disimpan.',
                 'data' => [
+                    'reference_letter_number' => $permit->reference_letter_number,
                     'approver_title' => $permit->approver_title_display,
                     'approver_name' => $permit->approver_name_display,
                     'approver_nim' => $permit->approver_nim_display,
@@ -397,7 +399,7 @@ class ActivityPermitController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Data penandatangan berhasil diperbarui.');
+        return back()->with('success', 'Data surat permohonan berhasil diperbarui.');
     }
 
     /**

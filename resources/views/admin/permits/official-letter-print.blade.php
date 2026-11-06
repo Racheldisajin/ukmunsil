@@ -306,6 +306,25 @@
             display: block;
         }
 
+        /* Editable field inline on sheet */
+        .editable-field {
+            border-radius: 4px;
+            padding: 1px 4px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .editable-field:hover {
+            background-color: #f1f5f9;
+            box-shadow: 0 0 0 1px #94a3b8;
+        }
+
+        .editable-field:focus {
+            background-color: #ffffff;
+            box-shadow: 0 0 0 2px #0d9488;
+            outline: none;
+        }
+
         @media print {
             html, body {
                 background: #ffffff !important;
@@ -313,6 +332,12 @@
                 margin: 0 !important;
                 width: 210mm !important;
                 height: 297mm !important;
+            }
+            .editable-field {
+                background: transparent !important;
+                box-shadow: none !important;
+                outline: none !important;
+                padding: 0 !important;
             }
             .page {
                 width: 210mm !important;
@@ -382,7 +407,9 @@
                     <tr>
                         <td style="width: 75px;">Nomor</td>
                         <td style="width: 15px; text-align: center;">:</td>
-                        <td>{{ $permit->letter_number ?: ($permit->permit_number ?: '.../UN58/KM.01.00/' . date('Y')) }}</td>
+                        <td>
+                            <span id="dispOfficialLetterNumber" class="editable-field" contenteditable="true" title="Klik langsung untuk mengedit nomor surat dinas" onblur="saveOfficialLetterNumber()">{{ $permit->letter_number ?: ($permit->permit_number ?: '.../UN58/KM.01.00/' . date('Y')) }}</span>
+                        </td>
                     </tr>
                     <tr>
                         <td>Lampiran</td>
@@ -422,7 +449,7 @@
         <!-- Isi Surat -->
         <div class="letter-body">
             <p>
-                Sehubungan dengan surat Saudara Nomor: {{ $permit->reference_letter_number ?: '019/B/SPM/RK-UNSIL/IX/' . date('Y') }} perihal permohonan izin kegiatan {{ $permit->title }} yang akan dilaksanakan sesuai jadwal pada;
+                Sehubungan dengan surat Saudara Nomor: <span id="dispRefLetterNumber" class="editable-field" contenteditable="true" title="Klik langsung untuk mengedit nomor surat pemohon" onblur="saveOfficialLetterNumber()">{{ $permit->reference_letter_number ?: '019/B/SPM/RK-UNSIL/IX/' . date('Y') }}</span> perihal permohonan izin kegiatan {{ $permit->title }} yang akan dilaksanakan sesuai jadwal pada;
             </p>
 
             <table class="schedule-table">
@@ -479,6 +506,31 @@
         </div>
 
     </div>
+
+    <script>
+        const officialStorageKey = 'sik_official_print_{{ $permit->id }}';
+
+        function loadOfficialStored() {
+            try {
+                const stored = localStorage.getItem(officialStorageKey);
+                if (stored) {
+                    const data = JSON.parse(stored);
+                    if (data.letterNumber) document.getElementById('dispOfficialLetterNumber').innerText = data.letterNumber;
+                    if (data.refLetterNumber) document.getElementById('dispRefLetterNumber').innerText = data.refLetterNumber;
+                }
+            } catch (e) {}
+        }
+
+        function saveOfficialLetterNumber() {
+            const letterNumber = document.getElementById('dispOfficialLetterNumber').innerText.trim();
+            const refLetterNumber = document.getElementById('dispRefLetterNumber').innerText.trim();
+            try {
+                localStorage.setItem(officialStorageKey, JSON.stringify({ letterNumber, refLetterNumber }));
+            } catch (e) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', loadOfficialStored);
+    </script>
 
 </body>
 </html>
