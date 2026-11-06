@@ -32,24 +32,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <!-- Mode Tata Letak (Atas-Bawah / Berdampingan) -->
-            <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
-                <button type="button" @click="setLayoutMode('stacked')"
-                        :class="layoutMode === 'stacked' ? 'bg-white text-emerald-800 shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'"
-                        class="px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5"
-                        title="Tata Letak Atas-Bawah (Formulir di atas, Pratinjau di bawah)">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
-                    <span>Atas-Bawah</span>
-                </button>
-                <button type="button" @click="setLayoutMode('split')"
-                        :class="layoutMode === 'split' ? 'bg-white text-emerald-800 shadow-2xs font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'"
-                        class="px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5"
-                        title="Tata Letak Berdampingan (Formulir di kiri diperkecil, Pratinjau di kanan)">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v16m6-16v16M4 4h16M4 20h16"/></svg>
-                    <span>Berdampingan</span>
-                </button>
-            </div>
-
             <button type="button" @click="submitDownloadDocx()"
                class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
                 <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -254,19 +236,19 @@
         </div>
     @endif
 
-    <!-- Main Content Layout (Atas-Bawah / Stacked by default, or Berdampingan / Split) -->
-    <div :class="layoutMode === 'stacked' ? 'space-y-8' : 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start'">
+    <!-- Main Content Layout (Atas-Bawah / Stacked) -->
+    <div class="space-y-8">
 
-        <!-- Form Column (Full-width on Stacked, or 4-cols on Split) -->
-        <div :class="layoutMode === 'stacked' ? 'w-full space-y-5' : 'lg:col-span-4 space-y-4'">
+        <!-- Form Column (Full-width) -->
+        <div class="w-full space-y-5">
             <form id="letterForm" method="POST" action="{{ route('admin.permits.letter.update', $permit->id) }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <input type="hidden" name="_method" id="formMethod" value="PUT">
                 <input type="hidden" name="date_mode" :value="dateMode">
                 <input type="hidden" name="signatory_signature" :value="signatorySignature">
 
-                <!-- Responsive Grid for Cards 1 to 4 when Stacked -->
-                <div :class="layoutMode === 'stacked' ? 'grid grid-cols-1 lg:grid-cols-2 gap-5' : 'space-y-4'">
+                <!-- Responsive Grid for Cards 1 to 4 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
                     <!-- Meta Surat Card -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
@@ -622,8 +604,7 @@
 
                 <!-- Action Sticky Bar -->
                 <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky bottom-4 z-20">
-                    <span class="text-[11px] text-slate-500 font-medium"
-                          x-text="layoutMode === 'stacked' ? 'Perubahan formulir langsung terpratinjau pada lembar surat di bawah.' : 'Perubahan formulir langsung terpratinjau pada lembar kanan.'"></span>
+                    <span class="text-[11px] text-slate-500 font-medium">Perubahan formulir langsung terpratinjau pada lembar surat di bawah.</span>
                     <div class="flex items-center gap-2 flex-wrap">
                         <button type="button" @click="submitDownloadDocx()"
                                 class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5">
@@ -644,7 +625,7 @@
         </div>
 
         <!-- Live Preview Sheet Column -->
-        <div :class="layoutMode === 'stacked' ? 'w-full' : 'lg:col-span-8 sticky top-6'">
+        <div class="w-full">
             <div class="bg-slate-200/80 p-4 sm:p-6 rounded-3xl border border-slate-300 shadow-inner">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 px-2">
                     <div class="flex items-center gap-2">
@@ -1039,13 +1020,6 @@ function letterEditorData() {
     const defaultTemplateConditions = @json(\App\Models\ActivityPermit::defaultConditions());
 
     return {
-        layoutMode: localStorage.getItem('sik_editor_layout') || 'stacked',
-        setLayoutMode(mode) {
-            this.layoutMode = mode;
-            try {
-                localStorage.setItem('sik_editor_layout', mode);
-            } catch (e) {}
-        },
         letterNumber: @json($permit->letter_number ?: ''),
         letterDate: @json($permit->letter_date ? $permit->letter_date->format('Y-m-d') : now()->format('Y-m-d')),
         dateMode: 'full',
