@@ -577,8 +577,8 @@
                                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
                                     <div class="relative bg-white rounded-xl border border-slate-300 overflow-hidden shadow-inner">
                                         <canvas id="sigCanvas"
-                                                class="w-full h-36 block touch-none cursor-crosshair bg-white"
-                                                style="touch-action: none; width: 100%; height: 144px;"></canvas>
+                                                class="w-full h-44 block touch-none cursor-crosshair bg-white"
+                                                style="touch-action: none; width: 100%; height: 176px;"></canvas>
                                         <div class="absolute bottom-2 left-2 text-[10px] text-slate-400 pointer-events-none select-none">
                                             Tandatangani langsung dengan mouse, stylus, atau sentuhan jari
                                         </div>
@@ -773,7 +773,7 @@
                         <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel Resmi (Space 4 Baris / ~88px) atau Gambar TTD -->
                         <div style="height: 88px; min-height: 88px; display: flex; align-items: center; justify-content: flex-start;" class="select-none" aria-hidden="true">
                             <template x-if="signatorySignature">
-                                <img :src="signatorySignature" alt="Tanda Tangan Pejabat" style="max-height: 84px; max-width: 180px; object-fit: contain;">
+                                <img :src="signatorySignature" alt="Tanda Tangan Pejabat" style="height: 80px; max-height: 86px; max-width: 250px; object-fit: contain;">
                             </template>
                         </div>
 
@@ -844,6 +844,71 @@ function closeRevisionModal() {
 
 let adminPad = null;
 
+function getTrimmedCanvas(sourceCanvas) {
+    const ctx = sourceCanvas.getContext('2d');
+    const width = sourceCanvas.width;
+    const height = sourceCanvas.height;
+    if (width === 0 || height === 0) return sourceCanvas;
+
+    const imgData = ctx.getImageData(0, 0, width, height);
+    const data = imgData.data;
+
+    let hasAlpha = false;
+    for (let i = 3; i < data.length; i += 4) {
+        if (data[i] < 250) {
+            hasAlpha = true;
+            break;
+        }
+    }
+
+    let minX = width, minY = height, maxX = 0, maxY = 0;
+    let found = false;
+
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const idx = (y * width + x) * 4;
+            const r = data[idx];
+            const g = data[idx + 1];
+            const b = data[idx + 2];
+            const a = data[idx + 3];
+
+            const isInk = hasAlpha ? (a > 15) : !(r > 242 && g > 242 && b > 242);
+
+            if (isInk) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+                found = true;
+            }
+        }
+    }
+
+    if (!found) return sourceCanvas;
+
+    const padding = 10;
+    minX = Math.max(0, minX - padding);
+    minY = Math.max(0, minY - padding);
+    maxX = Math.min(width, maxX + padding);
+    maxY = Math.min(height, maxY + padding);
+
+    const trimmedWidth = maxX - minX;
+    const trimmedHeight = maxY - minY;
+
+    const trimmedCanvas = document.createElement('canvas');
+    trimmedCanvas.width = trimmedWidth;
+    trimmedCanvas.height = trimmedHeight;
+    const trimmedCtx = trimmedCanvas.getContext('2d');
+
+    trimmedCtx.drawImage(
+        sourceCanvas,
+        minX, minY, trimmedWidth, trimmedHeight,
+        0, 0, trimmedWidth, trimmedHeight
+    );
+
+    return trimmedCanvas;
+}
+
 function createSignaturePad(canvasEl) {
     if (!canvasEl) return null;
     const ctx = canvasEl.getContext('2d');
@@ -855,7 +920,7 @@ function createSignaturePad(canvasEl) {
     function resize() {
         const rect = canvasEl.getBoundingClientRect();
         const w = Math.round(rect.width) || canvasEl.offsetWidth || canvasEl.parentElement?.clientWidth || 360;
-        const h = Math.round(rect.height) || canvasEl.offsetHeight || 144;
+        const h = Math.round(rect.height) || canvasEl.offsetHeight || 176;
 
         if (w > 0 && h > 0 && (canvasEl.width !== w || canvasEl.height !== h)) {
             let tempImg = null;
@@ -905,7 +970,7 @@ function createSignaturePad(canvasEl) {
 
         ctx.fillStyle = '#000000';
         ctx.beginPath();
-        ctx.arc(lastX, lastY, 1.4, 0, Math.PI * 2);
+        ctx.arc(lastX, lastY, 1.8, 0, Math.PI * 2);
         ctx.fill();
     }
 
@@ -916,7 +981,7 @@ function createSignaturePad(canvasEl) {
         const pos = getPos(e);
 
         ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 3.2;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
@@ -963,7 +1028,8 @@ function createSignaturePad(canvasEl) {
             return hasStrokes;
         },
         toDataURL() {
-            return canvasEl.toDataURL('image/png');
+            const trimmed = getTrimmedCanvas(canvasEl);
+            return trimmed.toDataURL('image/png');
         },
         resize
     };
@@ -1120,7 +1186,17 @@ function letterEditorData() {
             }
             const reader = new FileReader();
             reader.onload = (evt) => {
-                this.signatorySignature = evt.target.result;
+                const img = new Image();
+                img.onload = () => {
+                    const tempCanvas = document.createElement('canvas');
+                    tempCanvas.width = img.width;
+                    tempCanvas.height = img.height;
+                    const tempCtx = tempCanvas.getContext('2d');
+                    tempCtx.drawImage(img, 0, 0);
+                    const trimmed = getTrimmedCanvas(tempCanvas);
+                    this.signatorySignature = trimmed.toDataURL('image/png');
+                };
+                img.src = evt.target.result;
             };
             reader.readAsDataURL(file);
         },

@@ -497,7 +497,7 @@
                 <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel Resmi (Space 4 Baris / ~88px) atau Gambar TTD -->
                 <div class="sig-space" style="display: flex; align-items: center; justify-content: flex-start;">
                     @if($permit->signatory_signature_url)
-                        <img src="{{ $permit->signatory_signature_url }}" alt="Tanda Tangan Pejabat" style="max-height: 84px; max-width: 180px; object-fit: contain;">
+                        <img src="{{ $permit->signatory_signature_url }}" alt="Tanda Tangan Pejabat" style="height: 80px; max-height: 86px; max-width: 250px; object-fit: contain;">
                     @endif
                 </div>
 

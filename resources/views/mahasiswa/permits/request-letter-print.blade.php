@@ -681,7 +681,7 @@
                 <p>Ketua Pelaksana Kegiatan,</p>
                 <div class="sig-space" style="display: flex; align-items: center; justify-content: center; min-height: 88px; height: 88px;">
                     <img id="dispPicSig" src="{{ $permit->pic_signature_url ?: '' }}" alt="TTD Ketua Pelaksana"
-                         style="max-height: 80px; max-width: 170px; object-fit: contain; {{ $permit->pic_signature_url ? '' : 'display: none;' }}">
+                         style="height: 80px; max-height: 86px; max-width: 250px; object-fit: contain; {{ $permit->pic_signature_url ? '' : 'display: none;' }}">
                     <span id="dispPicPlaceholder" style="{{ $permit->pic_signature_url ? 'display: none;' : '' }}"><br><br><br><br></span>
                 </div>
                 <p class="sig-name editable-field" id="dispPicName" contenteditable="true" title="Klik langsung untuk mengedit nama Ketua Pelaksana" onblur="syncSigFromSheet()">{{ $permit->person_in_charge_name }}</p>
@@ -693,7 +693,7 @@
                 <p id="dispApproverTitle" class="editable-field" contenteditable="true" title="Klik langsung untuk mengedit jabatan manual" onblur="syncSigFromSheet()">{{ $permit->approver_title_display }},</p>
                 <div class="sig-space" style="display: flex; align-items: center; justify-content: center; min-height: 88px; height: 88px;">
                     <img id="dispApproverSig" src="{{ $permit->approver_signature_url ?: '' }}" alt="TTD Mengetahui"
-                         style="max-height: 80px; max-width: 170px; object-fit: contain; {{ $permit->approver_signature_url ? '' : 'display: none;' }}">
+                         style="height: 80px; max-height: 86px; max-width: 250px; object-fit: contain; {{ $permit->approver_signature_url ? '' : 'display: none;' }}">
                     <span id="dispApproverPlaceholder" style="{{ $permit->approver_signature_url ? 'display: none;' : '' }}"><br><br><br><br></span>
                 </div>
                 <p class="sig-name editable-field" id="dispApproverName" contenteditable="true" title="Klik langsung untuk mengedit nama manual" onblur="syncSigFromSheet()">{{ $permit->approver_name_display }}</p>
@@ -907,6 +907,71 @@
         let picPadHelper = null;
         let approverPadHelper = null;
 
+        function getTrimmedCanvas(sourceCanvas) {
+            const ctx = sourceCanvas.getContext('2d');
+            const width = sourceCanvas.width;
+            const height = sourceCanvas.height;
+            if (width === 0 || height === 0) return sourceCanvas;
+
+            const imgData = ctx.getImageData(0, 0, width, height);
+            const data = imgData.data;
+
+            let hasAlpha = false;
+            for (let i = 3; i < data.length; i += 4) {
+                if (data[i] < 250) {
+                    hasAlpha = true;
+                    break;
+                }
+            }
+
+            let minX = width, minY = height, maxX = 0, maxY = 0;
+            let found = false;
+
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    const idx = (y * width + x) * 4;
+                    const r = data[idx];
+                    const g = data[idx + 1];
+                    const b = data[idx + 2];
+                    const a = data[idx + 3];
+
+                    const isInk = hasAlpha ? (a > 15) : !(r > 242 && g > 242 && b > 242);
+
+                    if (isInk) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                        found = true;
+                    }
+                }
+            }
+
+            if (!found) return sourceCanvas;
+
+            const padding = 10;
+            minX = Math.max(0, minX - padding);
+            minY = Math.max(0, minY - padding);
+            maxX = Math.min(width, maxX + padding);
+            maxY = Math.min(height, maxY + padding);
+
+            const trimmedWidth = maxX - minX;
+            const trimmedHeight = maxY - minY;
+
+            const trimmedCanvas = document.createElement('canvas');
+            trimmedCanvas.width = trimmedWidth;
+            trimmedCanvas.height = trimmedHeight;
+            const trimmedCtx = trimmedCanvas.getContext('2d');
+
+            trimmedCtx.drawImage(
+                sourceCanvas,
+                minX, minY, trimmedWidth, trimmedHeight,
+                0, 0, trimmedWidth, trimmedHeight
+            );
+
+            return trimmedCanvas;
+        }
+
         function createPadHelper(canvasId) {
             const canvasEl = document.getElementById(canvasId);
             if (!canvasEl) return null;
@@ -968,7 +1033,7 @@
 
                 ctx.fillStyle = '#000000';
                 ctx.beginPath();
-                ctx.arc(lastX, lastY, 1.4, 0, Math.PI * 2);
+                ctx.arc(lastX, lastY, 1.8, 0, Math.PI * 2);
                 ctx.fill();
             }
 
@@ -979,7 +1044,7 @@
                 const pos = getPos(e);
 
                 ctx.strokeStyle = '#000000';
-                ctx.lineWidth = 2.6;
+                ctx.lineWidth = 3.2;
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
 
@@ -1026,7 +1091,8 @@
                     return hasStrokes;
                 },
                 toDataURL() {
-                    return canvasEl.toDataURL('image/png');
+                    const trimmed = getTrimmedCanvas(canvasEl);
+                    return trimmed.toDataURL('image/png');
                 },
                 initSize: resize
             };
@@ -1087,8 +1153,18 @@
             }
             const reader = new FileReader();
             reader.onload = (evt) => {
-                currentPicSig = evt.target.result;
-                updatePicPreview();
+                const img = new Image();
+                img.onload = () => {
+                    const tempCanvas = document.createElement('canvas');
+                    tempCanvas.width = img.width;
+                    tempCanvas.height = img.height;
+                    const tempCtx = tempCanvas.getContext('2d');
+                    tempCtx.drawImage(img, 0, 0);
+                    const trimmed = getTrimmedCanvas(tempCanvas);
+                    currentPicSig = trimmed.toDataURL('image/png');
+                    updatePicPreview();
+                };
+                img.src = evt.target.result;
             };
             reader.readAsDataURL(file);
         }
@@ -1143,8 +1219,18 @@
             }
             const reader = new FileReader();
             reader.onload = (evt) => {
-                currentApproverSig = evt.target.result;
-                updateApproverPreview();
+                const img = new Image();
+                img.onload = () => {
+                    const tempCanvas = document.createElement('canvas');
+                    tempCanvas.width = img.width;
+                    tempCanvas.height = img.height;
+                    const tempCtx = tempCanvas.getContext('2d');
+                    tempCtx.drawImage(img, 0, 0);
+                    const trimmed = getTrimmedCanvas(tempCanvas);
+                    currentApproverSig = trimmed.toDataURL('image/png');
+                    updateApproverPreview();
+                };
+                img.src = evt.target.result;
             };
             reader.readAsDataURL(file);
         }
