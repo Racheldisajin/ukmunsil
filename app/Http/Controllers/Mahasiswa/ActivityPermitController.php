@@ -375,6 +375,7 @@ class ActivityPermitController extends Controller
 
         $validated = $request->validate([
             'reference_letter_number' => ['nullable', 'string', 'max:150'],
+            'letter_schedule_day_date' => ['nullable', 'string', 'max:255'],
             'approver_title' => ['nullable', 'string', 'max:255'],
             'approver_name' => ['nullable', 'string', 'max:255'],
             'approver_nim' => ['nullable', 'string', 'max:50'],
@@ -390,6 +391,7 @@ class ActivityPermitController extends Controller
                 'message' => 'Data surat permohonan berhasil disimpan.',
                 'data' => [
                     'reference_letter_number' => $permit->reference_letter_number,
+                    'letter_schedule_day_date' => $permit->formatted_schedule_day_date,
                     'approver_title' => $permit->approver_title_display,
                     'approver_name' => $permit->approver_name_display,
                     'approver_nim' => $permit->approver_nim_display,

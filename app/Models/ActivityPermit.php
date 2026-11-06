@@ -495,15 +495,44 @@ class ActivityPermit extends Model
             return '-';
         }
 
-        $startFormatted = $this->start_date->copy()->locale('id')->translatedFormat('l, d F Y');
+        $start = $this->start_date->copy()->locale('id');
 
-        if ($this->end_date && $this->end_date->ne($this->start_date)) {
-            $endFormatted = $this->end_date->copy()->locale('id')->translatedFormat('l, d F Y');
-
-            return static::formatToIndonesianDayDate($startFormatted.' s.d '.$endFormatted);
+        if (! $this->end_date || $this->end_date->eq($this->start_date)) {
+            return static::formatToIndonesianDayDate($start->translatedFormat('l, d F Y'));
         }
 
-        return static::formatToIndonesianDayDate($startFormatted);
+        $end = $this->end_date->copy()->locale('id');
+        $startDay = $start->translatedFormat('l');
+        $endDay = $end->translatedFormat('l');
+
+        // Same year and same month: e.g. Kamis - Senin, 5 - 9 November 2026
+        if ($start->format('Y-m') === $end->format('Y-m')) {
+            $startNum = (int) $start->format('j');
+            $endNum = (int) $end->format('j');
+            $monthYear = $end->translatedFormat('F Y');
+
+            return static::formatToIndonesianDayDate(
+                "{$startDay} - {$endDay}, {$startNum} - {$endNum} {$monthYear}"
+            );
+        }
+
+        // Same year, different months: e.g. Rabu - Selasa, 28 Oktober - 3 November 2026
+        if ($start->format('Y') === $end->format('Y')) {
+            $startNum = (int) $start->format('j');
+            $endNum = (int) $end->format('j');
+            $startMonth = $start->translatedFormat('F');
+            $endMonth = $end->translatedFormat('F');
+            $year = $end->format('Y');
+
+            return static::formatToIndonesianDayDate(
+                "{$startDay} - {$endDay}, {$startNum} {$startMonth} - {$endNum} {$endMonth} {$year}"
+            );
+        }
+
+        // Different years: e.g. Kamis, 31 Desember 2026 - Jumat, 1 Januari 2027
+        return static::formatToIndonesianDayDate(
+            $start->translatedFormat('l, d F Y').' - '.$end->translatedFormat('l, d F Y')
+        );
     }
 
     /**

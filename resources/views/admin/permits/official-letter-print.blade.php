@@ -456,7 +456,9 @@
                 <tr>
                     <td style="width: 110px;">Hari, Tanggal</td>
                     <td class="colon">:</td>
-                    <td>{{ $permit->formatted_schedule_day_date }}</td>
+                    <td>
+                        <span id="dispOfficialScheduleDayDate" class="editable-field" contenteditable="true" title="Klik langsung untuk mengedit hari & tanggal kegiatan" onblur="saveOfficialLetterNumber()">{{ $permit->formatted_schedule_day_date }}</span>
+                    </td>
                 </tr>
                 @if($permit->letter_schedule_time && $permit->letter_schedule_time !== 'Sesuai Jadwal')
                 <tr>
@@ -517,6 +519,7 @@
                     const data = JSON.parse(stored);
                     if (data.letterNumber) document.getElementById('dispOfficialLetterNumber').innerText = data.letterNumber;
                     if (data.refLetterNumber) document.getElementById('dispRefLetterNumber').innerText = data.refLetterNumber;
+                    if (data.scheduleDayDate) document.getElementById('dispOfficialScheduleDayDate').innerText = data.scheduleDayDate;
                 }
             } catch (e) {}
         }
@@ -524,8 +527,9 @@
         function saveOfficialLetterNumber() {
             const letterNumber = document.getElementById('dispOfficialLetterNumber').innerText.trim();
             const refLetterNumber = document.getElementById('dispRefLetterNumber').innerText.trim();
+            const scheduleDayDate = document.getElementById('dispOfficialScheduleDayDate') ? document.getElementById('dispOfficialScheduleDayDate').innerText.trim() : '';
             try {
-                localStorage.setItem(officialStorageKey, JSON.stringify({ letterNumber, refLetterNumber }));
+                localStorage.setItem(officialStorageKey, JSON.stringify({ letterNumber, refLetterNumber, scheduleDayDate }));
             } catch (e) {}
         }
 

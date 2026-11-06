@@ -534,7 +534,9 @@
                 <tr>
                     <td style="width: 130px;">Hari, Tanggal</td>
                     <td class="colon">:</td>
-                    <td>{{ $permit->formatted_schedule_day_date }}</td>
+                    <td>
+                        <span id="dispScheduleDayDate" class="editable-field" contenteditable="true" title="Klik langsung untuk mengedit hari & tanggal kegiatan" onblur="syncSigFromSheet()">{{ $permit->formatted_schedule_day_date }}</span>
+                    </td>
                 </tr>
                 @if($permit->letter_schedule_time && $permit->letter_schedule_time !== 'Sesuai Jadwal')
                 <tr>
@@ -622,6 +624,10 @@
                         <input type="text" id="inputLetterNumber" class="form-input" placeholder="Contoh: 020/KM/UN58.33.4/2026">
                     </div>
                     <div class="form-group">
+                        <label class="form-label" for="inputScheduleDayDate">Hari, Tanggal Pelaksanaan</label>
+                        <input type="text" id="inputScheduleDayDate" class="form-input" placeholder="Contoh: Kamis - Senin, 5 - 9 November 2026">
+                    </div>
+                    <div class="form-group">
                         <label class="form-label" for="inputApproverTitle">Jabatan Penandatangan (Mengetahui)</label>
                         <input type="text" id="inputApproverTitle" class="form-input" placeholder="Contoh: Ketua Umum UKM Taekwondo Siliwangi">
                     </div>
@@ -647,6 +653,7 @@
     <script>
         const defaultSigData = {
             letterNumber: @json($permit->reference_letter_number ?: \App\Models\ActivityPermit::generateReferenceLetterNumber($permit->ukm_id)),
+            scheduleDayDate: @json($permit->formatted_schedule_day_date),
             title: @json($permit->approver_title_display),
             name: @json($permit->approver_name_display),
             nim: @json($permit->approver_nim_display)
@@ -660,6 +667,7 @@
                 if (stored) {
                     const data = JSON.parse(stored);
                     if (data.letterNumber) document.getElementById('dispLetterNumber').innerText = data.letterNumber;
+                    if (data.scheduleDayDate) document.getElementById('dispScheduleDayDate').innerText = data.scheduleDayDate;
                     if (data.title) document.getElementById('dispApproverTitle').innerText = data.title.endsWith(',') ? data.title : (data.title + ',');
                     if (data.name) document.getElementById('dispApproverName').innerText = data.name;
                     if (data.nim) {
@@ -672,11 +680,13 @@
 
         function openSigModal() {
             const rawLetterNumber = document.getElementById('dispLetterNumber').innerText.trim();
+            const rawScheduleDayDate = document.getElementById('dispScheduleDayDate').innerText.trim();
             const rawTitle = document.getElementById('dispApproverTitle').innerText.replace(/,\s*$/, '').trim();
             const rawName = document.getElementById('dispApproverName').innerText.trim();
             const rawNim = document.getElementById('dispApproverNim').innerText.replace(/^NIM\.\s*/i, '').trim();
 
             document.getElementById('inputLetterNumber').value = rawLetterNumber;
+            document.getElementById('inputScheduleDayDate').value = rawScheduleDayDate;
             document.getElementById('inputApproverTitle').value = rawTitle;
             document.getElementById('inputApproverName').value = rawName;
             document.getElementById('inputApproverNim').value = rawNim;
@@ -690,17 +700,19 @@
 
         function applyLocalOnly() {
             const letterNumber = document.getElementById('inputLetterNumber').value.trim();
+            const scheduleDayDate = document.getElementById('inputScheduleDayDate').value.trim();
             const title = document.getElementById('inputApproverTitle').value.trim();
             const name = document.getElementById('inputApproverName').value.trim();
             const nim = document.getElementById('inputApproverNim').value.trim();
 
             if (letterNumber) document.getElementById('dispLetterNumber').innerText = letterNumber;
+            if (scheduleDayDate) document.getElementById('dispScheduleDayDate').innerText = scheduleDayDate;
             if (title) document.getElementById('dispApproverTitle').innerText = title.endsWith(',') ? title : (title + ',');
             if (name) document.getElementById('dispApproverName').innerText = name;
             if (nim) document.getElementById('dispApproverNim').innerText = 'NIM. ' + nim;
 
             try {
-                localStorage.setItem(storageKey, JSON.stringify({ letterNumber, title, name, nim }));
+                localStorage.setItem(storageKey, JSON.stringify({ letterNumber, scheduleDayDate, title, name, nim }));
             } catch (e) {}
 
             closeSigModal();
@@ -708,11 +720,13 @@
 
         function resetToDefault() {
             document.getElementById('inputLetterNumber').value = defaultSigData.letterNumber;
+            document.getElementById('inputScheduleDayDate').value = defaultSigData.scheduleDayDate;
             document.getElementById('inputApproverTitle').value = defaultSigData.title;
             document.getElementById('inputApproverName').value = defaultSigData.name;
             document.getElementById('inputApproverNim').value = defaultSigData.nim;
 
             document.getElementById('dispLetterNumber').innerText = defaultSigData.letterNumber;
+            document.getElementById('dispScheduleDayDate').innerText = defaultSigData.scheduleDayDate;
             document.getElementById('dispApproverTitle').innerText = defaultSigData.title + ',';
             document.getElementById('dispApproverName').innerText = defaultSigData.name;
             document.getElementById('dispApproverNim').innerText = 'NIM. ' + defaultSigData.nim;
@@ -726,11 +740,12 @@
 
         function syncSigFromSheet() {
             const letterNumber = document.getElementById('dispLetterNumber').innerText.trim();
+            const scheduleDayDate = document.getElementById('dispScheduleDayDate').innerText.trim();
             const title = document.getElementById('dispApproverTitle').innerText.replace(/,\s*$/, '').trim();
             const name = document.getElementById('dispApproverName').innerText.trim();
             const nim = document.getElementById('dispApproverNim').innerText.replace(/^NIM\.\s*/i, '').trim();
             try {
-                localStorage.setItem(storageKey, JSON.stringify({ letterNumber, title, name, nim }));
+                localStorage.setItem(storageKey, JSON.stringify({ letterNumber, scheduleDayDate, title, name, nim }));
             } catch (e) {}
         }
 
@@ -739,6 +754,7 @@
             const btn = document.getElementById('btnSaveSig');
             const alertBox = document.getElementById('modalAlert');
             const letterNumber = document.getElementById('inputLetterNumber').value.trim();
+            const scheduleDayDate = document.getElementById('inputScheduleDayDate').value.trim();
             const title = document.getElementById('inputApproverTitle').value.trim();
             const name = document.getElementById('inputApproverName').value.trim();
             const nim = document.getElementById('inputApproverNim').value.trim();
@@ -756,6 +772,7 @@
                     },
                     body: JSON.stringify({
                         reference_letter_number: letterNumber,
+                        letter_schedule_day_date: scheduleDayDate,
                         approver_title: title,
                         approver_name: name,
                         approver_nim: nim
