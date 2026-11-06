@@ -778,7 +778,7 @@
                         <!-- Tab Draw PIC -->
                         <div id="tabContentPicDraw" style="display: none;">
                             <div class="sig-canvas-box">
-                                <canvas id="canvasPicSig" class="sig-canvas-el"></canvas>
+                                <canvas id="canvasPicSig" class="sig-canvas-el" style="touch-action: none; width: 100%; height: 120px;"></canvas>
                                 <div style="position: absolute; bottom: 4px; left: 6px; font-size: 9px; color: #94a3b8; pointer-events: none;">Goreskan tanda tangan di sini</div>
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
@@ -850,7 +850,7 @@
                         <!-- Tab Draw Approver -->
                         <div id="tabContentApproverDraw" style="display: none;">
                             <div class="sig-canvas-box">
-                                <canvas id="canvasApproverSig" class="sig-canvas-el"></canvas>
+                                <canvas id="canvasApproverSig" class="sig-canvas-el" style="touch-action: none; width: 100%; height: 120px;"></canvas>
                                 <div style="position: absolute; bottom: 4px; left: 6px; font-size: 9px; color: #94a3b8; pointer-events: none;">Goreskan tanda tangan di sini</div>
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
@@ -908,77 +908,127 @@
         let approverPadHelper = null;
 
         function createPadHelper(canvasId) {
-            const canvas = document.getElementById(canvasId);
-            if (!canvas) return null;
-            const ctx = canvas.getContext('2d');
+            const canvasEl = document.getElementById(canvasId);
+            if (!canvasEl) return null;
+            const ctx = canvasEl.getContext('2d');
             let isDrawing = false;
             let hasDrawn = false;
 
-            function initSize() {
-                const rect = canvas.getBoundingClientRect();
-                const dpr = window.devicePixelRatio || 1;
-                canvas.width = (rect.width || 360) * dpr;
-                canvas.height = (rect.height || 120) * dpr;
-                ctx.scale(dpr, dpr);
+            let lastX = 0;
+            let lastY = 0;
+
+            function resize() {
+                const rect = canvasEl.getBoundingClientRect();
+                const w = Math.round(rect.width) || canvasEl.offsetWidth || canvasEl.parentElement?.clientWidth || 360;
+                const h = Math.round(rect.height) || canvasEl.offsetHeight || 120;
+
+                if (w > 0 && h > 0 && (canvasEl.width !== w || canvasEl.height !== h)) {
+                    let tempImg = null;
+                    if (hasStrokes && canvasEl.width > 0 && canvasEl.height > 0) {
+                        try { tempImg = canvasEl.toDataURL(); } catch (e) {}
+                    }
+
+                    canvasEl.width = w;
+                    canvasEl.height = h;
+
+                    if (tempImg) {
+                        const img = new Image();
+                        img.onload = () => {
+                            try { ctx.drawImage(img, 0, 0); } catch (e) {}
+                        };
+                        img.src = tempImg;
+                    }
+                }
+            }
+
+            function getPos(e) {
+                const rect = canvasEl.getBoundingClientRect();
+                const clientX = (e.touches && e.touches.length > 0) ? e.touches[0].clientX : e.clientX;
+                const clientY = (e.touches && e.touches.length > 0) ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
+
+            function startDraw(e) {
+                if (e.button && e.button !== 0) return;
+                if (isDrawing && e.type === 'mousedown') return;
+                resize();
+                isDrawing = true;
+                hasStrokes = true;
+
+                if (e.pointerId && canvasEl.setPointerCapture) {
+                    try { canvasEl.setPointerCapture(e.pointerId); } catch (err) {}
+                }
+
+                const pos = getPos(e);
+                lastX = pos.x;
+                lastY = pos.y;
+
+                ctx.fillStyle = '#000000';
+                ctx.beginPath();
+                ctx.arc(lastX, lastY, 1.4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function moveDraw(e) {
+                if (!isDrawing) return;
+                if (e.cancelable) e.preventDefault();
+
+                const pos = getPos(e);
+
                 ctx.strokeStyle = '#000000';
-                ctx.lineWidth = 2.4;
+                ctx.lineWidth = 2.6;
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
-            }
-            initSize();
 
-            const getPos = (e) => {
-                const r = canvas.getBoundingClientRect();
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                return { x: clientX - r.left, y: clientY - r.top };
-            };
-
-            const startDraw = (e) => {
-                e.preventDefault();
-                isDrawing = true;
-                hasDrawn = true;
-                const pos = getPos(e);
                 ctx.beginPath();
-                ctx.moveTo(pos.x, pos.y);
-            };
-
-            const drawMove = (e) => {
-                if (!isDrawing) return;
-                e.preventDefault();
-                const pos = getPos(e);
+                ctx.moveTo(lastX, lastY);
                 ctx.lineTo(pos.x, pos.y);
                 ctx.stroke();
-            };
 
-            const endDraw = (e) => {
-                if (isDrawing) {
-                    ctx.closePath();
-                    isDrawing = false;
+                lastX = pos.x;
+                lastY = pos.y;
+            }
+
+            function endDraw(e) {
+                if (!isDrawing) return;
+                isDrawing = false;
+                if (e.pointerId && canvasEl.releasePointerCapture) {
+                    try { canvasEl.releasePointerCapture(e.pointerId); } catch (err) {}
                 }
-            };
+            }
 
-            canvas.addEventListener('mousedown', startDraw);
-            canvas.addEventListener('mousemove', drawMove);
+            if (window.PointerEvent) {
+                canvasEl.addEventListener('pointerdown', startDraw);
+                canvasEl.addEventListener('pointermove', moveDraw);
+                canvasEl.addEventListener('pointerup', endDraw);
+                canvasEl.addEventListener('pointercancel', endDraw);
+                window.addEventListener('pointerup', endDraw);
+            }
+            canvasEl.addEventListener('mousedown', startDraw);
+            canvasEl.addEventListener('mousemove', moveDraw);
             window.addEventListener('mouseup', endDraw);
 
-            canvas.addEventListener('touchstart', startDraw, { passive: false });
-            canvas.addEventListener('touchmove', drawMove, { passive: false });
+            canvasEl.addEventListener('touchstart', startDraw, { passive: false });
+            canvasEl.addEventListener('touchmove', moveDraw, { passive: false });
             window.addEventListener('touchend', endDraw);
+
+            resize();
 
             return {
                 clear() {
-                    const dpr = window.devicePixelRatio || 1;
-                    ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
-                    hasDrawn = false;
+                    ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+                    hasStrokes = false;
                 },
                 hasDrawn() {
-                    return hasDrawn;
+                    return hasStrokes;
                 },
                 toDataURL() {
-                    return canvas.toDataURL('image/png');
+                    return canvasEl.toDataURL('image/png');
                 },
-                initSize
+                initSize: resize
             };
         }
 

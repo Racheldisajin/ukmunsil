@@ -549,7 +549,7 @@
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                                     <span>Unggah PNG</span>
                                 </button>
-                                <button type="button" @click="sigTab = 'draw'; $nextTick(() => initCanvas())"
+                                <button type="button" @click="sigTab = 'draw'; $nextTick(() => initAdminPad())"
                                         :class="sigTab === 'draw' ? 'bg-white text-slate-800 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-800 font-medium'"
                                         class="flex-1 py-1.5 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
@@ -578,7 +578,7 @@
                                     <div class="relative bg-white rounded-xl border border-slate-300 overflow-hidden shadow-inner">
                                         <canvas id="sigCanvas"
                                                 class="w-full h-36 block touch-none cursor-crosshair bg-white"
-                                                style="touch-action: none;"></canvas>
+                                                style="touch-action: none; width: 100%; height: 144px;"></canvas>
                                         <div class="absolute bottom-2 left-2 text-[10px] text-slate-400 pointer-events-none select-none">
                                             Tandatangani langsung dengan mouse, stylus, atau sentuhan jari
                                         </div>
@@ -842,6 +842,133 @@ function closeRevisionModal() {
     if (el) el.classList.add('hidden');
 }
 
+let adminPad = null;
+
+function createSignaturePad(canvasEl) {
+    if (!canvasEl) return null;
+    const ctx = canvasEl.getContext('2d');
+    let isDrawing = false;
+    let hasStrokes = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function resize() {
+        const rect = canvasEl.getBoundingClientRect();
+        const w = Math.round(rect.width) || canvasEl.offsetWidth || canvasEl.parentElement?.clientWidth || 360;
+        const h = Math.round(rect.height) || canvasEl.offsetHeight || 144;
+
+        if (w > 0 && h > 0 && (canvasEl.width !== w || canvasEl.height !== h)) {
+            let tempImg = null;
+            if (hasStrokes && canvasEl.width > 0 && canvasEl.height > 0) {
+                try {
+                    tempImg = canvasEl.toDataURL();
+                } catch (e) {}
+            }
+
+            canvasEl.width = w;
+            canvasEl.height = h;
+
+            if (tempImg) {
+                const img = new Image();
+                img.onload = () => {
+                    try { ctx.drawImage(img, 0, 0); } catch (e) {}
+                };
+                img.src = tempImg;
+            }
+        }
+    }
+
+    function getPos(e) {
+        const rect = canvasEl.getBoundingClientRect();
+        const clientX = (e.touches && e.touches.length > 0) ? e.touches[0].clientX : e.clientX;
+        const clientY = (e.touches && e.touches.length > 0) ? e.touches[0].clientY : e.clientY;
+        return {
+            x: clientX - rect.left,
+            y: clientY - rect.top
+        };
+    }
+
+    function startDraw(e) {
+        if (e.button && e.button !== 0) return;
+        if (isDrawing && e.type === 'mousedown') return;
+        resize();
+        isDrawing = true;
+        hasStrokes = true;
+
+        if (e.pointerId && canvasEl.setPointerCapture) {
+            try { canvasEl.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+
+        const pos = getPos(e);
+        lastX = pos.x;
+        lastY = pos.y;
+
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.arc(lastX, lastY, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    function moveDraw(e) {
+        if (!isDrawing) return;
+        if (e.cancelable) e.preventDefault();
+
+        const pos = getPos(e);
+
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+
+        lastX = pos.x;
+        lastY = pos.y;
+    }
+
+    function endDraw(e) {
+        if (!isDrawing) return;
+        isDrawing = false;
+        if (e.pointerId && canvasEl.releasePointerCapture) {
+            try { canvasEl.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+    }
+
+    if (window.PointerEvent) {
+        canvasEl.addEventListener('pointerdown', startDraw);
+        canvasEl.addEventListener('pointermove', moveDraw);
+        canvasEl.addEventListener('pointerup', endDraw);
+        canvasEl.addEventListener('pointercancel', endDraw);
+        window.addEventListener('pointerup', endDraw);
+    }
+    canvasEl.addEventListener('mousedown', startDraw);
+    canvasEl.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+
+    canvasEl.addEventListener('touchstart', startDraw, { passive: false });
+    canvasEl.addEventListener('touchmove', moveDraw, { passive: false });
+    window.addEventListener('touchend', endDraw);
+
+    resize();
+
+    return {
+        clear() {
+            ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+            hasStrokes = false;
+        },
+        hasDrawn() {
+            return hasStrokes;
+        },
+        toDataURL() {
+            return canvasEl.toDataURL('image/png');
+        },
+        resize
+    };
+}
+
 function letterEditorData() {
     const defaultTemplateConditions = @json(\App\Models\ActivityPermit::defaultConditions());
 
@@ -873,11 +1000,6 @@ function letterEditorData() {
         signatoryNip: @json($permit->signatory_nip ?: '197508192021211003'),
         sigTab: 'upload',
         signatorySignature: @json($permit->signatory_signature_url ?: ''),
-        isDrawing: false,
-        hasDrawn: false,
-        sigCanvasEl: null,
-        sigCtx: null,
-        _canvasBound: false,
 
         get formattedDate() {
             if (!this.letterDate) return '';
@@ -966,78 +1088,27 @@ function letterEditorData() {
             }
         },
 
-        initCanvas() {
-            const canvas = document.getElementById('sigCanvas');
-            if (!canvas) return;
-            const rect = canvas.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = rect.width * dpr;
-            canvas.height = rect.height * dpr;
-            const ctx = canvas.getContext('2d');
-            ctx.scale(dpr, dpr);
-            ctx.strokeStyle = '#000000';
-            ctx.lineWidth = 2.4;
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            this.sigCtx = ctx;
-            this.sigCanvasEl = canvas;
-
-            if (this._canvasBound) return;
-            this._canvasBound = true;
-
-            const getPos = (e) => {
-                const r = canvas.getBoundingClientRect();
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                return { x: clientX - r.left, y: clientY - r.top };
-            };
-
-            const startDraw = (e) => {
-                e.preventDefault();
-                this.isDrawing = true;
-                this.hasDrawn = true;
-                const pos = getPos(e);
-                ctx.beginPath();
-                ctx.moveTo(pos.x, pos.y);
-            };
-
-            const drawMove = (e) => {
-                if (!this.isDrawing) return;
-                e.preventDefault();
-                const pos = getPos(e);
-                ctx.lineTo(pos.x, pos.y);
-                ctx.stroke();
-            };
-
-            const endDraw = (e) => {
-                if (this.isDrawing) {
-                    ctx.closePath();
-                    this.isDrawing = false;
-                }
-            };
-
-            canvas.addEventListener('mousedown', startDraw);
-            canvas.addEventListener('mousemove', drawMove);
-            window.addEventListener('mouseup', endDraw);
-
-            canvas.addEventListener('touchstart', startDraw, { passive: false });
-            canvas.addEventListener('touchmove', drawMove, { passive: false });
-            window.addEventListener('touchend', endDraw);
+        initAdminPad() {
+            if (!adminPad) {
+                const el = document.getElementById('sigCanvas');
+                if (el) adminPad = createSignaturePad(el);
+            }
+            if (adminPad) {
+                adminPad.resize();
+                setTimeout(() => { if (adminPad) adminPad.resize(); }, 60);
+            }
         },
 
         clearCanvas() {
-            if (!this.sigCanvasEl || !this.sigCtx) return;
-            const dpr = window.devicePixelRatio || 1;
-            this.sigCtx.clearRect(0, 0, this.sigCanvasEl.width / dpr, this.sigCanvasEl.height / dpr);
-            this.hasDrawn = false;
+            if (adminPad) adminPad.clear();
         },
 
         saveCanvas() {
-            if (!this.sigCanvasEl || !this.hasDrawn) {
+            if (!adminPad || !adminPad.hasDrawn()) {
                 alert('Silakan buat goresan tanda tangan terlebih dahulu pada bidang tanda tangan.');
                 return;
             }
-            this.signatorySignature = this.sigCanvasEl.toDataURL('image/png');
+            this.signatorySignature = adminPad.toDataURL();
         },
 
         handleFileUpload(e) {
@@ -1058,7 +1129,7 @@ function letterEditorData() {
             this.signatorySignature = '';
             const fileInput = document.getElementById('sigFileInput');
             if (fileInput) fileInput.value = '';
-            this.clearCanvas();
+            if (adminPad) adminPad.clear();
         },
 
         submitDownloadDocx() {
