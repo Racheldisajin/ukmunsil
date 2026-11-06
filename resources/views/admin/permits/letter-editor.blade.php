@@ -259,11 +259,12 @@
                     <div class="space-y-3">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                                Nomor Surat Resmi <span class="text-rose-500">*</span>
+                                Nomor Surat Resmi (Input Manual) <span class="text-rose-500">*</span>
                             </label>
                             <input type="text" name="letter_number" x-model="letterNumber" required
                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
-                                   placeholder="Contoh: 0192/UN58/KM.01.00/2026">
+                                   placeholder="Masukkan nomor surat manual (Contoh: 0192/UN58/KM.01.00/2026)">
+                            <p class="text-[10px] text-slate-400 mt-1">Nomor surat dinas dimasukkan secara manual sesuai nomor agenda TU Kemahasiswaan.</p>
                         </div>
 
                         <div class="grid grid-cols-2 gap-3">
@@ -594,7 +595,7 @@
                         <p>
                             Sehubungan dengan surat Saudara
                             <span x-show="refLetterNumber">Nomor: <span x-text="refLetterNumber"></span></span>
-                            perihal permohonan izin kegiatan <span class="text-black">{{ $permit->title }}</span> yang akan dilaksanakan sesuai jadwal pada,
+                            perihal permohonan izin kegiatan <span class="text-black">{{ $permit->title }}</span> yang akan dilaksanakan sesuai jadwal pada;
                         </p>
                     </div>
 
@@ -712,7 +713,7 @@ function letterEditorData() {
     const defaultTemplateConditions = @json(\App\Models\ActivityPermit::defaultConditions());
 
     return {
-        letterNumber: @json($permit->letter_number ?: \App\Models\ActivityPermit::generateOfficialLetterNumber()),
+        letterNumber: @json($permit->letter_number ?: ''),
         letterDate: @json($permit->letter_date ? $permit->letter_date->format('Y-m-d') : now()->format('Y-m-d')),
         dateMode: 'full',
         letterAttachment: @json($permit->letter_attachment ?: '-'),

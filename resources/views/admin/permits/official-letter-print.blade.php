@@ -382,7 +382,7 @@
                     <tr>
                         <td style="width: 75px;">Nomor</td>
                         <td style="width: 15px; text-align: center;">:</td>
-                        <td>{{ $permit->letter_number ?? ($permit->permit_number ?: \App\Models\ActivityPermit::generateOfficialLetterNumber()) }}</td>
+                        <td>{{ $permit->letter_number ?: ($permit->permit_number ?: '.../UN58/KM.01.00/' . date('Y')) }}</td>
                     </tr>
                     <tr>
                         <td>Lampiran</td>
@@ -422,7 +422,7 @@
         <!-- Isi Surat -->
         <div class="letter-body">
             <p>
-                Sehubungan dengan surat Saudara Nomor: {{ $permit->reference_letter_number ?: '019/B/SPM/RK-UNSIL/IX/' . date('Y') }} perihal permohonan izin kegiatan {{ $permit->title }} yang akan dilaksanakan sesuai jadwal pada,
+                Sehubungan dengan surat Saudara Nomor: {{ $permit->reference_letter_number ?: '019/B/SPM/RK-UNSIL/IX/' . date('Y') }} perihal permohonan izin kegiatan {{ $permit->title }} yang akan dilaksanakan sesuai jadwal pada;
             </p>
 
             <table class="schedule-table">

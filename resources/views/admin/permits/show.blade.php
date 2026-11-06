@@ -332,13 +332,13 @@
                 @csrf
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
-                        Nomor Surat Dinas Resmi (.../UN58/KM.01.00/2026)
+                        Nomor Surat Dinas Resmi (Input Manual)
                     </label>
                     <input type="text" name="custom_letter_number"
-                           value="{{ old('custom_letter_number', $permit->letter_number ?: ($permit->permit_number ?: \App\Models\ActivityPermit::generateOfficialLetterNumber())) }}"
-                           placeholder="Contoh: 0192/UN58/KM.01.00/2026"
+                           value="{{ old('custom_letter_number', $permit->letter_number ?: $permit->permit_number) }}"
+                           placeholder="Masukkan nomor surat manual (Contoh: 0192/UN58/KM.01.00/2026)"
                            class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
-                    <p class="text-[10px] text-slate-400 mt-1">Nomor surat dinas yang tercetak di kepala surat dan QR verifikasi resmi.</p>
+                    <p class="text-[10px] text-slate-400 mt-1">Nomor surat dinas dimasukkan secara manual sesuai agenda TU Kemahasiswaan.</p>
                 </div>
 
                 <div>

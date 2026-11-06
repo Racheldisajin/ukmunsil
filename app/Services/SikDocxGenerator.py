@@ -164,7 +164,7 @@ def generate_sik_docx(data, template_path, output_path):
     apply_run_font(r, bold=False)
     r = p8.add_run(nama_kegiatan)
     apply_run_font(r, bold=False)
-    r = p8.add_run(" yang akan dilaksanakan sesuai jadwal pada,")
+    r = p8.add_run(" yang akan dilaksanakan sesuai jadwal pada;")
     apply_run_font(r, bold=False)
 
     # 6. Jadwal Kegiatan (P10, P11, P12)

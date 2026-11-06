@@ -351,10 +351,7 @@ class ActivityPermitManagementController extends Controller
     {
         $permit->load(['ukm.category', 'ukm.leader', 'user', 'activity', 'reviewer']);
 
-        // Initialize defaults if not yet customized
-        if (! $permit->letter_number) {
-            $permit->letter_number = ActivityPermit::generateOfficialLetterNumber();
-        }
+        // Initialize defaults if not yet customized (Nomor surat dimasukkan secara manual)
         if (! $permit->letter_date) {
             $permit->letter_date = now();
         }

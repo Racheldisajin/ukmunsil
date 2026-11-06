@@ -355,11 +355,12 @@
                 <div x-show="directApprove" x-transition class="space-y-3 pt-2">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">
-                            Nomor Surat Dinas Resmi Kustom (Opsional)
+                            Nomor Surat Dinas Resmi (Input Manual)
                         </label>
                         <input type="text" name="custom_permit_number" value="{{ old('custom_permit_number') }}"
-                               placeholder="Biarkan kosong untuk format resmi otomatis (Contoh: 001/UN58/KM.01.00/2026)"
+                               placeholder="Masukkan nomor surat manual (Contoh: 0192/UN58/KM.01.00/2026)"
                                class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-emerald-600 font-mono text-slate-800">
+                        <p class="text-[10px] text-slate-400 mt-1">Masukkan nomor surat dinas keluar secara manual sesuai nomor agenda TU Kemahasiswaan.</p>
                     </div>
                 </div>
 
