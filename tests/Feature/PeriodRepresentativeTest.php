@@ -397,7 +397,7 @@ class PeriodRepresentativeTest extends TestCase
             ->get(route('mahasiswa.dashboard'))
             ->assertStatus(200)
             ->assertSee('UKM Bulutangkis')
-            ->assertSee('Mandat Aktif');
+            ->assertSee('Perwakilan Resmi (Ketua UKM)');
 
         $this->actingAs($studentB)
             ->get(route('mahasiswa.structure.index'))

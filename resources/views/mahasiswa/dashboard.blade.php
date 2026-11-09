@@ -194,28 +194,6 @@
             <div class="flex items-center gap-5">
                 <img src="{{ $ukm->logo_url }}" alt="{{ $ukm->name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-2 ring-slate-100 shadow-sm shrink-0">
                 <div>
-                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200/60">
-                            {{ $ukm->category->name }}
-                        </span>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
-                            Periode Aktif: {{ $activePeriod?->name ?? 'Berjalan' }}
-                        </span>
-                        @if($isCurrentActiveRep)
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800 border border-teal-200">
-                                Mandat Aktif (Perwakilan Resmi)
-                            </span>
-                        @elseif($hasUploadAccess)
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
-                                Pengurus (Mandat Upload)
-                            </span>
-                        @else
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800 border border-teal-200">
-                                Anggota Terdaftar Resmi
-                            </span>
-                        @endif
-                        <x-status-badge :status="$ukm->status" />
-                    </div>
                     <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">{{ $ukm->name }}</h2>
                     <p class="text-xs text-slate-500 mt-1">
                         Dosen Pembimbing: <strong class="text-slate-800">{{ $ukm->advisor?->name ?? 'Belum Ditentukan' }}</strong> &bull;
