@@ -514,12 +514,12 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     @forelse($members as $m)
                         <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/90 flex items-center gap-3 hover:border-emerald-300 transition">
-                            <img src="{{ $m->photo_url }}" alt="{{ $m->name }}" class="w-12 h-12 rounded-xl object-cover shrink-0 ring-1 ring-slate-200">
+                            <img src="{{ $m->photo_url }}" alt="{{ $m->name }}" class="w-12 h-12 rounded-full object-cover shrink-0 ring-2 ring-emerald-500/20 shadow-2xs">
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center justify-between gap-1">
                                     <span class="text-[10px] font-extrabold text-emerald-700 block truncate uppercase">{{ $m->position }}</span>
                                     @if($m->has_upload_access)
-                                        <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-teal-100 text-teal-800 shrink-0" title="Diberi hak delegasi unggah dokumen ormawa">
+                                        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200/80 shrink-0" title="Diberi hak delegasi unggah dokumen ormawa">
                                             Akses Dokumen
                                         </span>
                                     @endif

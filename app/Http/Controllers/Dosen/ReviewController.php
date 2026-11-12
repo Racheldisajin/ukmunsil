@@ -76,6 +76,8 @@ class ReviewController extends Controller
             'pending_review' => $pendingReviews->count(),
             'pending_proposals' => $pendingProposals->count(),
             'approved_published' => $allGuided->whereIn('status', [Ukm::STATUS_APPROVED_BY_LECTURER, Ukm::STATUS_PUBLISHED])->count(),
+            'pending_admin' => $allGuided->where('status', Ukm::STATUS_APPROVED_BY_LECTURER)->count(),
+            'published' => $allGuided->where('status', Ukm::STATUS_PUBLISHED)->count(),
             'revision_required' => $allGuided->where('status', Ukm::STATUS_REVISION_REQUIRED)->count(),
         ];
 
@@ -219,7 +221,22 @@ class ReviewController extends Controller
         }
 
         $status = $request->query('status', 'all');
-        if ($status && $status !== 'all') {
+        if ($status === FundingProposal::STATUS_SUBMITTED) {
+            $query->where('status', FundingProposal::STATUS_SUBMITTED);
+        } elseif ($status === 'approved') {
+            $query->whereIn('status', [
+                FundingProposal::STATUS_REVIEWED_BY_LECTURER,
+                FundingProposal::STATUS_APPROVED_BY_KATIM,
+                FundingProposal::STATUS_APPROVED_BY_ADMIN,
+                FundingProposal::STATUS_COMPLETED,
+            ]);
+        } elseif ($status === 'revision' || $status === FundingProposal::STATUS_REVISION_REQUIRED) {
+            $query->whereIn('status', [
+                FundingProposal::STATUS_REVISION_REQUIRED,
+                FundingProposal::STATUS_REJECTED_BY_PEMBINA,
+                FundingProposal::STATUS_REJECTED,
+            ]);
+        } elseif ($status && $status !== 'all') {
             $query->where('status', $status);
         }
 
@@ -244,10 +261,15 @@ class ReviewController extends Controller
             'pending' => (clone $countQuery)->where('status', FundingProposal::STATUS_SUBMITTED)->count(),
             'approved' => (clone $countQuery)->whereIn('status', [
                 FundingProposal::STATUS_REVIEWED_BY_LECTURER,
+                FundingProposal::STATUS_APPROVED_BY_KATIM,
                 FundingProposal::STATUS_APPROVED_BY_ADMIN,
                 FundingProposal::STATUS_COMPLETED,
             ])->count(),
-            'revision' => (clone $countQuery)->where('status', FundingProposal::STATUS_REVISION_REQUIRED)->count(),
+            'revision' => (clone $countQuery)->whereIn('status', [
+                FundingProposal::STATUS_REVISION_REQUIRED,
+                FundingProposal::STATUS_REJECTED_BY_PEMBINA,
+                FundingProposal::STATUS_REJECTED,
+            ])->count(),
         ];
 
         return view('dosen.funding.index', compact(

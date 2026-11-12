@@ -27,17 +27,6 @@
         <form action="{{ route('mahasiswa.facilities.store') }}" method="POST" enctype="multipart/form-data" class="p-6 sm:p-8 space-y-6">
             @csrf
 
-            <!-- Conflict Prevention Notice -->
-            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs flex items-start gap-3">
-                <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <div class="space-y-0.5">
-                    <p class="font-extrabold">Ketentuan Validasi Jadwal (Anti-Bentrok):</p>
-                    <p class="text-amber-800 leading-relaxed font-medium">
-                        Sistem secara otomatis mengecek ketersediaan fasilitas pada rentang tanggal dan jam yang Anda pilih. Pastikan tidak memesan waktu yang bersamaan dengan agenda lain yang sudah disetujui.
-                    </p>
-                </div>
-            </div>
-
             <!-- 1. Pilih Fasilitas -->
             <div class="space-y-2">
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">

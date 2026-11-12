@@ -26,11 +26,7 @@
     <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-xs font-bold text-teal-800">
-                    <span class="w-2 h-2 rounded-full bg-teal-600"></span>
-                    Otorisasi Anggaran Ormawa
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2.5">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
                     Pemeriksaan Rencana Anggaran Biaya (RAB)
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
@@ -38,24 +34,34 @@
                 </p>
             </div>
 
-            <!-- Quick Stat Badges -->
+<!-- Quick Stat Badges -->
+            @php
+                $activeStatus = request('status', 'all');
+                if ($activeStatus === \App\Models\FundingProposal::STATUS_REVISION_REQUIRED) {
+                    $activeStatus = 'revision';
+                }
+            @endphp
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center min-w-[105px]">
-                    <span class="text-xl font-black text-slate-900 block">{{ $counts['all'] }}</span>
-                    <span class="text-[11px] font-semibold text-slate-500">Total Usulan</span>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-center min-w-[105px]">
-                    <span class="text-xl font-black text-amber-700 block">{{ $counts['pending'] }}</span>
-                    <span class="text-[11px] font-semibold text-amber-700">Perlu Tindakan</span>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center min-w-[105px]">
-                    <span class="text-xl font-black text-emerald-700 block">{{ $counts['approved'] }}</span>
-                    <span class="text-[11px] font-semibold text-emerald-700">Disetujui/Lanjut</span>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-center min-w-[105px]">
-                    <span class="text-xl font-black text-rose-700 block">{{ $counts['revision'] }}</span>
-                    <span class="text-[11px] font-semibold text-rose-700">Perlu Revisi</span>
-                </div>
+                <a href="{{ route('dosen.funding.index', array_merge(request()->except(['page', 'status']), ['status' => 'all'])) }}"
+                   class="p-3.5 rounded-2xl border text-center min-w-[105px] transition block {{ $activeStatus === 'all' ? 'bg-slate-900 border-slate-900 text-white shadow-xs' : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-900' }}">
+                    <span class="text-xl font-black block {{ $activeStatus === 'all' ? 'text-white' : 'text-slate-900' }}">{{ $counts['all'] }}</span>
+                    <span class="text-[11px] font-semibold {{ $activeStatus === 'all' ? 'text-slate-300' : 'text-slate-500' }}">Total Usulan</span>
+                </a>
+                <a href="{{ route('dosen.funding.index', array_merge(request()->except(['page', 'status']), ['status' => \App\Models\FundingProposal::STATUS_SUBMITTED])) }}"
+                   class="p-3.5 rounded-2xl border text-center min-w-[105px] transition block {{ $activeStatus === \App\Models\FundingProposal::STATUS_SUBMITTED ? 'bg-amber-600 border-amber-600 text-white shadow-xs' : 'bg-amber-50 border-amber-200 hover:bg-amber-100 text-amber-900' }}">
+                    <span class="text-xl font-black block {{ $activeStatus === \App\Models\FundingProposal::STATUS_SUBMITTED ? 'text-white' : 'text-amber-700' }}">{{ $counts['pending'] }}</span>
+                    <span class="text-[11px] font-semibold {{ $activeStatus === \App\Models\FundingProposal::STATUS_SUBMITTED ? 'text-amber-100' : 'text-amber-700' }}">Perlu Tindakan</span>
+                </a>
+                <a href="{{ route('dosen.funding.index', array_merge(request()->except(['page', 'status']), ['status' => 'approved'])) }}"
+                   class="p-3.5 rounded-2xl border text-center min-w-[105px] transition block {{ $activeStatus === 'approved' ? 'bg-emerald-700 border-emerald-700 text-white shadow-xs' : 'bg-emerald-50 border-emerald-200 hover:bg-emerald-100 text-emerald-900' }}">
+                    <span class="text-xl font-black block {{ $activeStatus === 'approved' ? 'text-white' : 'text-emerald-700' }}">{{ $counts['approved'] }}</span>
+                    <span class="text-[11px] font-semibold {{ $activeStatus === 'approved' ? 'text-emerald-100' : 'text-emerald-700' }}">Disetujui/Lanjut</span>
+                </a>
+                <a href="{{ route('dosen.funding.index', array_merge(request()->except(['page', 'status']), ['status' => 'revision'])) }}"
+                   class="p-3.5 rounded-2xl border text-center min-w-[105px] transition block {{ $activeStatus === 'revision' ? 'bg-rose-700 border-rose-700 text-white shadow-xs' : 'bg-rose-50 border-rose-200 hover:bg-rose-100 text-rose-900' }}">
+                    <span class="text-xl font-black block {{ $activeStatus === 'revision' ? 'text-white' : 'text-rose-700' }}">{{ $counts['revision'] }}</span>
+                    <span class="text-[11px] font-semibold {{ $activeStatus === 'revision' ? 'text-rose-100' : 'text-rose-700' }}">Perlu Revisi</span>
+                </a>
             </div>
         </div>
     </div>
@@ -69,15 +75,18 @@
                     'all' => ['label' => 'Semua Usulan RAB', 'count' => $counts['all']],
                     \App\Models\FundingProposal::STATUS_SUBMITTED => ['label' => 'Menunggu Pembina', 'count' => $counts['pending']],
                     'approved' => ['label' => 'Disetujui / Diproses', 'count' => $counts['approved']],
-                    \App\Models\FundingProposal::STATUS_REVISION_REQUIRED => ['label' => 'Perlu Revisi', 'count' => $counts['revision']],
+                    'revision' => ['label' => 'Perlu Revisi', 'count' => $counts['revision']],
                 ];
             @endphp
 
             @foreach($statusPills as $key => $item)
+                @php
+                    $isActive = ($activeStatus === (string)$key);
+                @endphp
                 <a href="{{ route('dosen.funding.index', array_merge(request()->except(['page', 'status']), ['status' => $key])) }}"
-                   class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ request('status', 'all') === (string)$key ? 'bg-teal-800 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
+                   class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $isActive ? 'bg-teal-800 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
                     <span>{{ $item['label'] }}</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ request('status', 'all') === (string)$key ? 'bg-white/20 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold {{ $isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
                         {{ $item['count'] }}
                     </span>
                 </a>
@@ -88,6 +97,9 @@
         <form action="{{ route('dosen.funding.index') }}" method="GET" class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
             @if(request('status'))
                 <input type="hidden" name="status" value="{{ request('status') }}">
+            @endif
+            @if(request('period_id'))
+                <input type="hidden" name="period_id" value="{{ request('period_id') }}">
             @endif
 
             <div class="text-xs text-slate-500 font-medium">
@@ -107,15 +119,15 @@
                     Cari
                 </button>
                 @if(request('q') || (request('status') !== null && request('status') !== 'all'))
-                    <a href="{{ route('dosen.funding.index') }}" class="px-2.5 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800">
-                        Reset
+                    <a href="{{ route('dosen.funding.index', request('period_id') ? ['period_id' => request('period_id')] : []) }}" class="px-2.5 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800">
+                        Reset Filter
                     </a>
                 @endif
             </div>
         </form>
     </div>
 
-    <!-- Proposals List Container -->
+        <!-- Proposals List Container -->
     <div class="space-y-4">
         @forelse($proposals as $prop)
             @php $badge = $prop->status_badge; @endphp

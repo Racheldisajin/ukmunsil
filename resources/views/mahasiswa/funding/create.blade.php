@@ -40,19 +40,6 @@
         <form method="POST" action="{{ route('mahasiswa.funding.store') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf
 
-            <!-- Info Box: Alur Persetujuan Bertingkat -->
-            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-950 flex items-start gap-3">
-                <div class="w-6 h-6 rounded-lg bg-emerald-200 text-emerald-900 flex items-center justify-center shrink-0 font-bold">i</div>
-                <div class="space-y-1">
-                    <p class="font-bold">Alur Pengajuan & Penetapan Anggaran (RAB):</p>
-                    <ol class="list-decimal list-inside text-[11px] text-emerald-900 space-y-0.5">
-                        <li><strong>Tahap 1 (Pembina UKM):</strong> Proposal dan RAB harus diperiksa dan disetujui terlebih dahulu oleh Dosen Pembina UKM.</li>
-                        <li><strong>Tahap 2 (Operator Kemahasiswaan):</strong> Operator kemahasiswaan menelaah dan menetapkan nominal disetujui (dapat disetujui penuh, disesuaikan lebih kecil/lebih besar sesuai pagu, atau ditolak).</li>
-                        <li><strong>Tahap 3 (Pencairan & LPJ):</strong> Dana dicairkan oleh Bendahara Univ dan UKM wajib mengunggah LPJ realisasi beserta kuitansi sah untuk rekap akhir tahun.</li>
-                    </ol>
-                </div>
-            </div>
-
             <!-- Pilih Program Kerja (Proker) Terkait -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">

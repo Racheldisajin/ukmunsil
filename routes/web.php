@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\AccountProfileController;
 use App\Http\Controllers\Admin\ActivityManagementController as AdminActivityController;
 use App\Http\Controllers\Admin\ActivityPermitManagementController as AdminPermitController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DocumentManagementController as AdminDocumentController;
+use App\Http\Controllers\Admin\FacilityManagementController as AdminFacilityController;
 use App\Http\Controllers\Admin\FundingController as AdminFundingController;
 use App\Http\Controllers\Admin\PeriodController as AdminPeriodController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Mahasiswa\ActivityController as MahasiswaActivityContro
 use App\Http\Controllers\Mahasiswa\ActivityPermitController as MahasiswaPermitController;
 use App\Http\Controllers\Mahasiswa\ApplicantController as MahasiswaApplicantController;
 use App\Http\Controllers\Mahasiswa\DocumentController as MahasiswaDocumentController;
+use App\Http\Controllers\Mahasiswa\FacilityBookingController as MahasiswaFacilityController;
 use App\Http\Controllers\Mahasiswa\FinanceController as MahasiswaFinanceController;
 use App\Http\Controllers\Mahasiswa\FundingController as MahasiswaFundingController;
 use App\Http\Controllers\Mahasiswa\StructureController as MahasiswaStructureController;
@@ -64,6 +67,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
     Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
+
+    // Personal Account & Biodata Settings (All Authenticated Users)
+    Route::get('/pengaturan-akun', [AccountProfileController::class, 'edit'])->name('account.edit');
+    Route::put('/pengaturan-akun', [AccountProfileController::class, 'update'])->name('account.update');
+    Route::put('/pengaturan-akun/password', [AccountProfileController::class, 'updatePassword'])->name('account.password.update');
+    Route::delete('/pengaturan-akun/avatar', [AccountProfileController::class, 'destroyAvatar'])->name('account.avatar.destroy');
 
     // Shared Access to Official UKM Documents (Admin, Dosen, Mahasiswa)
     Route::get('/documents/{document}/download', [MahasiswaDocumentController::class, 'download'])->name('documents.download');
@@ -131,9 +140,12 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::get('/sik/{permit}/surat-permohonan/cetak', [MahasiswaPermitController::class, 'printRequestLetter'])->name('permits.request.print');
         Route::post('/sik/{permit}/surat-permohonan/update', [MahasiswaPermitController::class, 'updateRequestLetter'])->name('permits.request.update');
 
-        // Legacy facility aliases
-        Route::get('/facilities', fn () => redirect()->route('mahasiswa.permits.index'))->name('facilities.index');
-        Route::get('/facilities/create', fn () => redirect()->route('mahasiswa.permits.create'))->name('facilities.create');
+        // Manajemen Peminjaman Sarana & Ruangan Kampus
+        Route::get('/facilities', [MahasiswaFacilityController::class, 'index'])->name('facilities.index');
+        Route::get('/facilities/ajukan', [MahasiswaFacilityController::class, 'create'])->name('facilities.create');
+        Route::post('/facilities', [MahasiswaFacilityController::class, 'store'])->name('facilities.store');
+        Route::get('/facilities/{booking}', [MahasiswaFacilityController::class, 'show'])->name('facilities.show');
+        Route::post('/facilities/{booking}/cancel', [MahasiswaFacilityController::class, 'cancel'])->name('facilities.cancel');
 
         // Buku Kas & Iuran Internal UKM (Manajemen Keuangan Bendahara)
         Route::get('/finance', [MahasiswaFinanceController::class, 'index'])->name('finance.index');
@@ -260,7 +272,14 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/sik/{permit}/surat-balasan/cetak', [AdminPermitController::class, 'printOfficialLetter'])->name('permits.letter.print');
         Route::match(['get', 'post'], '/sik/{permit}/surat-balasan/docx', [AdminPermitController::class, 'downloadDocx'])->name('permits.letter.docx');
 
-        // Legacy facility aliases
-        Route::get('/facilities/bookings', fn () => redirect()->route('admin.permits.index'))->name('facilities.bookings');
-        Route::get('/facilities', fn () => redirect()->route('admin.permits.index'))->name('facilities.index');
+        // Manajemen Sarana, Prasarana & Ruangan Kampus
+        Route::get('/facilities/bookings', [AdminFacilityController::class, 'bookings'])->name('facilities.bookings');
+        Route::post('/facilities/bookings/{booking}/approve', [AdminFacilityController::class, 'approve'])->name('facilities.approve');
+        Route::post('/facilities/bookings/{booking}/reject', [AdminFacilityController::class, 'reject'])->name('facilities.reject');
+        Route::post('/facilities/bookings/{booking}/complete', [AdminFacilityController::class, 'complete'])->name('facilities.complete');
+        Route::get('/facilities', [AdminFacilityController::class, 'index'])->name('facilities.index');
+        Route::post('/facilities', [AdminFacilityController::class, 'storeFacility'])->name('facilities.store');
+        Route::put('/facilities/{facility}', [AdminFacilityController::class, 'updateFacility'])->name('facilities.update');
+        Route::post('/facilities/{facility}/toggle', [AdminFacilityController::class, 'toggleFacilityStatus'])->name('facilities.toggle');
+        Route::delete('/facilities/{facility}', [AdminFacilityController::class, 'destroyFacility'])->name('facilities.destroy');
     });

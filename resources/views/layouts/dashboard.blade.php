@@ -33,20 +33,7 @@
             </button>
         </div>
         <!-- User Quick Card in Mobile Drawer -->
-        <div class="p-3 mx-3 my-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
-            <img src="{{ auth()->user()->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode(auth()->user()->name) . '&background=059669&color=fff' }}"
-                 alt="{{ auth()->user()->name }}" class="w-9 h-9 rounded-xl object-cover ring-2 ring-emerald-600/30 shadow-xs shrink-0">
-            <div class="min-w-0 flex-1">
-                <p class="text-xs font-extrabold text-slate-900 truncate">{{ auth()->user()->name }}</p>
-                <p class="text-[10px] text-slate-500 font-medium truncate">{{ auth()->user()->nip_nim ?? auth()->user()->email }}</p>
-                <div class="mt-1 flex items-center gap-1">
-                    <span class="inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded-md border {{ $sidebarRoleDetails['badge_classes'] }} truncate">
-                        <span class="w-1 h-1 rounded-full {{ $sidebarRoleDetails['dot_class'] }} shrink-0"></span>
-                        <span class="truncate">{{ $sidebarRoleDetails['short_badge'] }}</span>
-                    </span>
-                </div>
-            </div>
-        </div>
+        <x-sidebar-profile-card :user="auth()->user()" :roleDetails="$sidebarRoleDetails" :compact="true" />
 
         <!-- Mobile Navigation Links -->
         <nav class="flex-1 px-3 py-2 space-y-1 overflow-y-auto text-xs font-semibold">
@@ -381,6 +368,20 @@
                     </div>
                 </a>
 
+                @php
+                    $pendingFacilityAdmin = \App\Models\FacilityBooking::where('status', \App\Models\FacilityBooking::STATUS_PENDING)->count();
+                @endphp
+                <a href="{{ route('admin.facilities.bookings') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-xl transition group {{ request()->routeIs('admin.facilities.*') ? 'bg-emerald-50 text-emerald-900 font-bold border-l-2 border-emerald-700 shadow-2xs' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('admin.facilities.*') ? 'text-emerald-700' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        <span>Peminjaman Sarana/Ruang</span>
+                    </div>
+                    @if($pendingFacilityAdmin > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-200">{{ $pendingFacilityAdmin }}</span>
+                    @endif
+                </a>
+
                 @if(auth()->user()->canManageMasterData())
                     <div class="px-3 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
@@ -510,6 +511,12 @@
                     <span>Pengajuan Izin Kegiatan (SIK)</span>
                 </a>
 
+                <a href="{{ route('mahasiswa.facilities.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('mahasiswa.facilities.*') ? 'bg-emerald-50 text-emerald-900 font-bold border-l-2 border-emerald-700 shadow-2xs' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('mahasiswa.facilities.*') ? 'text-emerald-700' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span>Peminjaman Sarpras &amp; Ruang</span>
+                </a>
+
                 @if(auth()->user()->isCurrentPeriodRepresentative())
                     <a href="{{ route('mahasiswa.profile.edit') }}"
                        class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('mahasiswa.profile.*') ? 'bg-emerald-50 text-emerald-900 font-bold border-l-2 border-emerald-700 shadow-2xs' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
@@ -589,6 +596,13 @@
                 @endif
             @endif
 
+            <div class="px-3 pt-4 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Akun Saya</div>
+            <a href="{{ route('account.edit') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-xl transition group {{ request()->routeIs('account.*') ? 'bg-emerald-50 text-emerald-900 font-bold border-l-2 border-emerald-700 shadow-2xs' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                <svg class="w-4 h-4 {{ request()->routeIs('account.*') ? 'text-emerald-700' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <span>Pengaturan Biodata</span>
+            </a>
+
             <div class="px-3 pt-4 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Tautan Luar</div>
             <a href="{{ route('home') }}" target="_blank"
                class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-emerald-900 transition group">
@@ -629,20 +643,7 @@
         </div>
 
         <!-- User Quick Card in Sidebar -->
-        <div class="p-3 mx-3 my-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3 shrink-0">
-            <img src="{{ auth()->user()->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode(auth()->user()->name) . '&background=059669&color=fff' }}"
-                 alt="{{ auth()->user()->name }}" class="w-10 h-10 rounded-xl object-cover ring-2 ring-emerald-600/30 shadow-xs shrink-0">
-            <div class="min-w-0 flex-1">
-                <p class="text-xs font-extrabold text-slate-900 truncate">{{ auth()->user()->name }}</p>
-                <p class="text-[11px] text-slate-500 font-medium truncate">{{ auth()->user()->nip_nim ?? auth()->user()->email }}</p>
-                <div class="mt-1 flex items-center gap-1">
-                    <span class="inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded-md border {{ $sidebarRoleDetails['badge_classes'] }} truncate">
-                        <span class="w-1 h-1 rounded-full {{ $sidebarRoleDetails['dot_class'] }} shrink-0"></span>
-                        <span class="truncate">{{ $sidebarRoleDetails['title'] }}</span>
-                    </span>
-                </div>
-            </div>
-        </div>
+        <x-sidebar-profile-card :user="auth()->user()" :roleDetails="$sidebarRoleDetails" />
 
         <!-- Navigation Links -->
         <nav class="flex-1 px-3 py-2 space-y-1 overflow-y-auto text-xs font-semibold">
@@ -938,6 +939,13 @@
                 @endif
             @endif
 
+            <div class="px-3 pt-5 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Akun Saya</div>
+            <a href="{{ route('account.edit') }}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition group {{ request()->routeIs('account.*') ? 'bg-emerald-50 text-emerald-900 font-bold border-l-2 border-emerald-700 shadow-2xs' : 'hover:bg-emerald-50 hover:text-emerald-950 text-slate-600' }}">
+                <svg class="w-4 h-4 {{ request()->routeIs('account.*') ? 'text-emerald-700' : 'text-slate-400 group-hover:text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <span>Pengaturan Biodata</span>
+            </a>
+
             <div class="px-3 pt-5 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Tautan Luar</div>
             <a href="{{ route('home') }}" target="_blank"
                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-emerald-900 transition group">
@@ -1054,6 +1062,23 @@
                         </div>
                     </div>
                 </div>
+
+                @php $topbarTheme = auth()->user()->getRoleVisualTheme($sidebarRoleDetails); @endphp
+                <!-- Topbar Circular Profile & Role Link -->
+                <a href="{{ route('account.edit') }}"
+                   class="inline-flex items-center gap-2 p-1 md:pl-1.5 md:pr-2.5 rounded-full {{ request()->routeIs('account.*') ? 'bg-emerald-50 border-emerald-300 ring-2 ring-emerald-500/20' : 'bg-slate-50/90 border-slate-200/90 hover:border-emerald-300 hover:bg-white' }} border shadow-2xs transition"
+                   title="Pengaturan Biodata: {{ auth()->user()->name }} - {{ $sidebarRoleDetails['title'] }}">
+                    <div class="relative shrink-0">
+                        <img src="{{ auth()->user()->getAvatarUrl($sidebarRoleDetails) }}"
+                             alt="{{ auth()->user()->name }}"
+                             class="w-7 h-7 rounded-full object-cover ring-2 {{ $topbarTheme['ring'] }}">
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full {{ $topbarTheme['dot'] }} ring-2 ring-white"></span>
+                    </div>
+                    <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $sidebarRoleDetails['badge_classes'] }} max-w-[150px]">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $sidebarRoleDetails['dot_class'] }} shrink-0"></span>
+                        <span class="truncate">{{ $sidebarRoleDetails['short_badge'] }}</span>
+                    </span>
+                </a>
 
                 <!-- Web Portal Link (Clean White) -->
                 <a href="{{ route('home') }}" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 transition inline-flex items-center gap-1.5 border border-slate-200 shadow-2xs">

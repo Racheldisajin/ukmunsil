@@ -10,15 +10,23 @@
         <!-- Ambient subtle emerald glow -->
         <div class="absolute -right-20 -top-20 w-80 h-80 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div class="relative z-10">
-            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-300/40 inline-flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                Portal Dosen Pembimbing
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold mt-2.5 text-white">Selamat Datang, {{ auth()->user()->name }}</h2>
-            <p class="text-xs sm:text-sm text-emerald-100/90 mt-1 max-w-xl leading-relaxed">
-                Pantau perkembangan UKM binaan Anda, periksa dokumen visi-misi dan struktur kepengurusan, serta berikan persetujuan atau catatan revisi.
-            </p>
+        <div class="relative z-10 flex items-start sm:items-center gap-4">
+            <div class="relative shrink-0">
+                <img src="{{ auth()->user()->getAvatarUrl() }}"
+                     alt="{{ auth()->user()->name }}"
+                     class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover ring-2 ring-amber-300/80 ring-offset-2 ring-offset-emerald-800 shadow-md">
+                <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-amber-400 ring-2 ring-emerald-800"></span>
+            </div>
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-200 border border-amber-300/40 mb-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-300 shrink-0"></span>
+                    <span>Dosen Pembimbing UKM</span>
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Selamat Datang, {{ auth()->user()->name }}</h2>
+                <p class="text-xs sm:text-sm text-emerald-100/90 mt-1 max-w-xl leading-relaxed">
+                    Pantau perkembangan UKM binaan Anda, periksa dokumen visi-misi dan struktur kepengurusan, serta berikan persetujuan atau catatan revisi.
+                </p>
+            </div>
         </div>
 
         <div class="relative z-10 shrink-0 w-full sm:w-auto">
@@ -202,28 +210,31 @@
 
         <!-- Filter & Search Toolbar -->
         <div class="py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <!-- Filter Pills -->
-            <div class="flex flex-wrap items-center gap-1.5">
+<!-- Filter Pills with Counter Badges -->
+            <div class="flex flex-wrap items-center gap-2">
                 @php
                     $currentStatus = request('status', 'all');
                     $filters = [
-                        'all' => 'Semua UKM',
-                        \App\Models\Ukm::STATUS_SUBMITTED_TO_LECTURER => 'Perlu Review',
-                        \App\Models\Ukm::STATUS_APPROVED_BY_LECTURER => 'Menunggu Admin',
-                        \App\Models\Ukm::STATUS_PUBLISHED => 'Aktif & Publik',
-                        \App\Models\Ukm::STATUS_REVISION_REQUIRED => 'Perlu Revisi',
+                        'all' => ['label' => 'Semua UKM', 'count' => $stats['total_guided']],
+                        \App\Models\Ukm::STATUS_SUBMITTED_TO_LECTURER => ['label' => 'Perlu Review', 'count' => $stats['pending_review']],
+                        \App\Models\Ukm::STATUS_APPROVED_BY_LECTURER => ['label' => 'Menunggu Admin', 'count' => $stats['pending_admin']],
+                        \App\Models\Ukm::STATUS_PUBLISHED => ['label' => 'Aktif & Publik', 'count' => $stats['published']],
+                        \App\Models\Ukm::STATUS_REVISION_REQUIRED => ['label' => 'Perlu Revisi', 'count' => $stats['revision_required']],
                     ];
                 @endphp
 
-                @foreach($filters as $val => $label)
+                @foreach($filters as $val => $item)
                     <a href="{{ route('dosen.dashboard', array_merge(request()->except(['page', 'status']), ['status' => $val])) }}#daftar-ukm"
-                       class="px-3 py-1.5 rounded-xl text-xs font-bold transition {{ $currentStatus === $val ? 'bg-emerald-700 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-600' }}">
-                        {{ $label }}
+                       class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition {{ $currentStatus === $val ? 'bg-emerald-800 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
+                        <span>{{ $item['label'] }}</span>
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $currentStatus === $val ? 'bg-white/20 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
+                            {{ $item['count'] }}
+                        </span>
                     </a>
                 @endforeach
             </div>
 
-            <!-- Search Form -->
+                        <!-- Search Form -->
             <form action="{{ route('dosen.dashboard') }}#daftar-ukm" method="GET" class="flex items-center gap-2">
                 @if(request('status'))
                     <input type="hidden" name="status" value="{{ request('status') }}">

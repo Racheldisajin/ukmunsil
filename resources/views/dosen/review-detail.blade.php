@@ -122,7 +122,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     @forelse($members as $m)
                         <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex items-center gap-3">
-                            <img src="{{ $m->photo_url }}" alt="{{ $m->name }}" class="w-11 h-11 rounded-xl object-cover shrink-0">
+                            <img src="{{ $m->photo_url }}" alt="{{ $m->name }}" class="w-11 h-11 rounded-full object-cover ring-2 ring-amber-500/25 shrink-0">
                             <div class="min-w-0">
                                 <span class="text-[10px] font-bold text-amber-700 block truncate">{{ $m->position }}</span>
                                 <h5 class="text-xs font-bold text-slate-900 truncate">{{ $m->name }}</h5>

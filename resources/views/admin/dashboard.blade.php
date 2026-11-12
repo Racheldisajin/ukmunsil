@@ -18,9 +18,17 @@
 <div class="space-y-8">
 
     <!-- Role Workspace Banner -->
+    @php $bannerTheme = auth()->user()->getRoleVisualTheme(); @endphp
     <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div class="flex items-start gap-4">
-            <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 {{ $roleDetails['badge_class'] ?? 'bg-emerald-50 text-emerald-800 border border-emerald-200' }}">
+            <div class="flex items-center -space-x-3 shrink-0 pt-0.5">
+                <div class="relative z-10">
+                    <img src="{{ auth()->user()->getAvatarUrl() }}"
+                         alt="{{ auth()->user()->name }}"
+                         class="w-13 h-13 rounded-full object-cover ring-2 {{ $bannerTheme['ring'] }} bg-white shadow-xs">
+                    <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full {{ $bannerTheme['dot'] }} ring-2 ring-white"></span>
+                </div>
+                <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 ring-2 ring-white shadow-xs {{ $roleDetails['badge_class'] ?? 'bg-emerald-50 text-emerald-800 border border-emerald-200' }}">
                 @if(auth()->user()->isBendahara())
                     <svg class="w-6 h-6 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 @elseif(auth()->user()->isWr3())
@@ -32,13 +40,15 @@
                 @else
                     <svg class="w-6 h-6 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                 @endif
+                </div>
             </div>
             <div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider {{ $roleDetails['badge_class'] ?? 'bg-emerald-50 text-emerald-800 border border-emerald-200' }}">
-                        {{ $roleDetails['short_badge'] ?? strtoupper(auth()->user()->role) }}
+                    <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider {{ $roleDetails['badge_class'] ?? 'bg-emerald-50 text-emerald-800 border border-emerald-200' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $bannerTheme['dot'] }} shrink-0"></span>
+                        <span>{{ $roleDetails['short_badge'] ?? strtoupper(auth()->user()->role) }}</span>
                     </span>
-                    <span class="text-xs text-slate-400">&bull; Periode Aktif: <strong class="text-slate-700">{{ $activePeriod?->name ?? 'Semua Periode' }}</strong></span>
+                    <span class="text-xs text-slate-500">&bull; {{ auth()->user()->name }} &bull; Periode Aktif: <strong class="text-slate-700">{{ $activePeriod?->name ?? 'Semua Periode' }}</strong></span>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">
                     {{ $roleDetails['title'] ?? 'Administrator Kemahasiswaan' }}

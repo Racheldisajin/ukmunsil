@@ -23,11 +23,8 @@
     <!-- Header Banner -->
     <div class="bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden border border-emerald-700/40">
         <div class="relative z-10">
-            <div class="flex items-center gap-2 mb-2">
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-300/30">
-                    Buku Kas Bendahara
-                </span>
-                <span class="text-xs text-emerald-200">UKM: {{ $ukm->name }}</span>
+            <div class="mb-2">
+                <span class="text-xs font-semibold text-emerald-200">UKM {{ $ukm->name }}</span>
             </div>
             <h2 class="text-2xl sm:text-3xl font-black">Tata Kelola Kas & Iuran Anggota</h2>
             <p class="text-xs sm:text-sm text-emerald-100/90 mt-1 max-w-xl leading-relaxed">

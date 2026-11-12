@@ -144,23 +144,14 @@
             </div>
         </div>
     @elseif($permit->isLetterWaitingWr3())
-        <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-300 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-            <div class="flex items-start gap-3">
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-3">
                 <span class="p-1 rounded-lg bg-amber-100 text-amber-700 shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </span>
-                <div>
-                    <p class="font-bold text-amber-900">
-                        {{ $isWr3 ? 'Pengajuan TTD Surat Balasan oleh Operator Kemahasiswaan:' : 'Surat Sedang Dalam Proses Penandatanganan Warek 3:' }}
-                    </p>
-                    <p class="text-amber-800 mt-0.5 leading-relaxed">
-                        @if($isWr3)
-                            Draf surat balasan izin kegiatan ini telah disiapkan oleh Operator Kemahasiswaan. Anda dapat meneliti isi surat pada lembar pratinjau di samping, lalu klik <strong>"Tandatangani &amp; Kembalikan ke Operator"</strong> atau kembalikan dengan catatan revisi.
-                        @else
-                            Draf surat balasan telah diajukan ke Wakil Rektor III (Warek 3) untuk ditandatangani secara dinas. Setelah ditandatangani, surat akan otomatis dikembalikan ke Operator agar dapat diserahkan kepada mahasiswa.
-                        @endif
-                    </p>
-                </div>
+                <p class="font-medium text-amber-900">
+                    {{ $isWr3 ? 'Draf surat balasan menunggu peninjauan dan tanda tangan Anda.' : 'Surat sedang dalam proses penandatanganan Wakil Rektor III.' }}
+                </p>
             </div>
             @if($isWr3)
                 <div class="flex items-center gap-2 shrink-0">
@@ -172,17 +163,14 @@
             @endif
         </div>
     @elseif($permit->isLetterSigned())
-        <div class="p-4 rounded-2xl bg-purple-50/80 border border-purple-300 text-xs text-purple-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-            <div class="flex items-start gap-3">
+        <div class="p-4 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-3">
                 <span class="p-1 rounded-lg bg-purple-100 text-purple-700 shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                 </span>
-                <div>
-                    <p class="font-bold text-purple-900">Surat Balasan Telah Ditandatangani Wakil Rektor III (Sudah Dikembalikan ke Operator):</p>
-                    <p class="text-purple-800 mt-0.5 leading-relaxed">
-                        Surat resmi telah ditandatangani secara elektronik oleh <strong>{{ $permit->letterSigner?->name ?: $permit->signatory_name }}</strong> pada <strong>{{ $permit->letter_signed_at?->translatedFormat('d F Y H:i') }}</strong>. Operator Kemahasiswaan sekarang dapat mengklik tombol hijau <strong>"Kirim ke Mahasiswa"</strong> untuk menyerahkan lembaran resmi kepada mahasiswa pemohon.
-                    </p>
-                </div>
+                <p class="font-medium text-purple-900">
+                    Surat telah ditandatangani Wakil Rektor III pada {{ $permit->letter_signed_at?->translatedFormat('d F Y H:i') }}. Siap dikirimkan ke mahasiswa.
+                </p>
             </div>
             <div class="shrink-0">
                 <button type="button" @click="submitSend()"
@@ -193,45 +181,20 @@
             </div>
         </div>
     @elseif($permit->isLetterSent())
-        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-            <div class="flex items-start gap-3">
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-3">
                 <span class="p-1 rounded-lg bg-emerald-100 text-emerald-700 shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </span>
-                <div>
-                    <p class="font-bold text-emerald-900">Surat Balasan Resmi Telah Diterbitkan &amp; Terkirim ke Mahasiswa:</p>
-                    <p class="text-emerald-800 mt-0.5 leading-relaxed">
-                        Surat Nomor <strong>{{ $permit->letter_number }}</strong> telah dikirimkan kepada mahasiswa pada <strong>{{ $permit->letter_sent_at?->translatedFormat('d F Y H:i') }}</strong>. Mahasiswa pemohon sudah dapat melihat dan mencetak lembaran resmi ini di portal mereka.
-                    </p>
-                </div>
+                <p class="font-medium text-emerald-900">
+                    Surat Nomor <strong>{{ $permit->letter_number }}</strong> telah dikirimkan kepada mahasiswa pada {{ $permit->letter_sent_at?->translatedFormat('d F Y H:i') }}.
+                </p>
             </div>
             <div class="shrink-0">
                 <a :href="'{{ route('admin.permits.letter.print', $permit->id) }}?date_mode=' + dateMode" target="_blank"
                    class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
                     <span>Cetak Lembar Resmi</span>
                 </a>
-            </div>
-        </div>
-    @else
-        <!-- Mode Draft Awal Operator -->
-        <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border border-emerald-200 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-            <div class="flex items-start gap-3">
-                <span class="p-1 rounded-lg bg-indigo-100 text-indigo-700 shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </span>
-                <div>
-                    <p class="font-bold text-slate-900">Alur Penerbitan Surat Balasan Izin Kegiatan (SIK):</p>
-                    <p class="text-slate-600 mt-0.5 leading-relaxed">
-                        <strong>1. Operator</strong> menyesuaikan draf formulir surat &rarr; <strong>2. Klik "Kirim ke Warek 3"</strong> &rarr; <strong>3. Warek 3</strong> menandatangani dan mengembalikan ke Operator &rarr; <strong>4. Operator</strong> memberikan surat yang sudah di-TTD ke mahasiswa.
-                    </p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <button type="button" @click="submitSendToWr3()"
-                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white font-bold text-xs shadow-md shadow-indigo-900/20 transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                    <span>Kirim ke Warek 3</span>
-                </button>
             </div>
         </div>
     @endif
@@ -262,13 +225,21 @@
 
                     <div class="space-y-3">
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                                Nomor Surat Resmi (Input Manual) <span class="text-rose-500">*</span>
-                            </label>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                                    Nomor Surat Resmi <span class="text-rose-500">*</span>
+                                </label>
+                                <button type="button"
+                                        @click="letterNumber = '{{ \App\Models\ActivityPermit::generateOfficialLetterNumber() }}'"
+                                        class="text-[10px] font-bold text-emerald-700 hover:text-emerald-800 hover:underline inline-flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                    <span>Gunakan Nomor Otomatis</span>
+                                </button>
+                            </div>
                             <input type="text" name="letter_number" x-model="letterNumber" required
                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
-                                   placeholder="Masukkan nomor surat manual (Contoh: 0192/UN58/KM.01.00/2026)">
-                            <p class="text-[10px] text-slate-400 mt-1">Nomor surat dinas dimasukkan secara manual sesuai nomor agenda TU Kemahasiswaan.</p>
+                                   placeholder="Contoh: 0192/UN58/KM.01.00/{{ date('Y') }}">
+                            <p class="text-[10px] text-slate-400 mt-1">Nomor surat dinas dapat diedit manual atau gunakan format nomor otomatis universitas.</p>
                         </div>
 
                         <div class="grid grid-cols-2 gap-3">
@@ -749,7 +720,7 @@
 
                     <!-- Signature Block (Left-aligned at 58% page width, exactly like template) -->
                     <div style="margin-left: 58%; width: 42%; text-align: left; line-height: 1.25;" class="text-[10pt]">
-                        <p>Wakil Rektor Bidang Kemahasiswaan<br>dan Alumni,</p>
+                        <p><span x-html="signatoryTitle ? signatoryTitle.replace(/Kemahasiswaan dan Alumni/i, 'Kemahasiswaan<br>dan Alumni') : 'Wakil Rektor Bidang Kemahasiswaan<br>dan Alumni'"></span>,</p>
 
                         <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel Resmi (Space 4 Baris / ~88px) atau Gambar TTD -->
                         <div style="height: 88px; min-height: 88px; display: flex; align-items: center; justify-content: flex-start;" class="select-none" aria-hidden="true">
@@ -1020,7 +991,7 @@ function letterEditorData() {
     const defaultTemplateConditions = @json(\App\Models\ActivityPermit::defaultConditions());
 
     return {
-        letterNumber: @json($permit->letter_number ?: ''),
+        letterNumber: @json($permit->letter_number ?: \App\Models\ActivityPermit::generateOfficialLetterNumber()),
         letterDate: @json($permit->letter_date ? $permit->letter_date->format('Y-m-d') : now()->format('Y-m-d')),
         dateMode: 'full',
         letterAttachment: @json($permit->letter_attachment ?: '-'),

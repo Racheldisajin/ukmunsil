@@ -492,7 +492,7 @@
         <!-- Tanda Tangan (Left-aligned at 58% page width, exactly like template) -->
         <div class="signature-section">
             <div class="signature-block">
-                <p>Wakil Rektor Bidang Kemahasiswaan<br>dan Alumni,</p>
+                <p>{!! nl2br(e($permit->signatory_title ?: "Wakil Rektor Bidang Kemahasiswaan\ndan Alumni")) !!},</p>
 
                 <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel Resmi (Space 4 Baris / ~88px) atau Gambar TTD -->
                 <div class="sig-space" style="display: flex; align-items: center; justify-content: flex-start;">

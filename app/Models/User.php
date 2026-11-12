@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['name', 'email', 'password', 'role', 'nip_nim', 'phone', 'department', 'avatar'])]
 #[Hidden(['password', 'remember_token'])]
@@ -892,5 +893,172 @@ class User extends Authenticatable
                 'Pengelolaan Data UKM (Hubungi Admin Kemahasiswaan jika Anda Ketua UKM)',
             ],
         ];
+    }
+
+    /**
+     * Get consistent circular profile and role visual theme tokens.
+     *
+     * @param  array<string, mixed>|null  $roleDetails
+     * @return array{
+     *     key: string,
+     *     avatar_hex: string,
+     *     ring: string,
+     *     ring_subtle: string,
+     *     card_bg: string,
+     *     card_border: string,
+     *     emblem_bg: string,
+     *     dot: string,
+     *     accent_gradient: string
+     * }
+     */
+    public function getRoleVisualTheme(?array $roleDetails = null): array
+    {
+        $resolvedKey = $this->isStudent()
+            ? ($roleDetails['type'] ?? 'representative')
+            : $this->role;
+
+        return match ($resolvedKey) {
+            self::ROLE_WR3 => [
+                'key' => 'wr_3',
+                'avatar_hex' => '6b21a8',
+                'ring' => 'ring-purple-500/40',
+                'ring_subtle' => 'ring-4 ring-purple-100',
+                'card_bg' => 'bg-gradient-to-br from-purple-50/75 via-white to-white',
+                'card_border' => 'border-purple-200/80',
+                'emblem_bg' => 'bg-purple-100 text-purple-800 border-purple-200',
+                'dot' => 'bg-purple-600',
+                'accent_gradient' => 'from-purple-600 to-violet-500',
+            ],
+            self::ROLE_KATIM => [
+                'key' => 'katim',
+                'avatar_hex' => '3730a3',
+                'ring' => 'ring-indigo-500/40',
+                'ring_subtle' => 'ring-4 ring-indigo-100',
+                'card_bg' => 'bg-gradient-to-br from-indigo-50/75 via-white to-white',
+                'card_border' => 'border-indigo-200/80',
+                'emblem_bg' => 'bg-indigo-100 text-indigo-800 border-indigo-200',
+                'dot' => 'bg-indigo-600',
+                'accent_gradient' => 'from-indigo-600 to-blue-500',
+            ],
+            self::ROLE_BENDAHARA => [
+                'key' => 'bendahara',
+                'avatar_hex' => '1d4ed8',
+                'ring' => 'ring-blue-500/40',
+                'ring_subtle' => 'ring-4 ring-blue-100',
+                'card_bg' => 'bg-gradient-to-br from-blue-50/75 via-white to-white',
+                'card_border' => 'border-blue-200/80',
+                'emblem_bg' => 'bg-blue-100 text-blue-800 border-blue-200',
+                'dot' => 'bg-blue-600',
+                'accent_gradient' => 'from-blue-600 to-sky-500',
+            ],
+            self::ROLE_OPERATOR => [
+                'key' => 'operator',
+                'avatar_hex' => '0e7490',
+                'ring' => 'ring-cyan-500/40',
+                'ring_subtle' => 'ring-4 ring-cyan-100',
+                'card_bg' => 'bg-gradient-to-br from-cyan-50/75 via-white to-white',
+                'card_border' => 'border-cyan-200/80',
+                'emblem_bg' => 'bg-cyan-100 text-cyan-800 border-cyan-200',
+                'dot' => 'bg-cyan-600',
+                'accent_gradient' => 'from-cyan-600 to-teal-500',
+            ],
+            self::ROLE_ADMIN => [
+                'key' => 'admin',
+                'avatar_hex' => '047857',
+                'ring' => 'ring-emerald-500/40',
+                'ring_subtle' => 'ring-4 ring-emerald-100',
+                'card_bg' => 'bg-gradient-to-br from-emerald-50/80 via-white to-white',
+                'card_border' => 'border-emerald-200/80',
+                'emblem_bg' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'dot' => 'bg-emerald-600',
+                'accent_gradient' => 'from-emerald-600 to-teal-500',
+            ],
+            self::ROLE_DOSEN, self::ROLE_PEMBINA => [
+                'key' => 'dosen',
+                'avatar_hex' => 'b45309',
+                'ring' => 'ring-amber-500/45',
+                'ring_subtle' => 'ring-4 ring-amber-100',
+                'card_bg' => 'bg-gradient-to-br from-amber-50/80 via-white to-white',
+                'card_border' => 'border-amber-200/90',
+                'emblem_bg' => 'bg-amber-100 text-amber-900 border-amber-200',
+                'dot' => 'bg-amber-600',
+                'accent_gradient' => 'from-amber-500 to-orange-500',
+            ],
+            'uploader' => [
+                'key' => 'uploader',
+                'avatar_hex' => '4338ca',
+                'ring' => 'ring-indigo-500/40',
+                'ring_subtle' => 'ring-4 ring-indigo-100',
+                'card_bg' => 'bg-gradient-to-br from-indigo-50/75 via-white to-white',
+                'card_border' => 'border-indigo-200/80',
+                'emblem_bg' => 'bg-indigo-100 text-indigo-800 border-indigo-200',
+                'dot' => 'bg-indigo-600',
+                'accent_gradient' => 'from-indigo-600 to-teal-500',
+            ],
+            'demisioner' => [
+                'key' => 'demisioner',
+                'avatar_hex' => 'd97706',
+                'ring' => 'ring-amber-500/40',
+                'ring_subtle' => 'ring-4 ring-amber-100',
+                'card_bg' => 'bg-gradient-to-br from-amber-50/75 via-white to-white',
+                'card_border' => 'border-amber-200/80',
+                'emblem_bg' => 'bg-amber-100 text-amber-900 border-amber-200',
+                'dot' => 'bg-amber-600',
+                'accent_gradient' => 'from-amber-500 to-yellow-500',
+            ],
+            'member' => [
+                'key' => 'member',
+                'avatar_hex' => '0284c7',
+                'ring' => 'ring-sky-500/35',
+                'ring_subtle' => 'ring-4 ring-sky-100',
+                'card_bg' => 'bg-gradient-to-br from-sky-50/75 via-white to-white',
+                'card_border' => 'border-sky-200/80',
+                'emblem_bg' => 'bg-sky-100 text-sky-800 border-sky-200',
+                'dot' => 'bg-sky-600',
+                'accent_gradient' => 'from-sky-500 to-teal-500',
+            ],
+            'general' => [
+                'key' => 'general',
+                'avatar_hex' => '475569',
+                'ring' => 'ring-slate-300',
+                'ring_subtle' => 'ring-4 ring-slate-100',
+                'card_bg' => 'bg-gradient-to-br from-slate-50 via-white to-white',
+                'card_border' => 'border-slate-200',
+                'emblem_bg' => 'bg-slate-100 text-slate-700 border-slate-200',
+                'dot' => 'bg-slate-500',
+                'accent_gradient' => 'from-slate-500 to-slate-400',
+            ],
+            default => [
+                'key' => 'representative',
+                'avatar_hex' => '0f766e',
+                'ring' => 'ring-teal-500/40',
+                'ring_subtle' => 'ring-4 ring-teal-100',
+                'card_bg' => 'bg-gradient-to-br from-teal-50/80 via-white to-white',
+                'card_border' => 'border-teal-200/80',
+                'emblem_bg' => 'bg-teal-100 text-teal-800 border-teal-200',
+                'dot' => 'bg-teal-600',
+                'accent_gradient' => 'from-teal-600 to-emerald-500',
+            ],
+        };
+    }
+
+    /**
+     * Resolve circular user avatar URL or role-tinted initials fallback.
+     *
+     * @param  array<string, mixed>|null  $roleDetails
+     */
+    public function getAvatarUrl(?array $roleDetails = null): string
+    {
+        if (! empty($this->avatar)) {
+            if (str_starts_with($this->avatar, 'http://') || str_starts_with($this->avatar, 'https://') || str_starts_with($this->avatar, '/')) {
+                return $this->avatar;
+            }
+
+            return Storage::url($this->avatar);
+        }
+
+        $theme = $this->getRoleVisualTheme($roleDetails);
+
+        return 'https://ui-avatars.com/api/?name='.urlencode($this->name).'&background='.$theme['avatar_hex'].'&color=fff&bold=true&rounded=true&size=160';
     }
 }

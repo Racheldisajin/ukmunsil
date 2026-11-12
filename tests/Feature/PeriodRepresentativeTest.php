@@ -74,7 +74,7 @@ class PeriodRepresentativeTest extends TestCase
             ->get(route('mahasiswa.dashboard'))
             ->assertStatus(200)
             ->assertSee('Akun Anda Belum Terdaftar Sebagai Perwakilan UKM')
-            ->assertSee('1 Mahasiswa Perwakilan / UKM');
+            ->assertSee('1 orang perwakilan resmi');
     }
 
     /**
@@ -397,7 +397,7 @@ class PeriodRepresentativeTest extends TestCase
             ->get(route('mahasiswa.dashboard'))
             ->assertStatus(200)
             ->assertSee('UKM Bulutangkis')
-            ->assertSee('Perwakilan Resmi (Ketua UKM)');
+            ->assertSee('Edit Profil UKM');
 
         $this->actingAs($studentB)
             ->get(route('mahasiswa.structure.index'))

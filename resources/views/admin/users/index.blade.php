@@ -105,12 +105,22 @@
                     @forelse($users as $u)
                         <tr class="hover:bg-slate-50/70 transition">
                             <td class="py-4 px-6">
+                                @php
+                                    $uRoleRow = $u->getStudentRoleDetails();
+                                    $uTheme = $u->getRoleVisualTheme($uRoleRow);
+                                @endphp
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $u->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($u->name) . '&background=056839&color=fff' }}"
-                                         alt="{{ $u->name }}" class="w-9 h-9 rounded-xl object-cover border border-slate-200 shrink-0">
+                                    <div class="relative shrink-0">
+                                        <div class="rounded-full p-0.5 bg-white ring-2 {{ $uTheme['ring'] }} shadow-2xs">
+                                            <img src="{{ $u->getAvatarUrl($uRoleRow) }}"
+                                                 alt="{{ $u->name }}" class="w-9 h-9 rounded-full object-cover block">
+                                        </div>
+                                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full {{ $uTheme['dot'] }} ring-2 ring-white"
+                                              title="{{ $uRoleRow['title'] }}"></span>
+                                    </div>
                                     <div>
                                         <p class="font-bold text-slate-900 text-xs">{{ $u->name }}</p>
-                                        <p class="text-[11px] text-slate-400">{{ $u->email }}</p>
+                                        <p class="text-[11px] text-slate-500">{{ $u->email }}</p>
                                     </div>
                                 </div>
                             </td>
@@ -142,8 +152,9 @@
                                         ];
                                     }
                                 @endphp
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border {{ $roleBadge['bg'] }} whitespace-nowrap">
-                                    {{ $roleBadge['label'] }}
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border shadow-2xs {{ $roleBadge['bg'] }} whitespace-nowrap">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $roleBadge['dot'] ?? $uTheme['dot'] }} shrink-0"></span>
+                                    <span>{{ $roleBadge['label'] }}</span>
                                 </span>
                             </td>
                             <td class="py-4 px-4 text-slate-700 font-mono text-[11px]">
@@ -158,24 +169,29 @@
                                         $uRole = $u->getStudentRoleDetails();
                                     @endphp
                                     @if($uRole['type'] === 'representative')
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200/80">
-                                            Perwakilan Aktif: {{ $uRole['ukm_name'] }}
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200/90 shadow-2xs">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>
+                                            <span>Perwakilan Aktif: {{ $uRole['ukm_name'] }}</span>
                                         </span>
                                     @elseif($uRole['type'] === 'uploader')
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200/80">
-                                            Mandat Upload: {{ $uRole['ukm_name'] }} ({{ $uRole['position'] }})
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200/90 shadow-2xs">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 shrink-0"></span>
+                                            <span>Mandat Upload: {{ $uRole['ukm_name'] }} ({{ $uRole['position'] }})</span>
                                         </span>
                                     @elseif($uRole['type'] === 'demisioner')
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80">
-                                            Demisioner: {{ $uRole['ukm_name'] }}
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/90 shadow-2xs">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0"></span>
+                                            <span>Demisioner: {{ $uRole['ukm_name'] }}</span>
                                         </span>
                                     @elseif($uRole['type'] === 'member')
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-medium bg-sky-50 text-sky-800 border border-sky-200/80">
-                                            Pengurus Terdaftar: {{ $uRole['ukm_name'] }}
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-800 border border-sky-200/90 shadow-2xs">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-sky-600 shrink-0"></span>
+                                            <span>Pengurus Terdaftar: {{ $uRole['ukm_name'] }}</span>
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-500 italic">
-                                            Mahasiswa Umum
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200/80">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
+                                            <span>Mahasiswa Umum</span>
                                         </span>
                                     @endif
                                 @elseif($u->isLecturer())

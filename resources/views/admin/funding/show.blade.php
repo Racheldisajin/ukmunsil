@@ -56,14 +56,14 @@
     @endif
 
     <!-- ========================================================================= -->
-    <!-- 2-COLUMN WORKFLOW LAYOUT                                                  -->
+    <!-- 2-COLUMN BALANCED WORKFLOW LAYOUT                                         -->
     <!-- ========================================================================= -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- ===================================================================== -->
-        <!-- LEFT COLUMN: Proposal Details & Admin Decision Panel                  -->
+        <!-- LEFT COLUMN: Proposal Content, Documents & LPJ Audit (Col 7)          -->
         <!-- ===================================================================== -->
-        <div class="lg:col-span-6 space-y-6">
+        <div class="lg:col-span-7 space-y-6">
 
             <!-- Card 1: Status Banner & Key Numbers -->
             @php
@@ -161,84 +161,7 @@
                 </div>
             </div>
 
-            <!-- Card: Terkait Program Kerja (Proker) -->
-            @if($proposal->activity)
-                @php $catBadge = $proposal->activity->category_badge; @endphp
-                <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Program Kerja (Proker) Terkait</h2>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $catBadge['bg'] }} {{ $catBadge['text'] }} {{ $catBadge['border'] }}">
-                            {{ $catBadge['label'] }}
-                        </span>
-                    </div>
-
-                    <h3 class="text-sm font-bold text-slate-900">{{ $proposal->activity->title }}</h3>
-                    <div class="grid grid-cols-2 gap-2 text-xs text-slate-600">
-                        <div class="p-2 bg-slate-50 rounded-lg border border-slate-200">
-                            <span class="text-[10px] text-slate-400 block font-bold">Waktu:</span>
-                            <span class="font-semibold">{{ $proposal->activity->start_date ? $proposal->activity->start_date->format('d M Y') : 'Tentatif' }}</span>
-                        </div>
-                        <div class="p-2 bg-slate-50 rounded-lg border border-slate-200">
-                            <span class="text-[10px] text-slate-400 block font-bold">Lokasi:</span>
-                            <span class="font-semibold truncate block">{{ $proposal->activity->location ?? '-' }}</span>
-                        </div>
-                    </div>
-                </div>
-            @endif
-
-            <!-- Card 2: Pengusul & Pembimbing -->
-            <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Informasi Pemohon & Pembina</h2>
-
-                <div class="space-y-3 text-xs">
-                    <!-- UKM -->
-                    <div class="flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center shrink-0">
-                            {{ substr($proposal->ukm->name, 0, 2) }}
-                        </div>
-                        <div>
-                            <span class="text-[10px] text-slate-400 block">Unit Kegiatan Mahasiswa</span>
-                            <span class="font-bold text-slate-900 text-sm">{{ $proposal->ukm->name }}</span>
-                            <span class="text-slate-500 block text-[11px]">{{ $proposal->ukm->category->name ?? 'Kategori Umum' }}</span>
-                        </div>
-                    </div>
-
-                    <!-- Perwakilan / Pengusul -->
-                    <div class="flex items-start justify-between gap-3 pt-3 border-t border-slate-100">
-                        <div>
-                            <span class="text-[10px] text-slate-400 block">Perwakilan Mahasiswa / Ketua</span>
-                            <span class="font-bold text-slate-800">{{ $proposal->user->name ?? $proposal->ukm->leader->name ?? 'Mahasiswa UKM' }}</span>
-                            <p class="text-slate-500 text-[11px]">NIM: {{ $proposal->user->nip_nim ?? '-' }} • {{ $proposal->user->department ?? '-' }}</p>
-                        </div>
-                        @if($proposal->user?->phone)
-                            @php
-                                $waPhone = preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $proposal->user->phone));
-                            @endphp
-                            <a href="https://wa.me/{{ $waPhone }}?text=Halo%20{{ urlencode($proposal->user->name) }},%20mengenai%20pengajuan%20dana%20UKM%20{{ urlencode($proposal->ukm->name) }}"
-                               target="_blank"
-                               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition border border-emerald-200">
-                                <span>WhatsApp</span>
-                            </a>
-                        @endif
-                    </div>
-
-                    <!-- Dosen Pembimbing -->
-                    <div class="flex items-start justify-between gap-3 pt-3 border-t border-slate-100">
-                        <div>
-                            <span class="text-[10px] text-slate-400 block">Dosen Pembimbing UKM</span>
-                            <span class="font-bold text-slate-800">{{ $proposal->ukm->advisor->name ?? 'Belum Ditugaskan' }}</span>
-                            <p class="text-slate-500 text-[11px]">NIP: {{ $proposal->ukm->advisor->nip_nim ?? '-' }}</p>
-                        </div>
-                        @if($proposal->reviewed_by_lecturer_at)
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 self-center">
-                                Ditelaah {{ $proposal->reviewed_by_lecturer_at->format('d/m/Y') }}
-                            </span>
-                        @endif
-                    </div>
-                </div>
-            </div>
-
-            <!-- Card 3: Rincian Kegiatan & Berkas Lampiran -->
+            <!-- Card 2: Rincian Kegiatan & Berkas Lampiran -->
             <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
                 <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Deskripsi & Dokumen Pendukung</h2>
 
@@ -294,12 +217,347 @@
                 @endif
             </div>
 
-            <!-- Card 4: Formulir Keputusan Bertingkat (Katim Kemahasiswaan & Pak WR 3) -->
+            <!-- Card 3: Terkait Program Kerja (Proker) -->
+            @if($proposal->activity)
+                @php $catBadge = $proposal->activity->category_badge; @endphp
+                <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Program Kerja (Proker) Terkait</h2>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $catBadge['bg'] }} {{ $catBadge['text'] }} {{ $catBadge['border'] }}">
+                            {{ $catBadge['label'] }}
+                        </span>
+                    </div>
+
+                    <h3 class="text-sm font-bold text-slate-900">{{ $proposal->activity->title }}</h3>
+                    <div class="grid grid-cols-2 gap-2 text-xs text-slate-600">
+                        <div class="p-2 bg-slate-50 rounded-lg border border-slate-200">
+                            <span class="text-[10px] text-slate-400 block font-bold">Waktu:</span>
+                            <span class="font-semibold">{{ $proposal->activity->start_date ? $proposal->activity->start_date->format('d M Y') : 'Tentatif' }}</span>
+                        </div>
+                        <div class="p-2 bg-slate-50 rounded-lg border border-slate-200">
+                            <span class="text-[10px] text-slate-400 block font-bold">Lokasi:</span>
+                            <span class="font-semibold truncate block">{{ $proposal->activity->location ?? '-' }}</span>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+            <!-- Card 4: Verifikasi Laporan Pertanggungjawaban (LPJ) & Kuitansi -->
+            @if($proposal->isApproved() || $proposal->lpj_file || $proposal->receipts->isNotEmpty())
+                <!-- Card: Audit Dokumen LPJ & Pengesahan Realisasi Akhir -->
+                @php $lpjBadge = $proposal->lpj_badge; @endphp
+                <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Verifikasi Laporan Pertanggungjawaban (LPJ)</h2>
+                            <p class="text-sm font-black text-slate-900 mt-0.5">Status Pengesahan LPJ & Realisasi</p>
+                        </div>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border {{ $lpjBadge['bg'] }} {{ $lpjBadge['text'] }} {{ $lpjBadge['border'] }}">
+                            {{ $lpjBadge['label'] }}
+                        </span>
+                    </div>
+
+                    <!-- LPJ File details if uploaded -->
+                    @if($proposal->lpj_file)
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">LPJ</span>
+                                <div>
+                                    <span class="font-bold text-slate-900 block">Berkas Dokumen LPJ Resmi</span>
+                                    <span class="text-[10px] text-slate-500">
+                                        Diunggah {{ $proposal->lpj_submitted_at ? $proposal->lpj_submitted_at->format('d M Y H:i') : '' }}
+                                    </span>
+                                </div>
+                            </div>
+                            <a href="{{ $proposal->lpj_file_url }}" target="_blank"
+                               class="px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+                                Buka Berkas LPJ
+                            </a>
+                        </div>
+                    @else
+                        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900">
+                            <p class="font-bold">Dokumen Berkas LPJ Belum Diunggah</p>
+                            <p class="text-[11px] text-amber-800 mt-0.5">Pengurus UKM belum mengunggah dokumen final LPJ kegiatan ini.</p>
+                        </div>
+                    @endif
+
+                    @if($proposal->lpj_notes)
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Catatan Realisasi dari Pengurus:</span>
+                            <p>{{ $proposal->lpj_notes }}</p>
+                        </div>
+                    @endif
+
+                    @if($proposal->lpj_verified_at)
+                        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950">
+                            <p class="font-bold">LPJ Telah Diverifikasi Sah</p>
+                            <p class="text-[11px] text-emerald-800 mt-0.5">
+                                Diverifikasi oleh <strong>{{ $proposal->lpjVerifier->name ?? 'Operator Kemahasiswaan' }}</strong> pada {{ $proposal->lpj_verified_at->format('d M Y H:i') }}.
+                            </p>
+                            @if($proposal->lpj_verification_notes)
+                                <p class="text-[11px] text-emerald-900 mt-1 italic">"{{ $proposal->lpj_verification_notes }}"</p>
+                            @endif
+                        </div>
+                    @endif
+
+                    <!-- Form Verifikasi LPJ (Active if proposal is approved) -->
+                    @if($proposal->isApproved())
+                        @if(auth()->user()->canVerifyLpj())
+                            <div class="pt-3 border-t border-slate-200">
+                                <h3 class="text-xs font-bold text-slate-800 mb-2">Formulir Verifikasi / Validasi LPJ Kemahasiswaan</h3>
+                                <form method="POST" action="{{ route('admin.funding.lpj.verify', $proposal) }}" class="space-y-3">
+                                    @csrf
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">Keputusan Status LPJ <span class="text-rose-500">*</span></label>
+                                            <select name="lpj_status" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600 bg-white font-medium">
+                                                <option value="verified" {{ $proposal->lpj_status === 'verified' ? 'selected' : '' }}>Nyatakan SAH & Terverifikasi</option>
+                                                <option value="revision_required" {{ $proposal->lpj_status === 'revision_required' ? 'selected' : '' }}>Minta Perbaikan / Revisi</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">Total Realisasi Belanja (Rp) <span class="text-rose-500">*</span></label>
+                                            <input type="number" name="realized_amount" min="0" required
+                                                   value="{{ old('realized_amount', $proposal->realized_amount ?? $proposal->total_receipts_amount) }}"
+                                                   class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600">
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Verifikasi LPJ</label>
+                                        <textarea name="lpj_verification_notes" rows="2"
+                                                  placeholder="Tuliskan catatan verifikasi kesesuaian nota, kuitansi, atau instruksi perbaikan dokumen..."
+                                                  class="w-full p-2.5 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600">{{ old('lpj_verification_notes', $proposal->lpj_verification_notes) }}</textarea>
+                                    </div>
+
+                                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-black transition shadow-xs">
+                                        Simpan Hasil Verifikasi LPJ
+                                    </button>
+                                </form>
+                            </div>
+                        @else
+                            <div class="pt-3 border-t border-slate-200">
+                                <p class="text-[11px] text-slate-500 italic">
+                                    Catatan: Audit dan verifikasi keabsahan dokumen LPJ merupakan kewenangan Operator Kemahasiswaan dan Bendahara Universitas.
+                                </p>
+                            </div>
+                        @endif
+                    @endif
+                </div>
+
+                <!-- Card: Progress Serapan LPJ -->
+                @php
+                    $verifiedAmount = $proposal->total_receipts_amount;
+                    $approvedAmount = $proposal->amount_approved ?? 0;
+                    $absorption = $approvedAmount > 0 ? min(100, round(($verifiedAmount / $approvedAmount) * 100)) : 0;
+                @endphp
+                <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Audit Kuitansi & Nota LPJ</h2>
+                            <p class="text-sm font-black text-slate-900 mt-0.5">Penyerapan Anggaran Terverifikasi</p>
+                        </div>
+                        <span class="text-xl font-black {{ $absorption >= 100 ? 'text-emerald-700' : 'text-slate-900' }}">{{ $absorption }}%</span>
+                    </div>
+
+                    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                        <div class="bg-gradient-to-r from-emerald-600 to-teal-500 h-2.5 rounded-full transition-all duration-300" style="width: {{ $absorption }}%"></div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-1 text-center text-xs">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Dana Disetujui</span>
+                            <span class="font-extrabold text-slate-800 text-xs">Rp {{ number_format($approvedAmount, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
+                            <span class="text-[10px] text-emerald-800 uppercase tracking-wider block font-semibold">Kuitansi Sah</span>
+                            <span class="font-black text-emerald-950 text-xs">Rp {{ number_format($verifiedAmount, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Selisih/Sisa</span>
+                            <span class="font-bold text-slate-700 text-xs">
+                                Rp {{ number_format(max(0, $approvedAmount - $verifiedAmount), 0, ',', '.') }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: List of Uploaded Receipts -->
+                <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                            Daftar Kuitansi / Bukti Nota ({{ $proposal->receipts->count() }})
+                        </h2>
+                    </div>
+
+                    @if($proposal->receipts->isEmpty())
+                        <div class="p-8 text-center rounded-xl bg-slate-50 border border-dashed border-slate-300">
+                            <svg class="w-8 h-8 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <p class="text-xs font-bold text-slate-700">Belum Ada Kuitansi yang Diunggah</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Pengurus UKM belum mengunggah nota/kuitansi pengeluaran untuk kegiatan ini.</p>
+                        </div>
+                    @else
+                        <div class="space-y-3">
+                            @foreach($proposal->receipts as $receipt)
+                                @php $receiptBadge = $receipt->status_badge; @endphp
+                                <div class="p-4 rounded-xl border border-slate-200 hover:border-slate-300 transition space-y-3 bg-white">
+                                    <!-- Receipt Header -->
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div>
+                                            <span class="text-[10px] text-slate-400 block">{{ $receipt->receipt_date->format('d F Y') }}</span>
+                                            <p class="font-extrabold text-slate-900 text-xs">{{ $receipt->title }}</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-xs font-black text-slate-900 block">Rp {{ number_format($receipt->amount, 0, ',', '.') }}</span>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border mt-0.5 {{ $receiptBadge['bg'] }} {{ $receiptBadge['text'] }} {{ $receiptBadge['border'] }}">
+                                                {{ $receiptBadge['label'] }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Receipt Notes -->
+                                    @if($receipt->notes)
+                                        <p class="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                                            <span class="font-semibold text-slate-700">Keterangan UKM:</span> {{ $receipt->notes }}
+                                        </p>
+                                    @endif
+
+                                    @if($receipt->verification_notes)
+                                        <p class="text-[11px] text-amber-900 bg-amber-50/80 p-2.5 rounded-lg border border-amber-200">
+                                            <span class="font-semibold text-amber-800">Catatan Admin:</span> {{ $receipt->verification_notes }}
+                                        </p>
+                                    @endif
+
+                                    <!-- File Preview & Verification Controls -->
+                                    <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                                        <a href="{{ $receipt->receipt_file_url }}" target="_blank"
+                                           class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                            <span>Lihat Bukti Foto/Nota</span>
+                                        </a>
+
+                                        <button type="button"
+                                                onclick="document.getElementById('verify-box-{{ $receipt->id }}').classList.toggle('hidden')"
+                                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                                            Audit Kuitansi
+                                        </button>
+                                    </div>
+
+                                    <!-- Verification Box Toggle -->
+                                    <div id="verify-box-{{ $receipt->id }}" class="hidden pt-2 border-t border-slate-200">
+                                        <form method="POST" action="{{ route('admin.funding.receipts.verify', $receipt) }}" class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                            @csrf
+                                            <label class="block text-[11px] font-bold text-slate-700">Tentukan Status Verifikasi:</label>
+                                            <div class="flex gap-4 text-xs">
+                                                <label class="inline-flex items-center gap-1.5">
+                                                    <input type="radio" name="status" value="verified" {{ $receipt->status === 'verified' ? 'checked' : '' }} class="text-emerald-600 focus:ring-emerald-500">
+                                                    <span class="font-bold text-emerald-800">Kuitansi Sah</span>
+                                                </label>
+                                                <label class="inline-flex items-center gap-1.5">
+                                                    <input type="radio" name="status" value="revision_required" {{ $receipt->status === 'revision_required' ? 'checked' : '' }} class="text-rose-600 focus:ring-rose-500">
+                                                    <span class="font-bold text-rose-800">Perlu Perbaikan</span>
+                                                </label>
+                                            </div>
+                                            <input type="text" name="verification_notes"
+                                                   value="{{ $receipt->verification_notes }}"
+                                                   placeholder="Catatan verifikasi (misal: nota sah, stempel toko jelas)..."
+                                                   class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-hidden focus:border-emerald-600">
+                                            <button type="submit" class="w-full py-1.5 px-3 rounded-lg text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition">
+                                                Simpan Status Kuitansi
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @else
+                <!-- Placeholder saat usulan masih dalam alur telaah proposal -->
+                <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Verifikasi Laporan Pertanggungjawaban (LPJ)</h2>
+                            <p class="text-sm font-black text-slate-900 mt-0.5">Audit Realisasi & Bukti Kuitansi</p>
+                        </div>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border bg-slate-50 text-slate-600 border-slate-200">
+                            Menunggu Pengesahan Proposal
+                        </span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                        <p class="font-bold text-slate-800">Tahap Pelaksanaan & Pengunggahan LPJ Belum Dibuka</p>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            Pengunggahan berkas LPJ resmi dan nota bukti pengeluaran riil akan dibuka untuk pengurus UKM setelah usulan dana bantuan disahkan dan ditetapkan nominalnya oleh Wakil Rektor 3 (Tahap 4 alur persetujuan).
+                        </p>
+                    </div>
+                </div>
+            @endif
+
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- RIGHT COLUMN: Applicant Info & Decision / Disposition Action Panel    -->
+        <!-- ===================================================================== -->
+        <div class="lg:col-span-5 space-y-6">
+
+            <!-- Card: Informasi Pemohon & Pembina -->
+            <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Informasi Pemohon & Pembina</h2>
+
+                <div class="space-y-3 text-xs">
+                    <!-- UKM -->
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center shrink-0">
+                            {{ substr($proposal->ukm->name, 0, 2) }}
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">Unit Kegiatan Mahasiswa</span>
+                            <span class="font-bold text-slate-900 text-sm">{{ $proposal->ukm->name }}</span>
+                            <span class="text-slate-500 block text-[11px]">{{ $proposal->ukm->category->name ?? 'Kategori Umum' }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Perwakilan / Pengusul -->
+                    <div class="flex items-start justify-between gap-3 pt-3 border-t border-slate-100">
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">Perwakilan Mahasiswa / Ketua</span>
+                            <span class="font-bold text-slate-800">{{ $proposal->user->name ?? $proposal->ukm->leader->name ?? 'Mahasiswa UKM' }}</span>
+                            <p class="text-slate-500 text-[11px]">NIM: {{ $proposal->user->nip_nim ?? '-' }} • {{ $proposal->user->department ?? '-' }}</p>
+                        </div>
+                        @if($proposal->user?->phone)
+                            @php
+                                $waPhone = preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $proposal->user->phone));
+                            @endphp
+                            <a href="https://wa.me/{{ $waPhone }}?text=Halo%20{{ urlencode($proposal->user->name) }},%20mengenai%20pengajuan%20dana%20UKM%20{{ urlencode($proposal->ukm->name) }}"
+                               target="_blank"
+                               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition border border-emerald-200">
+                                <span>WhatsApp</span>
+                            </a>
+                        @endif
+                    </div>
+
+                    <!-- Dosen Pembimbing -->
+                    <div class="flex items-start justify-between gap-3 pt-3 border-t border-slate-100">
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">Dosen Pembimbing UKM</span>
+                            <span class="font-bold text-slate-800">{{ $proposal->ukm->advisor->name ?? 'Belum Ditugaskan' }}</span>
+                            <p class="text-slate-500 text-[11px]">NIP: {{ $proposal->ukm->advisor->nip_nim ?? '-' }}</p>
+                        </div>
+                        @if($proposal->reviewed_by_lecturer_at)
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 self-center">
+                                Ditelaah {{ $proposal->reviewed_by_lecturer_at->format('d/m/Y') }}
+                            </span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card: Formulir Keputusan Bertingkat (Katim Kemahasiswaan & Pak WR 3) -->
             <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Persetujuan & Disposisi Dana</h2>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Alur bertingkat: Pembina UKM &rarr; Katim Kemahasiswaan &rarr; Wakil Rektor 3.</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Alur bertingkat: Pembina &rarr; Katim &rarr; WR 3.</p>
                     </div>
                     @if($proposal->approved_by_admin_at || $proposal->wr3_approved_at)
                         <span class="text-[10px] text-emerald-800 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
@@ -543,242 +801,6 @@
                         @if($proposal->admin_notes)
                             <p class="mt-1 text-[11px]">{{ $proposal->admin_notes }}</p>
                         @endif
-                    </div>
-                @endif
-            </div>
-
-        </div>
-
-        <!-- ===================================================================== -->
-        <!-- RIGHT COLUMN: LPJ Document Audit & Receipt Verification Panel         -->
-        <!-- ===================================================================== -->
-        <div class="lg:col-span-6 space-y-6">
-
-            <!-- Card: Audit Dokumen LPJ & Pengesahan Realisasi Akhir -->
-            @php $lpjBadge = $proposal->lpj_badge; @endphp
-            <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Verifikasi Laporan Pertanggungjawaban (LPJ)</h2>
-                        <p class="text-sm font-black text-slate-900 mt-0.5">Status Pengesahan LPJ & Realisasi</p>
-                    </div>
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border {{ $lpjBadge['bg'] }} {{ $lpjBadge['text'] }} {{ $lpjBadge['border'] }}">
-                        {{ $lpjBadge['label'] }}
-                    </span>
-                </div>
-
-                <!-- LPJ File details if uploaded -->
-                @if($proposal->lpj_file)
-                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">LPJ</span>
-                            <div>
-                                <span class="font-bold text-slate-900 block">Berkas Dokumen LPJ Resmi</span>
-                                <span class="text-[10px] text-slate-500">
-                                    Diunggah {{ $proposal->lpj_submitted_at ? $proposal->lpj_submitted_at->format('d M Y H:i') : '' }}
-                                </span>
-                            </div>
-                        </div>
-                        <a href="{{ $proposal->lpj_file_url }}" target="_blank"
-                           class="px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
-                            Buka Berkas LPJ
-                        </a>
-                    </div>
-                @else
-                    <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900">
-                        <p class="font-bold">Dokumen Berkas LPJ Belum Diunggah</p>
-                        <p class="text-[11px] text-amber-800 mt-0.5">Pengurus UKM belum mengunggah dokumen final LPJ kegiatan ini.</p>
-                    </div>
-                @endif
-
-                @if($proposal->lpj_notes)
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Catatan Realisasi dari Pengurus:</span>
-                        <p>{{ $proposal->lpj_notes }}</p>
-                    </div>
-                @endif
-
-                @if($proposal->lpj_verified_at)
-                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950">
-                        <p class="font-bold">LPJ Telah Diverifikasi Sah</p>
-                        <p class="text-[11px] text-emerald-800 mt-0.5">
-                            Diverifikasi oleh <strong>{{ $proposal->lpjVerifier->name ?? 'Operator Kemahasiswaan' }}</strong> pada {{ $proposal->lpj_verified_at->format('d M Y H:i') }}.
-                        </p>
-                        @if($proposal->lpj_verification_notes)
-                            <p class="text-[11px] text-emerald-900 mt-1 italic">"{{ $proposal->lpj_verification_notes }}"</p>
-                        @endif
-                    </div>
-                @endif
-
-                <!-- Form Verifikasi LPJ (Active if proposal is approved) -->
-                @if($proposal->isApproved())
-                    @if(auth()->user()->canVerifyLpj())
-                        <div class="pt-3 border-t border-slate-200">
-                            <h3 class="text-xs font-bold text-slate-800 mb-2">Formulir Verifikasi / Validasi LPJ Kemahasiswaan</h3>
-                            <form method="POST" action="{{ route('admin.funding.lpj.verify', $proposal) }}" class="space-y-3">
-                                @csrf
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Keputusan Status LPJ <span class="text-rose-500">*</span></label>
-                                        <select name="lpj_status" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600 bg-white font-medium">
-                                            <option value="verified" {{ $proposal->lpj_status === 'verified' ? 'selected' : '' }}>Nyatakan SAH & Terverifikasi</option>
-                                            <option value="revision_required" {{ $proposal->lpj_status === 'revision_required' ? 'selected' : '' }}>Minta Perbaikan / Revisi</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Total Realisasi Belanja (Rp) <span class="text-rose-500">*</span></label>
-                                        <input type="number" name="realized_amount" min="0" required
-                                               value="{{ old('realized_amount', $proposal->realized_amount ?? $proposal->total_receipts_amount) }}"
-                                               class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600">
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Verifikasi LPJ</label>
-                                    <textarea name="lpj_verification_notes" rows="2"
-                                              placeholder="Tuliskan catatan verifikasi kesesuaian nota, kuitansi, atau instruksi perbaikan dokumen..."
-                                              class="w-full p-2.5 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600">{{ old('lpj_verification_notes', $proposal->lpj_verification_notes) }}</textarea>
-                                </div>
-
-                                <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-black transition shadow-xs">
-                                    Simpan Hasil Verifikasi LPJ
-                                </button>
-                            </form>
-                        </div>
-                    @else
-                        <div class="pt-3 border-t border-slate-200">
-                            <p class="text-[11px] text-slate-500 italic">
-                                Catatan: Audit dan verifikasi keabsahan dokumen LPJ merupakan kewenangan Operator Kemahasiswaan dan Bendahara Universitas.
-                            </p>
-                        </div>
-                    @endif
-                @endif
-            </div>
-
-            <!-- Card: Progress Serapan LPJ -->
-            @php
-                $verifiedAmount = $proposal->total_receipts_amount;
-                $approvedAmount = $proposal->amount_approved ?? 0;
-                $absorption = $approvedAmount > 0 ? min(100, round(($verifiedAmount / $approvedAmount) * 100)) : 0;
-            @endphp
-            <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Audit Kuitansi & Nota LPJ</h2>
-                        <p class="text-sm font-black text-slate-900 mt-0.5">Penyerapan Anggaran Terverifikasi</p>
-                    </div>
-                    <span class="text-xl font-black {{ $absorption >= 100 ? 'text-emerald-700' : 'text-slate-900' }}">{{ $absorption }}%</span>
-                </div>
-
-                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                    <div class="bg-gradient-to-r from-emerald-600 to-teal-500 h-2.5 rounded-full transition-all duration-300" style="width: {{ $absorption }}%"></div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2 pt-1 text-center text-xs">
-                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Dana Disetujui</span>
-                        <span class="font-extrabold text-slate-800 text-xs">Rp {{ number_format($approvedAmount, 0, ',', '.') }}</span>
-                    </div>
-                    <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
-                        <span class="text-[10px] text-emerald-800 uppercase tracking-wider block font-semibold">Kuitansi Sah</span>
-                        <span class="font-black text-emerald-950 text-xs">Rp {{ number_format($verifiedAmount, 0, ',', '.') }}</span>
-                    </div>
-                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Selisih/Sisa</span>
-                        <span class="font-bold text-slate-700 text-xs">
-                            Rp {{ number_format(max(0, $approvedAmount - $verifiedAmount), 0, ',', '.') }}
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Card: List of Uploaded Receipts -->
-            <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">
-                        Daftar Kuitansi / Bukti Nota ({{ $proposal->receipts->count() }})
-                    </h2>
-                </div>
-
-                @if($proposal->receipts->isEmpty())
-                    <div class="p-8 text-center rounded-xl bg-slate-50 border border-dashed border-slate-300">
-                        <svg class="w-8 h-8 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        <p class="text-xs font-bold text-slate-700">Belum Ada Kuitansi yang Diunggah</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Pengurus UKM belum mengunggah nota/kuitansi pengeluaran untuk kegiatan ini.</p>
-                    </div>
-                @else
-                    <div class="space-y-3">
-                        @foreach($proposal->receipts as $receipt)
-                            @php $receiptBadge = $receipt->status_badge; @endphp
-                            <div class="p-4 rounded-xl border border-slate-200 hover:border-slate-300 transition space-y-3 bg-white">
-                                <!-- Receipt Header -->
-                                <div class="flex items-start justify-between gap-3">
-                                    <div>
-                                        <span class="text-[10px] text-slate-400 block">{{ $receipt->receipt_date->format('d F Y') }}</span>
-                                        <p class="font-extrabold text-slate-900 text-xs">{{ $receipt->title }}</p>
-                                    </div>
-                                    <div class="text-right">
-                                        <span class="text-xs font-black text-slate-900 block">Rp {{ number_format($receipt->amount, 0, ',', '.') }}</span>
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border mt-0.5 {{ $receiptBadge['bg'] }} {{ $receiptBadge['text'] }} {{ $receiptBadge['border'] }}">
-                                            {{ $receiptBadge['label'] }}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <!-- Receipt Notes -->
-                                @if($receipt->notes)
-                                    <p class="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                                        <span class="font-semibold text-slate-700">Keterangan UKM:</span> {{ $receipt->notes }}
-                                    </p>
-                                @endif
-
-                                @if($receipt->verification_notes)
-                                    <p class="text-[11px] text-amber-900 bg-amber-50/80 p-2.5 rounded-lg border border-amber-200">
-                                        <span class="font-semibold text-amber-800">Catatan Admin:</span> {{ $receipt->verification_notes }}
-                                    </p>
-                                @endif
-
-                                <!-- File Preview & Verification Controls -->
-                                <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-                                    <a href="{{ $receipt->receipt_file_url }}" target="_blank"
-                                       class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 transition">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                        <span>Lihat Bukti Foto/Nota</span>
-                                    </a>
-
-                                    <button type="button"
-                                            onclick="document.getElementById('verify-box-{{ $receipt->id }}').classList.toggle('hidden')"
-                                            class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
-                                        Audit Kuitansi
-                                    </button>
-                                </div>
-
-                                <!-- Verification Box Toggle -->
-                                <div id="verify-box-{{ $receipt->id }}" class="hidden pt-2 border-t border-slate-200">
-                                    <form method="POST" action="{{ route('admin.funding.receipts.verify', $receipt) }}" class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
-                                        @csrf
-                                        <label class="block text-[11px] font-bold text-slate-700">Tentukan Status Verifikasi:</label>
-                                        <div class="flex gap-4 text-xs">
-                                            <label class="inline-flex items-center gap-1.5">
-                                                <input type="radio" name="status" value="verified" {{ $receipt->status === 'verified' ? 'checked' : '' }} class="text-emerald-600 focus:ring-emerald-500">
-                                                <span class="font-bold text-emerald-800">Kuitansi Sah</span>
-                                            </label>
-                                            <label class="inline-flex items-center gap-1.5">
-                                                <input type="radio" name="status" value="revision_required" {{ $receipt->status === 'revision_required' ? 'checked' : '' }} class="text-rose-600 focus:ring-rose-500">
-                                                <span class="font-bold text-rose-800">Perlu Perbaikan</span>
-                                            </label>
-                                        </div>
-                                        <input type="text" name="verification_notes"
-                                               value="{{ $receipt->verification_notes }}"
-                                               placeholder="Catatan verifikasi (misal: nota sah, stempel toko jelas)..."
-                                               class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-hidden focus:border-emerald-600">
-                                        <button type="submit" class="w-full py-1.5 px-3 rounded-lg text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition">
-                                            Simpan Status Kuitansi
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        @endforeach
                     </div>
                 @endif
             </div>

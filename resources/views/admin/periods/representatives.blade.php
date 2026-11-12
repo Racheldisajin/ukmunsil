@@ -170,13 +170,14 @@
                     <!-- Representative Person Info -->
                     <div class="pt-3 flex items-start gap-3.5">
                         <img src="{{ $rep->avatar_url }}" alt="{{ $rep->name }}"
-                             class="w-12 h-12 rounded-2xl object-cover ring-2 ring-emerald-500/20 shrink-0 shadow-2xs">
+                             class="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-500/30 ring-offset-2 shrink-0 shadow-2xs">
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-extrabold text-slate-900 leading-snug">
                                 {{ $rep->name }}
                             </p>
-                            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/60 mt-0.5">
-                                {{ $rep->position }}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/70 mt-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
+                                <span>{{ $rep->position }}</span>
                             </span>
                             <div class="text-[11px] text-slate-500 mt-1 font-mono">
                                 NIM: <span class="text-slate-800 font-semibold">{{ $rep->nim ?? '-' }}</span>

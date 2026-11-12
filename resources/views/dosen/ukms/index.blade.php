@@ -26,11 +26,7 @@
     <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
-                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-                    Portal Pembina Ormawa
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2.5">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
                     Daftar Unit Kegiatan Mahasiswa (UKM) Binaan
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
@@ -38,29 +34,33 @@
                 </p>
             </div>
 
-            <!-- Quick Stat Badges -->
+<!-- Quick Stat Badges -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center min-w-[100px]">
-                    <span class="text-xl font-black text-slate-900 block">{{ $counts['all'] }}</span>
-                    <span class="text-[11px] font-semibold text-slate-500">Total Binaan</span>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-center min-w-[100px]">
-                    <span class="text-xl font-black text-amber-700 block">{{ $counts['pending_review'] }}</span>
-                    <span class="text-[11px] font-semibold text-amber-700">Perlu Review</span>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-center min-w-[100px]">
-                    <span class="text-xl font-black text-teal-700 block">{{ $counts['pending_admin'] }}</span>
-                    <span class="text-[11px] font-semibold text-teal-700">Validasi Admin</span>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center min-w-[100px]">
-                    <span class="text-xl font-black text-emerald-700 block">{{ $counts['published'] }}</span>
-                    <span class="text-[11px] font-semibold text-emerald-700">Aktif & Publik</span>
-                </div>
+                <a href="{{ route('dosen.ukms.index', array_merge(request()->except(['page', 'status']), ['status' => 'all'])) }}"
+                   class="p-3.5 rounded-2xl border text-center min-w-[100px] transition block {{ request('status', 'all') === 'all' ? 'bg-slate-900 border-slate-900 text-white shadow-xs' : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-900' }}">
+                    <span class="text-xl font-black block {{ request('status', 'all') === 'all' ? 'text-white' : 'text-slate-900' }}">{{ $counts['all'] }}</span>
+                    <span class="text-[11px] font-semibold {{ request('status', 'all') === 'all' ? 'text-slate-300' : 'text-slate-500' }}">Total Binaan</span>
+                </a>
+                <a href="{{ route('dosen.ukms.index', array_merge(request()->except(['page', 'status']), ['status' => \App\Models\Ukm::STATUS_SUBMITTED_TO_LECTURER])) }}"
+                   class="p-3.5 rounded-2xl border text-center min-w-[100px] transition block {{ request('status') === \App\Models\Ukm::STATUS_SUBMITTED_TO_LECTURER ? 'bg-amber-600 border-amber-600 text-white shadow-xs' : 'bg-amber-50 border-amber-200 hover:bg-amber-100 text-amber-900' }}">
+                    <span class="text-xl font-black block {{ request('status') === \App\Models\Ukm::STATUS_SUBMITTED_TO_LECTURER ? 'text-white' : 'text-amber-700' }}">{{ $counts['pending_review'] }}</span>
+                    <span class="text-[11px] font-semibold {{ request('status') === \App\Models\Ukm::STATUS_SUBMITTED_TO_LECTURER ? 'text-amber-100' : 'text-amber-700' }}">Perlu Tindakan</span>
+                </a>
+                <a href="{{ route('dosen.ukms.index', array_merge(request()->except(['page', 'status']), ['status' => \App\Models\Ukm::STATUS_APPROVED_BY_LECTURER])) }}"
+                   class="p-3.5 rounded-2xl border text-center min-w-[100px] transition block {{ request('status') === \App\Models\Ukm::STATUS_APPROVED_BY_LECTURER ? 'bg-teal-700 border-teal-700 text-white shadow-xs' : 'bg-teal-50 border-teal-200 hover:bg-teal-100 text-teal-900' }}">
+                    <span class="text-xl font-black block {{ request('status') === \App\Models\Ukm::STATUS_APPROVED_BY_LECTURER ? 'text-white' : 'text-teal-700' }}">{{ $counts['pending_admin'] }}</span>
+                    <span class="text-[11px] font-semibold {{ request('status') === \App\Models\Ukm::STATUS_APPROVED_BY_LECTURER ? 'text-teal-100' : 'text-teal-700' }}">Menunggu Admin</span>
+                </a>
+                <a href="{{ route('dosen.ukms.index', array_merge(request()->except(['page', 'status']), ['status' => \App\Models\Ukm::STATUS_PUBLISHED])) }}"
+                   class="p-3.5 rounded-2xl border text-center min-w-[100px] transition block {{ request('status') === \App\Models\Ukm::STATUS_PUBLISHED ? 'bg-emerald-700 border-emerald-700 text-white shadow-xs' : 'bg-emerald-50 border-emerald-200 hover:bg-emerald-100 text-emerald-900' }}">
+                    <span class="text-xl font-black block {{ request('status') === \App\Models\Ukm::STATUS_PUBLISHED ? 'text-white' : 'text-emerald-700' }}">{{ $counts['published'] }}</span>
+                    <span class="text-[11px] font-semibold {{ request('status') === \App\Models\Ukm::STATUS_PUBLISHED ? 'text-emerald-100' : 'text-emerald-700' }}">Aktif & Publik</span>
+                </a>
             </div>
         </div>
     </div>
 
-    <!-- Filter & Search Toolbar Container -->
+        <!-- Filter & Search Toolbar Container -->
     <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
         <!-- Status Pills -->
         <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-4">

@@ -85,7 +85,7 @@
                             <td class="py-4 px-4 text-slate-800">
                                 {{ $sub->advisor?->name ?? 'Belum ditentukan' }}
                             </td>
-                            <td class="py-4 px-4">
+                            <td class="py-4 px-4 whitespace-nowrap">
                                 <x-status-badge :status="$sub->status" />
                                 <span class="block text-[11px] text-slate-400 mt-1">Update: {{ $sub->updated_at->diffForHumans() }}</span>
                             </td>

@@ -28,33 +28,6 @@
         </button>
     </div>
 
-    <!-- Delegated Upload Role Information Banner -->
-    <div class="p-5 rounded-3xl bg-gradient-to-r from-teal-50/90 via-emerald-50/60 to-slate-50 border border-teal-200/90 text-xs text-teal-950 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xs">
-        <div class="flex items-start gap-3.5">
-            <div class="w-10 h-10 rounded-2xl bg-teal-100 border border-teal-300 text-teal-800 flex items-center justify-center shrink-0 shadow-xs">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-            </div>
-            <div>
-                <p class="font-extrabold text-slate-900 text-sm">Sistem Delegasi Mandat & Hak Akses Pengurus</p>
-                <p class="text-xs text-teal-900 mt-1 leading-relaxed max-w-2xl">
-                    Sebagai Perwakilan Resmi UKM, Anda dapat mendelegasikan hak akses modular kepada anggota:
-                    <strong class="text-emerald-900 font-bold">Izin Kelola Kegiatan</strong> (untuk seksi acara/humas mengunggah event & dokumentasi) dan
-                    <strong class="text-sky-900 font-bold">Izin Upload Dokumen</strong> (untuk sekretaris/bendahara mengunggah SK, proposal BAAK, dan berkas LPJ).
-                </p>
-            </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900 bg-emerald-100/80 px-3 py-1.5 rounded-xl border border-emerald-300 shadow-2xs" title="Jumlah pengurus yang berhak mengelola kegiatan">
-                <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                <span>{{ $members->filter(fn($m) => $m->hasActivityUploadAccess())->count() }} Mandat Kegiatan</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-900 bg-sky-100/80 px-3 py-1.5 rounded-xl border border-sky-300 shadow-2xs" title="Jumlah pengurus yang berhak mengunggah berkas/dokumen">
-                <svg class="w-3.5 h-3.5 text-sky-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span>{{ $members->filter(fn($m) => $m->hasDocumentUploadAccess())->count() }} Mandat Dokumen</span>
-            </span>
-        </div>
-    </div>
-
     <!-- Members Table Card -->
     <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
         <div class="p-6 border-b border-slate-100 flex items-center justify-between">
@@ -86,7 +59,7 @@
                             <!-- Column 1: Pengurus & Kontak -->
                             <td class="py-3.5 px-4 align-middle">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <img src="{{ $member->photo_url }}" alt="{{ $member->name }}" class="w-10 h-10 rounded-xl object-cover border border-slate-200/90 shadow-2xs shrink-0">
+                                    <img src="{{ $member->photo_url }}" alt="{{ $member->name }}" class="w-10 h-10 rounded-full object-cover ring-2 ring-teal-500/20 border border-white shadow-2xs shrink-0">
                                     <div class="min-w-0 flex-1">
                                         <p class="font-bold text-slate-900 text-xs sm:text-sm truncate" title="{{ $member->name }}">{{ $member->name }}</p>
                                         <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
@@ -261,7 +234,7 @@
                     <!-- Foto Formal Upload with Preview -->
                     <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80">
                         <div class="relative shrink-0">
-                            <img id="add-photo-preview" src="https://ui-avatars.com/api/?name=Pengurus+UKM&background=0d9488&color=fff&size=150" alt="Preview Foto" class="w-16 h-16 rounded-2xl object-cover border-2 border-white shadow-xs">
+                            <img id="add-photo-preview" src="https://ui-avatars.com/api/?name=Pengurus+UKM&background=0d9488&color=fff&bold=true&rounded=true&size=150" alt="Preview Foto" class="w-16 h-16 rounded-full object-cover ring-2 ring-teal-500/30 ring-offset-2 border-2 border-white shadow-xs">
                         </div>
                         <div class="flex-1 min-w-0">
                             <label class="block text-xs font-bold text-slate-800 mb-1">Foto Formal Pengurus</label>
@@ -539,7 +512,7 @@
                     <!-- Foto Formal Upload with Preview -->
                     <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80">
                         <div class="relative shrink-0">
-                            <img id="edit-photo-preview" src="https://ui-avatars.com/api/?name=Pengurus+UKM&background=0d9488&color=fff&size=150" alt="Preview Foto" class="w-16 h-16 rounded-2xl object-cover border-2 border-white shadow-xs">
+                            <img id="edit-photo-preview" src="https://ui-avatars.com/api/?name=Pengurus+UKM&background=0d9488&color=fff&bold=true&rounded=true&size=150" alt="Preview Foto" class="w-16 h-16 rounded-full object-cover ring-2 ring-teal-500/30 ring-offset-2 border-2 border-white shadow-xs">
                         </div>
                         <div class="flex-1 min-w-0">
                             <label class="block text-xs font-bold text-slate-800 mb-1">Ganti Foto Formal Pengurus (Opsional)</label>

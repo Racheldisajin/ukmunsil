@@ -108,44 +108,43 @@
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200/80">
                     <tr>
-                        <th class="py-3.5 px-6">UKM</th>
-                        <th class="py-3.5 px-4">Kategori</th>
-                        <th class="py-3.5 px-4">Dosen Pembimbing</th>
-                        <th class="py-3.5 px-4">Ketua (Mahasiswa)</th>
-                        <th class="py-3.5 px-4">Status</th>
-                        <th class="py-3.5 px-4 text-center">Aksi Cepat</th>
-                        <th class="py-3.5 px-6 text-right">Kelola</th>
+                        <th class="py-3.5 px-6 min-w-[260px] text-center">UKM</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Kategori</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Dosen Pembimbing</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Ketua (Mahasiswa)</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
+                        <th class="py-3.5 px-6 text-center whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700 font-medium">
                     @forelse($ukms as $u)
                         <tr class="hover:bg-slate-50/70 transition">
                             <!-- Info UKM -->
-                            <td class="py-4 px-6">
+                            <td class="py-4 px-6 min-w-[260px]">
                                 <div class="flex items-center gap-3">
                                     <img src="{{ $u->logo_url }}" alt="{{ $u->name }}" class="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0">
-                                    <div>
-                                        <p class="font-bold text-slate-900 text-xs">{{ $u->name }}</p>
-                                        <p class="text-[11px] text-slate-400">{{ $u->members_count }} Pengurus &bull; {{ $u->activities_count }} Kegiatan</p>
+                                    <div class="min-w-0 text-left">
+                                        <p class="font-bold text-slate-900 text-xs leading-snug" title="{{ $u->name }}">{{ $u->name }}</p>
+                                        <p class="text-[11px] text-slate-400 mt-0.5 whitespace-nowrap">{{ $u->members_count }} Pengurus &bull; {{ $u->activities_count }} Kegiatan</p>
                                     </div>
                                 </div>
                             </td>
 
                             <!-- Kategori -->
-                            <td class="py-4 px-4 font-semibold text-slate-800">
+                            <td class="py-4 px-4 text-center font-semibold text-slate-800 whitespace-nowrap">
                                 {{ $u->category->name }}
                             </td>
 
                             <!-- Pembimbing -->
-                            <td class="py-4 px-4 text-slate-700">
+                            <td class="py-4 px-4 text-center text-slate-700 whitespace-nowrap">
                                 @php
                                     $advisors = $u->advisors->isNotEmpty() ? $u->advisors : ($u->advisor ? collect([$u->advisor]) : collect());
                                 @endphp
                                 @if($advisors->isNotEmpty())
-                                    <div class="space-y-1">
+                                    <div class="inline-flex flex-col items-center space-y-0.5">
                                         <p class="font-semibold text-slate-900 leading-tight">{{ $advisors->first()->name }}</p>
                                         @if($advisors->count() > 1)
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
                                                 +{{ $advisors->count() - 1 }} Pembina Lainnya
                                             </span>
                                         @endif
@@ -156,14 +155,13 @@
                             </td>
 
                             <!-- Ketua Mahasiswa -->
-                            <td class="py-4 px-4 text-slate-700">
+                            <td class="py-4 px-4 text-center text-slate-700 whitespace-nowrap">
                                 @if($u->leader)
-                                    <div>
+                                    <div class="inline-flex flex-col items-center">
                                         <p class="font-semibold text-slate-900 leading-tight">{{ $u->leader->name }}</p>
-                                        <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 mt-0.5">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                            1 Perwakilan
-                                        </span>
+                                        @if($u->leader->nip_nim)
+                                            <p class="text-[11px] text-slate-400 font-mono mt-0.5">NIM: {{ $u->leader->nip_nim }}</p>
+                                        @endif
                                     </div>
                                 @else
                                     <span class="text-slate-400 italic">Belum ada</span>
@@ -171,62 +169,48 @@
                             </td>
 
                             <!-- Status Badge -->
-                            <td class="py-4 px-4">
-                                <x-status-badge :status="$u->status" />
-                                @if($u->admin_notes)
-                                    <div class="mt-1 text-[11px] text-slate-500 line-clamp-1 italic max-w-xs" title="Catatan Admin: {{ $u->admin_notes }}">
-                                        Catatan: {{ $u->admin_notes }}
+                            <td class="py-4 px-4 text-center whitespace-nowrap">
+                                <div class="inline-flex items-center justify-center gap-1.5">
+                                    <x-status-badge :status="$u->status" />
+                                    @if($u->admin_notes && !$u->isPublished())
+                                        <span class="inline-flex text-slate-400 hover:text-slate-600 transition cursor-help" title="Catatan Admin: {{ $u->admin_notes }}">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        </span>
+                                    @endif
+                                </div>
+                                @if($u->isRevisionRequired() && $u->admin_notes)
+                                    <div class="mt-1 text-[11px] text-rose-600 line-clamp-1 max-w-xs mx-auto" title="Catatan Revisi: {{ $u->admin_notes }}">
+                                        Revisi: {{ $u->admin_notes }}
                                     </div>
                                 @endif
                             </td>
 
-                            <!-- Aksi Cepat (Toggle Aktif / Non-Aktif) -->
-                            <td class="py-4 px-4 text-center">
-                                @if(auth()->user()->isSuperAdmin())
-                                    @if($u->isPublished())
-                                        <form action="{{ route('admin.ukms.toggle-status', $u->id) }}" method="POST" onsubmit="return confirm('Nonaktifkan operasional UKM {{ $u->name }}? Profil dan kegiatan UKM tidak akan tampil lagi di portal publik.');">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition"
-                                                    title="Klik untuk menonaktifkan / membekukan UKM ini">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                                <span>Nonaktifkan</span>
-                                            </button>
-                                        </form>
-                                    @elseif($u->isInactive())
-                                        <form action="{{ route('admin.ukms.toggle-status', $u->id) }}" method="POST" onsubmit="return confirm('Aktifkan kembali UKM {{ $u->name }}? UKM ini akan segera tayang kembali di portal publik.');">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition"
-                                                    title="Klik untuk mengaktifkan kembali UKM ini ke publik">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                                <span>Aktifkan</span>
-                                            </button>
-                                        </form>
-                                    @else
-                                        <button type="button"
-                                                onclick="openStatusModal({{ $u->id }}, '{{ addslashes($u->name) }}', '{{ $u->status }}', '{{ addslashes($u->admin_notes ?? '') }}')"
-                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition"
-                                                title="Tinjau dan tetapkan status">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-                                            <span>Tetapkan Status</span>
-                                        </button>
-                                    @endif
-                                @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200" title="Kewenangan perubahan status operasional berada pada Super Admin">
-                                        <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                        <span>Read-Only</span>
-                                    </span>
-                                @endif
-                            </td>
-
-                            <!-- Aksi Menu (Tetapkan Status, Edit, Hapus, Lihat) -->
-                            <td class="py-4 px-6 text-right">
-                                <div class="flex items-center justify-end gap-1.5">
+                            <!-- Aksi -->
+                            <td class="py-4 px-6 text-center whitespace-nowrap">
+                                <div class="flex items-center justify-center gap-1.5">
                                     @if(auth()->user()->isSuperAdmin())
-                                        <!-- Tombol Dialog Tetapkan Status Lengkap -->
+                                        @if($u->isPublished())
+                                            <form action="{{ route('admin.ukms.toggle-status', $u->id) }}" method="POST" onsubmit="return confirm('Nonaktifkan operasional UKM {{ $u->name }}? Profil dan kegiatan UKM tidak akan tampil lagi di portal publik.');" class="inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                        class="p-2 rounded-xl text-rose-600 hover:bg-rose-50 transition border border-transparent hover:border-rose-200"
+                                                        title="Nonaktifkan UKM">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                </button>
+                                            </form>
+                                        @elseif($u->isInactive())
+                                            <form action="{{ route('admin.ukms.toggle-status', $u->id) }}" method="POST" onsubmit="return confirm('Aktifkan kembali UKM {{ $u->name }}? UKM ini akan segera tayang kembali di portal publik.');" class="inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                        class="p-2 rounded-xl text-emerald-600 hover:bg-emerald-50 transition border border-transparent hover:border-emerald-200"
+                                                        title="Aktifkan UKM">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                </button>
+                                            </form>
+                                        @endif
+
                                         <button type="button"
                                                 onclick="openStatusModal({{ $u->id }}, '{{ addslashes($u->name) }}', '{{ $u->status }}', '{{ addslashes($u->admin_notes ?? '') }}')"
                                                 class="p-2 rounded-xl text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition border border-transparent hover:border-emerald-200"
@@ -246,7 +230,7 @@
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                         </a>
 
-                                        <form action="{{ route('admin.ukms.destroy', $u->id) }}" method="POST" onsubmit="return confirm('Hapus UKM {{ $u->name }} secara permanen? Seluruh data terkait akan ikut terhapus.');">
+                                        <form action="{{ route('admin.ukms.destroy', $u->id) }}" method="POST" onsubmit="return confirm('Hapus UKM {{ $u->name }} secara permanen? Seluruh data terkait akan ikut terhapus.');" class="inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition border border-transparent hover:border-rose-200" title="Hapus UKM">
@@ -256,15 +240,15 @@
                                     @else
                                         @if($u->isPublished())
                                             <a href="{{ route('ukm.show', $u->slug) }}" target="_blank"
-                                               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 transition border border-slate-200">
+                                               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 transition border border-slate-200 shadow-2xs">
                                                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                                 <span>Lihat Profil</span>
                                             </a>
                                         @else
                                             <a href="{{ route('admin.submissions.show', $u->id) }}"
-                                               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition border border-emerald-200">
+                                               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition border border-emerald-200 shadow-2xs">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                                <span>Tinjau &amp; Validasi</span>
+                                                <span>Tinjau</span>
                                             </a>
                                         @endif
                                     @endif
@@ -273,7 +257,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-slate-400 italic">
+                            <td colspan="6" class="py-12 text-center text-slate-400 italic">
                                 Belum ada data UKM yang sesuai kriteria pencarian.
                             </td>
                         </tr>

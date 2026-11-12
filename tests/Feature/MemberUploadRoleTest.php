@@ -181,7 +181,7 @@ class MemberUploadRoleTest extends TestCase
             ->get(route('mahasiswa.dashboard'))
             ->assertStatus(200)
             ->assertSee('UKM Teater 28')
-            ->assertSee('Mandat Akses Upload Diberikan')
+            ->assertSee('Mandat Pengelolaan Berkas & Kegiatan', false)
             ->assertSee('Akses unggah SK dan LPJ')
             ->assertDontSee('Ajukan ke Dosen Pembimbing');
 
@@ -540,7 +540,7 @@ class MemberUploadRoleTest extends TestCase
             ->get(route('mahasiswa.dashboard'))
             ->assertStatus(200)
             ->assertSee('UKM Teater 28')
-            ->assertSee('Anggota Resmi Terdaftar')
+            ->assertSee('Pengurus Terdaftar (Akses Baca)')
             ->assertSee('Anggota Aktif');
 
         // 2. Can access activities page in read-only mode
@@ -613,7 +613,7 @@ class MemberUploadRoleTest extends TestCase
             ->get(route('mahasiswa.dashboard'))
             ->assertStatus(200)
             ->assertSee('Staff Humas')
-            ->assertSee('Anggota Resmi Terdaftar');
+            ->assertSee('Pengurus Terdaftar (Akses Baca)');
     }
 
     /**

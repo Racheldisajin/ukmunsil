@@ -99,6 +99,11 @@ class RoleMiddleware
                 }
             }
 
+            // Fasilitas: Pengelolaan master sarana dan verifikasi peminjaman (Super Admin & Operator)
+            if ($request->routeIs(['admin.facilities.store', 'admin.facilities.update', 'admin.facilities.destroy', 'admin.facilities.toggle']) && ! $user->canManageMasterData()) {
+                return redirect()->route('admin.facilities.index')->with('error', 'Akses dibatasi. Modifikasi data fasilitas kampus merupakan wewenang Operator Kemahasiswaan.');
+            }
+
             // 6. Atur & Kirim Surat Balasan Resmi SIK: Hanya Pengelola SIK (Admin, Operator, Katim, WR 3)
             if ($request->routeIs(['admin.permits.letter.edit', 'admin.permits.letter.update', 'admin.permits.letter.send'])) {
                 if ($user->isBendahara()) {

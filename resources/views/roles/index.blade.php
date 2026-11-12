@@ -66,11 +66,17 @@
                 <!-- 1. Super Admin -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:border-emerald-300 hover:shadow-md transition flex flex-col justify-between">
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                Administrator
-                            </span>
-                            <span class="text-xs font-bold text-slate-400">{{ $stats['admin'] }} Akun</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 ring-4 ring-emerald-50 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 truncate">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
+                                    <span>Administrator</span>
+                                </span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-500 shrink-0">{{ $stats['admin'] }} Akun</span>
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Admin Kemahasiswaan</h3>
@@ -95,11 +101,17 @@
                 <!-- 2. Operator Kemahasiswaan -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:border-cyan-300 hover:shadow-md transition flex flex-col justify-between">
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-50 text-cyan-800 border border-cyan-200">
-                                Semi Super Admin
-                            </span>
-                            <span class="text-xs font-bold text-slate-400">{{ $stats['operator'] }} Akun</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-cyan-100 text-cyan-800 border border-cyan-200 ring-4 ring-cyan-50 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-50 text-cyan-800 border border-cyan-200 truncate">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-600 shrink-0"></span>
+                                    <span>Semi Super Admin</span>
+                                </span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-500 shrink-0">{{ $stats['operator'] }} Akun</span>
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Operator Kemahasiswaan</h3>
@@ -124,11 +136,17 @@
                 <!-- 3. Katim Kemahasiswaan -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:border-indigo-300 hover:shadow-md transition flex flex-col justify-between">
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
-                                Pimpinan Tahap 2
-                            </span>
-                            <span class="text-xs font-bold text-slate-400">{{ $stats['katim'] }} Akun</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 ring-4 ring-indigo-50 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 truncate">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 shrink-0"></span>
+                                    <span>Pimpinan Tahap 2</span>
+                                </span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-500 shrink-0">{{ $stats['katim'] }} Akun</span>
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Ketua Tim Kemahasiswaan</h3>
@@ -153,11 +171,17 @@
                 <!-- 4. Wakil Rektor III -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:border-purple-300 hover:shadow-md transition flex flex-col justify-between">
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200">
-                                Pengesahan Akhir
-                            </span>
-                            <span class="text-xs font-bold text-slate-400">{{ $stats['wr3'] }} Akun</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-800 border border-purple-200 ring-4 ring-purple-50 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200 truncate">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-purple-600 shrink-0"></span>
+                                    <span>Pengesahan Akhir</span>
+                                </span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-500 shrink-0">{{ $stats['wr3'] }} Akun</span>
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Wakil Rektor III</h3>
@@ -182,11 +206,17 @@
                 <!-- 5. Bendahara Universitas (PIC Pelaporan Kegiatan) -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:border-blue-300 hover:shadow-md transition flex flex-col justify-between">
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
-                                PIC Pelaporan Kegiatan &amp; LPJ
-                            </span>
-                            <span class="text-xs font-bold text-slate-400">{{ $stats['bendahara'] }} Akun</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-800 border border-blue-200 ring-4 ring-blue-50 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200 truncate">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0"></span>
+                                    <span class="truncate">PIC Pelaporan Kegiatan &amp; LPJ</span>
+                                </span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-500 shrink-0">{{ $stats['bendahara'] }} Akun</span>
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Bendahara Universitas (PIC Pelaporan Kegiatan)</h3>
@@ -211,11 +241,17 @@
                 <!-- 6. Dosen Pembina UKM -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:border-amber-300 hover:shadow-md transition flex flex-col justify-between">
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                                Pembimbing UKM
-                            </span>
-                            <span class="text-xs font-bold text-slate-400">{{ $stats['dosen'] }} Akun</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-900 border border-amber-200 ring-4 ring-amber-50 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/></svg>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 truncate">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0"></span>
+                                    <span>Pembimbing UKM</span>
+                                </span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-500 shrink-0">{{ $stats['dosen'] }} Akun</span>
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Dosen Pembina / Pembimbing</h3>
@@ -240,11 +276,17 @@
                 <!-- 7. Mahasiswa (Ketua / Perwakilan Resmi) -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:border-teal-300 hover:shadow-md transition flex flex-col justify-between">
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200">
-                                Perwakilan Resmi
-                            </span>
-                            <span class="text-xs font-bold text-slate-400">{{ $stats['mahasiswa'] }} Akun</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-teal-100 text-teal-800 border border-teal-200 ring-4 ring-teal-50 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200 truncate">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>
+                                    <span>Perwakilan Resmi</span>
+                                </span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-500 shrink-0">{{ $stats['mahasiswa'] }} Akun</span>
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Mahasiswa (Ketua UKM)</h3>
@@ -269,11 +311,17 @@
                 <!-- 8. Pengurus Mandat Upload -->
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:border-emerald-300 hover:shadow-md transition flex flex-col justify-between">
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                                Delegasi Modular
-                            </span>
-                            <span class="text-xs font-bold text-slate-400">Pengurus Inti</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-700 border border-slate-200 ring-4 ring-slate-50 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200 truncate">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0"></span>
+                                    <span>Delegasi Modular</span>
+                                </span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-500 shrink-0">Pengurus Inti</span>
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Pengurus Mandat Upload</h3>
@@ -516,12 +564,18 @@
                         @forelse($users as $u)
                             <tr class="hover:bg-slate-50/70 transition">
                                 <td class="py-3.5 px-6">
+                                    @php $uTheme = $u->getRoleVisualTheme(); @endphp
                                     <div class="flex items-center gap-3">
-                                        <img src="{{ $u->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($u->name) . '&background=056839&color=fff' }}"
-                                             alt="{{ $u->name }}" class="w-9 h-9 rounded-xl object-cover border border-slate-200 shrink-0">
+                                        <div class="relative shrink-0">
+                                            <div class="rounded-full p-0.5 bg-white ring-2 {{ $uTheme['ring'] }} shadow-2xs">
+                                                <img src="{{ $u->getAvatarUrl() }}"
+                                                     alt="{{ $u->name }}" class="w-9 h-9 rounded-full object-cover block">
+                                            </div>
+                                            <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full {{ $uTheme['dot'] }} ring-2 ring-white"></span>
+                                        </div>
                                         <div>
                                             <p class="font-bold text-slate-900 text-xs">{{ $u->name }}</p>
-                                            <p class="text-[11px] text-slate-400">{{ $u->email }}</p>
+                                            <p class="text-[11px] text-slate-500">{{ $u->email }}</p>
                                         </div>
                                     </div>
                                 </td>

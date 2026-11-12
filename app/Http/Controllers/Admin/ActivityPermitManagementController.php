@@ -357,7 +357,10 @@ class ActivityPermitManagementController extends Controller
     {
         $permit->load(['ukm.category', 'ukm.leader', 'user', 'activity', 'reviewer']);
 
-        // Initialize defaults if not yet customized (Nomor surat dimasukkan secara manual)
+        // Initialize defaults if not yet customized
+        if (! $permit->letter_number) {
+            $permit->letter_number = $permit->permit_number ?: ActivityPermit::generateOfficialLetterNumber();
+        }
         if (! $permit->letter_date) {
             $permit->letter_date = now();
         }
@@ -404,6 +407,12 @@ class ActivityPermitManagementController extends Controller
      */
     public function updateLetter(Request $request, ActivityPermit $permit): RedirectResponse
     {
+        if (! $request->filled('letter_number')) {
+            $request->merge([
+                'letter_number' => $permit->letter_number ?: ($permit->permit_number ?: ActivityPermit::generateOfficialLetterNumber()),
+            ]);
+        }
+
         $validated = $request->validate([
             'letter_number' => ['required', 'string', 'max:100'],
             'letter_date' => ['required', 'date'],
@@ -420,6 +429,18 @@ class ActivityPermitManagementController extends Controller
             'signatory_nip' => ['required', 'string', 'max:50'],
             'signatory_signature' => ['nullable', 'string'],
             'signatory_signature_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+        ], [
+            'letter_number.required' => 'Nomor surat resmi wajib diisi.',
+            'letter_date.required' => 'Tanggal surat dinas wajib diisi.',
+            'letter_subject.required' => 'Perihal surat dinas wajib diisi.',
+            'letter_recipient.required' => 'Tujuan surat wajib diisi.',
+            'letter_schedule_day_date.required' => 'Hari dan tanggal pelaksanaan wajib diisi.',
+            'letter_schedule_time.required' => 'Waktu kegiatan wajib diisi.',
+            'letter_schedule_place.required' => 'Tempat kegiatan wajib diisi.',
+            'letter_conditions.required' => 'Ketentuan surat dinas wajib diisi.',
+            'signatory_title.required' => 'Jabatan penandatangan wajib diisi.',
+            'signatory_name.required' => 'Nama pejabat penandatangan wajib diisi.',
+            'signatory_nip.required' => 'NIP pejabat penandatangan wajib diisi.',
         ]);
 
         if ($request->hasFile('signatory_signature_file')) {
@@ -441,6 +462,12 @@ class ActivityPermitManagementController extends Controller
      */
     public function sendToWr3(Request $request, ActivityPermit $permit): RedirectResponse
     {
+        if (! $request->filled('letter_number')) {
+            $request->merge([
+                'letter_number' => $permit->letter_number ?: ($permit->permit_number ?: ActivityPermit::generateOfficialLetterNumber()),
+            ]);
+        }
+
         $validated = $request->validate([
             'letter_number' => ['required', 'string', 'max:100'],
             'letter_date' => ['required', 'date'],
@@ -457,6 +484,18 @@ class ActivityPermitManagementController extends Controller
             'signatory_nip' => ['required', 'string', 'max:50'],
             'signatory_signature' => ['nullable', 'string'],
             'signatory_signature_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+        ], [
+            'letter_number.required' => 'Nomor surat resmi wajib diisi.',
+            'letter_date.required' => 'Tanggal surat dinas wajib diisi.',
+            'letter_subject.required' => 'Perihal surat dinas wajib diisi.',
+            'letter_recipient.required' => 'Tujuan surat wajib diisi.',
+            'letter_schedule_day_date.required' => 'Hari dan tanggal pelaksanaan wajib diisi.',
+            'letter_schedule_time.required' => 'Waktu kegiatan wajib diisi.',
+            'letter_schedule_place.required' => 'Tempat kegiatan wajib diisi.',
+            'letter_conditions.required' => 'Ketentuan surat dinas wajib diisi.',
+            'signatory_title.required' => 'Jabatan penandatangan wajib diisi.',
+            'signatory_name.required' => 'Nama pejabat penandatangan wajib diisi.',
+            'signatory_nip.required' => 'NIP pejabat penandatangan wajib diisi.',
         ]);
 
         if ($request->hasFile('signatory_signature_file')) {
@@ -604,6 +643,12 @@ class ActivityPermitManagementController extends Controller
      */
     public function sendLetter(Request $request, ActivityPermit $permit): RedirectResponse
     {
+        if (! $request->filled('letter_number')) {
+            $request->merge([
+                'letter_number' => $permit->letter_number ?: ($permit->permit_number ?: ActivityPermit::generateOfficialLetterNumber()),
+            ]);
+        }
+
         $validated = $request->validate([
             'letter_number' => ['required', 'string', 'max:100'],
             'letter_date' => ['required', 'date'],
@@ -620,6 +665,18 @@ class ActivityPermitManagementController extends Controller
             'signatory_nip' => ['required', 'string', 'max:50'],
             'signatory_signature' => ['nullable', 'string'],
             'signatory_signature_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+        ], [
+            'letter_number.required' => 'Nomor surat resmi wajib diisi.',
+            'letter_date.required' => 'Tanggal surat dinas wajib diisi.',
+            'letter_subject.required' => 'Perihal surat dinas wajib diisi.',
+            'letter_recipient.required' => 'Tujuan surat wajib diisi.',
+            'letter_schedule_day_date.required' => 'Hari dan tanggal pelaksanaan wajib diisi.',
+            'letter_schedule_time.required' => 'Waktu kegiatan wajib diisi.',
+            'letter_schedule_place.required' => 'Tempat kegiatan wajib diisi.',
+            'letter_conditions.required' => 'Ketentuan surat dinas wajib diisi.',
+            'signatory_title.required' => 'Jabatan penandatangan wajib diisi.',
+            'signatory_name.required' => 'Nama pejabat penandatangan wajib diisi.',
+            'signatory_nip.required' => 'NIP pejabat penandatangan wajib diisi.',
         ]);
 
         if ($request->hasFile('signatory_signature_file')) {

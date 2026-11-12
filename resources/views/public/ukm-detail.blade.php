@@ -168,12 +168,12 @@
                     <div class="space-y-3.5 divide-y divide-slate-100">
                         @foreach($advisors as $adv)
                             <div class="flex items-center gap-3.5 {{ ! $loop->first ? 'pt-3.5' : '' }}">
-                                <img src="{{ $adv->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($adv->name) . '&background=059669&color=fff' }}"
-                                     alt="{{ $adv->name }}" class="w-12 h-12 rounded-2xl object-cover ring-2 ring-emerald-400/30 shadow-xs shrink-0">
+                                <img src="{{ $adv->getAvatarUrl() }}"
+                                     alt="{{ $adv->name }}" class="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-500/35 ring-offset-2 shadow-xs shrink-0">
                                 <div class="min-w-0">
                                     <h4 class="font-bold text-slate-900 text-sm leading-snug truncate">{{ $adv->name }}</h4>
                                     <p class="text-xs text-slate-500 mt-0.5">NIP: {{ $adv->nip_nim ?? '-' }}</p>
-                                    <p class="text-[11px] text-emerald-800 font-semibold bg-emerald-50 px-2 py-0.5 rounded-md inline-block mt-1">
+                                    <p class="text-[11px] text-emerald-800 font-semibold bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-full inline-block mt-1">
                                         {{ $adv->department ?? 'Dosen Universitas' }}
                                     </p>
                                 </div>
@@ -259,8 +259,8 @@
                 <div class="flex flex-wrap items-center justify-center gap-4 max-w-4xl w-full">
                     @foreach($advisors as $adv)
                         <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-3xl p-5 shadow-sm max-w-sm w-full flex items-center gap-4">
-                            <img src="{{ $adv->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($adv->name) . '&background=059669&color=fff' }}"
-                                 alt="{{ $adv->name }}" class="w-16 h-16 rounded-2xl object-cover ring-2 ring-amber-400 shrink-0">
+                            <img src="{{ $adv->getAvatarUrl() }}"
+                                 alt="{{ $adv->name }}" class="w-16 h-16 rounded-full object-cover ring-2 ring-amber-400 ring-offset-2 ring-offset-amber-50 shrink-0 shadow-xs">
                             <div class="min-w-0">
                                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 text-amber-900 block w-max mb-1">Dosen Pembimbing</span>
                                 <h4 class="font-bold text-slate-900 text-sm truncate">{{ $adv->name }}</h4>
@@ -286,7 +286,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
                 @forelse($structure['pimpinan'] as $leader)
                     <div class="bg-slate-50 hover:bg-white rounded-3xl border border-slate-200 p-5 shadow-xs hover:shadow-md transition text-center flex flex-col items-center">
-                        <div class="w-20 h-20 rounded-2xl overflow-hidden bg-slate-200 mb-4 ring-2 ring-emerald-500/30 shadow-xs">
+                        <div class="w-20 h-20 rounded-full overflow-hidden bg-slate-200 mb-4 ring-2 ring-emerald-500/35 ring-offset-2 shadow-xs">
                             <img src="{{ $leader->photo_url }}" alt="{{ $leader->name }}" class="w-full h-full object-cover">
                         </div>
                         <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 mb-2">
@@ -335,7 +335,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                                 @foreach($deptMembers as $member)
                                     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center gap-3 hover:border-emerald-300 hover:shadow-md transition">
-                                        <img src="{{ $member->photo_url }}" alt="{{ $member->name }}" class="w-12 h-12 rounded-xl object-cover shrink-0 ring-1 ring-slate-200">
+                                        <img src="{{ $member->photo_url }}" alt="{{ $member->name }}" class="w-12 h-12 rounded-full object-cover shrink-0 ring-2 ring-teal-500/20 ring-offset-1 shadow-2xs">
                                         <div class="min-w-0 flex-1">
                                             <span class="text-[10px] font-bold text-teal-700 block truncate">{{ $member->position }}</span>
                                             <h5 class="text-xs font-bold text-slate-900 truncate">{{ $member->name }}</h5>

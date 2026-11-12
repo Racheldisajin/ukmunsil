@@ -10,10 +10,6 @@
         <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
         <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div class="space-y-2 max-w-2xl">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span>Sistem Reservasi & Validasi Anti-Bentrok</span>
-                </div>
                 <h3 class="text-xl sm:text-2xl font-black tracking-tight text-white">Layanan Peminjaman Sarpras & Ruangan UKM</h3>
                 <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
                     Pengurus <span class="font-bold text-amber-300">{{ $ukm->name }}</span> dapat mengajukan izin peminjaman gedung, aula, ruang rapat, dan perlengkapan sarana kampus dengan validasi otomatis agar tidak bentrok dengan agenda ormawa lainnya.
