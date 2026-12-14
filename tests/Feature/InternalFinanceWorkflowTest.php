@@ -106,7 +106,7 @@ class InternalFinanceWorkflowTest extends TestCase
     {
         $response = $this->actingAs($this->studentLeader)->get(route('mahasiswa.finance.index'));
         $response->assertStatus(200);
-        $response->assertSee('Tata Kelola Kas');
+        $response->assertSee('Bendahara (Khusus)');
         $response->assertSee('Saldo Kas Saat Ini');
         $response->assertSee('Buku Kas');
     }

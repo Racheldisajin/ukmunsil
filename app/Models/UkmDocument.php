@@ -30,6 +30,12 @@ class UkmDocument extends Model
 
     public const CATEGORY_SK_STRUKTUR = 'sk_kepengurusan';
 
+    public const CATEGORY_FOTO_PENGURUS = 'foto_pengurus';
+
+    public const CATEGORY_MOU = 'mou';
+
+    public const CATEGORY_PKS = 'pks';
+
     public const CATEGORY_AD_ART = 'ad_art';
 
     public const CATEGORY_PROPOSAL = 'proposal';
@@ -43,10 +49,25 @@ class UkmDocument extends Model
     public const CATEGORY_LAINNYA = 'lainnya';
 
     /**
-     * Category labels
+     * Official UKM document categories (SK, Foto Pengurus, MoU, PKS).
+     *
+     * @var array<string, string>
+     */
+    public const OFFICIAL_CATEGORIES = [
+        self::CATEGORY_SK_KEPENGURUSAN => 'SK Kepengurusan Sah',
+        self::CATEGORY_FOTO_PENGURUS => 'Foto Pengurus Resmi',
+        self::CATEGORY_MOU => 'MoU (Memorandum of Understanding)',
+        self::CATEGORY_PKS => 'PKS (Perjanjian Kerja Sama)',
+    ];
+
+    /**
+     * Category labels (official categories + legacy aliases for backward compatibility)
      */
     public const CATEGORIES = [
         self::CATEGORY_SK_KEPENGURUSAN => 'SK Kepengurusan Sah',
+        self::CATEGORY_FOTO_PENGURUS => 'Foto Pengurus Resmi',
+        self::CATEGORY_MOU => 'MoU (Memorandum of Understanding)',
+        self::CATEGORY_PKS => 'PKS (Perjanjian Kerja Sama)',
         self::CATEGORY_AD_ART => 'AD / ART Organisasi',
         self::CATEGORY_PROPOSAL => 'Proposal Kegiatan / Acara',
         self::CATEGORY_LEMBAR_PENGESAHAN => 'Lembar Pengesahan Dosen/Admin',

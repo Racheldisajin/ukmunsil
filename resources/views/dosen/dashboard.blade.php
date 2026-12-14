@@ -5,61 +5,29 @@
 
 @section('content')
 <div class="space-y-8">
-    <!-- Dosen Welcome Banner -->
-    <div class="bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg shadow-emerald-900/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden border border-emerald-600/40">
-        <!-- Ambient subtle emerald glow -->
-        <div class="absolute -right-20 -top-20 w-80 h-80 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div class="relative z-10 flex items-start sm:items-center gap-4">
-            <div class="relative shrink-0">
-                <img src="{{ auth()->user()->getAvatarUrl() }}"
-                     alt="{{ auth()->user()->name }}"
-                     class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover ring-2 ring-amber-300/80 ring-offset-2 ring-offset-emerald-800 shadow-md">
-                <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-amber-400 ring-2 ring-emerald-800"></span>
-            </div>
-            <div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-200 border border-amber-300/40 mb-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-300 shrink-0"></span>
-                    <span>Dosen Pembimbing UKM</span>
-                </span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Selamat Datang, {{ auth()->user()->name }}</h2>
-                <p class="text-xs sm:text-sm text-emerald-100/90 mt-1 max-w-xl leading-relaxed">
-                    Pantau perkembangan UKM binaan Anda, periksa dokumen visi-misi dan struktur kepengurusan, serta berikan persetujuan atau catatan revisi.
-                </p>
-            </div>
-        </div>
-
-        <div class="relative z-10 shrink-0 w-full sm:w-auto">
-            <div class="p-4 sm:p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-center min-w-[170px] shadow-sm">
-                <span class="text-3xl font-extrabold text-amber-300">{{ $stats['pending_review'] }}</span>
-                <span class="text-xs text-emerald-100 block font-semibold mt-0.5">Pengajuan Perlu Review</span>
-            </div>
-        </div>
-    </div>
-
     <!-- Stats 4 Grid -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
-            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total UKM Binaan</div>
-            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">{{ $stats['total_guided'] }}</div>
+        <div class="ui-surface ui-card-interactive rounded-3xl p-5">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total UKM Binaan</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2 tabular-nums-kpi">{{ $stats['total_guided'] }}</div>
             <div class="text-[11px] text-slate-500 mt-1">Ditugaskan oleh Kampus</div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
-            <div class="text-xs font-bold text-amber-600 uppercase tracking-wider">Menunggu Review</div>
-            <div class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-2">{{ $stats['pending_review'] }}</div>
+        <div class="ui-surface ui-card-interactive rounded-3xl p-5 border-amber-200/80">
+            <div class="text-xs font-bold text-amber-700 uppercase tracking-wider">Menunggu Review</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-2 tabular-nums-kpi">{{ $stats['pending_review'] }}</div>
             <div class="text-[11px] text-slate-500 mt-1">Diajukan oleh Mahasiswa</div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
-            <div class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Lolos / Tayang</div>
-            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-2">{{ $stats['approved_published'] }}</div>
+        <div class="ui-surface ui-card-interactive rounded-3xl p-5 border-emerald-200/80">
+            <div class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Lolos / Tayang</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-2 tabular-nums-kpi">{{ $stats['approved_published'] }}</div>
             <div class="text-[11px] text-slate-500 mt-1">Disetujui / Validasi Admin</div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
-            <div class="text-xs font-bold text-teal-600 uppercase tracking-wider">Antrean Review RAB</div>
-            <div class="text-2xl sm:text-3xl font-extrabold text-teal-700 mt-2">{{ $stats['pending_proposals'] }}</div>
+        <div class="ui-surface ui-card-interactive rounded-3xl p-5 border-teal-200/80">
+            <div class="text-xs font-bold text-teal-700 uppercase tracking-wider">Antrean Review RAB</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-teal-700 mt-2 tabular-nums-kpi">{{ $stats['pending_proposals'] }}</div>
             <div class="text-[11px] text-slate-500 mt-1">Usulan Anggaran UKM</div>
         </div>
     </div>
@@ -261,7 +229,7 @@
         <!-- UKM Cards Grid (Paginated 6 items per page) -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
             @forelse($ukms as $ukm)
-                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-emerald-400/80 transition hover:shadow-xs">
+                <div class="ui-card-interactive bg-slate-50/90 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-xs font-semibold text-emerald-700">{{ $ukm->category->name }}</span>

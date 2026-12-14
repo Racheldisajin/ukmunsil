@@ -18,49 +18,48 @@
 </div>
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-    <!-- Filter and Search Bar: Luas, Nyaman, dan Tidak Mepet -->
-    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-6 lg:p-7 mb-8 sm:mb-10 shadow-sm space-y-4 sm:space-y-5">
+    <!-- Filter and Search Bar: Luas, Nyaman, dan Responsif -->
+    <div class="ui-surface rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 mb-8 sm:mb-10 space-y-4 sm:space-y-5">
         <!-- Top Row: Search Form & Result Counter -->
         <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4">
             <form action="{{ route('ukm.index') }}" method="GET" class="w-full md:max-w-lg relative flex items-center">
                 @if(request('category'))
                     <input type="hidden" name="category" value="{{ request('category') }}">
                 @endif
-                <div class="absolute left-3.5 sm:left-4 pointer-events-none text-emerald-600">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <label for="ukm-catalog-search" class="sr-only">Cari nama UKM</label>
+                <div class="absolute left-3.5 sm:left-4 pointer-events-none text-emerald-700">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari (misal: Teater)..."
-                       class="w-full pl-10 sm:pl-12 pr-24 sm:pr-28 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                <input id="ukm-catalog-search" type="text" name="q" value="{{ request('q') }}" placeholder="Cari (misal: Teater)..."
+                       class="ui-control w-full pl-10 sm:pl-12 pr-24 sm:pr-28 py-2.5 sm:py-3 min-h-[44px] bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm focus:bg-white">
                 <div class="absolute right-2 flex items-center gap-1.5">
                     @if(request('q'))
-                        <a href="{{ route('ukm.index', request()->except('q')) }}" class="px-2 sm:px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] sm:text-xs font-semibold transition" title="Hapus Pencarian">
+                        <a href="{{ route('ukm.index', request()->except('q')) }}" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] sm:text-xs font-semibold transition" title="Hapus Pencarian">
                             &times; Hapus
                         </a>
                     @endif
-                    <button type="submit" class="px-3 sm:px-4 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition">
+                    <button type="submit" class="px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow-xs transition">
                         Cari
                     </button>
                 </div>
             </form>
 
-            <div class="text-xs font-semibold text-slate-600 flex items-center justify-between sm:justify-start gap-2 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/80">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                    <span>Menampilkan <strong>{{ $ukms->total() ?? $ukms->count() }}</strong> UKM</span>
-                </div>
+            <div class="text-xs font-semibold text-slate-600 flex items-center justify-between sm:justify-start gap-2 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200/80 tabular-nums-kpi">
+                <span>Menampilkan <strong>{{ $ukms->total() ?? $ukms->count() }}</strong> UKM</span>
             </div>
         </div>
 
-        <!-- Bottom Row: Category Chips (Wrap Nyaman, Bebas Scrollbar Terpotong) -->
-        <div class="pt-3 sm:pt-4 border-t border-slate-100 flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+        <!-- Bottom Row: Category Chips -->
+        <div class="pt-3 sm:pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
             <a href="{{ route('ukm.index', request()->only('q')) }}"
-               class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold transition text-xs {{ !request('category') ? 'bg-gradient-to-r from-emerald-700 to-emerald-800 text-white shadow-md shadow-emerald-950/20' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80' }}">
-                Semua Kategori (33)
+               class="px-3.5 sm:px-4 py-2 min-h-[40px] inline-flex items-center rounded-xl font-bold transition text-xs {{ !request('category') ? 'bg-gradient-to-r from-emerald-700 to-emerald-900 text-white shadow-sm shadow-emerald-950/15' : 'bg-slate-100 hover:bg-emerald-50 hover:text-emerald-900 text-slate-700 border border-slate-200/80' }}">
+                Semua Kategori ({{ $categories->sum('ukms_count') ?: 33 }})
             </a>
             @foreach($categories as $cat)
                 <a href="{{ route('ukm.index', array_merge(request()->query(), ['category' => $cat->slug])) }}"
-                   class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl transition text-xs {{ request('category') === $cat->slug ? 'bg-gradient-to-r from-emerald-700 to-emerald-800 text-white font-bold shadow-md shadow-emerald-950/20' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 font-medium' }}">
-                    {{ $cat->name }} <span class="opacity-75">({{ $cat->ukms_count }})</span>
+                   class="px-3.5 sm:px-4 py-2 min-h-[40px] inline-flex items-center gap-1.5 rounded-xl transition text-xs {{ request('category') === $cat->slug ? 'bg-gradient-to-r from-emerald-700 to-emerald-900 text-white font-bold shadow-sm shadow-emerald-950/15' : 'bg-slate-100 hover:bg-emerald-50 hover:text-emerald-900 text-slate-700 border border-slate-200/80 font-medium' }}">
+                    <span>{{ $cat->name }}</span>
+                    <span class="opacity-75 tabular-nums-kpi">({{ $cat->ukms_count }})</span>
                 </a>
             @endforeach
         </div>
@@ -69,22 +68,22 @@
     <!-- UKMs Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
         @forelse($ukms as $ukm)
-            <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col group">
-                <div class="h-40 sm:h-44 relative bg-slate-800 overflow-hidden">
-                    <img src="{{ $ukm->cover_url }}" alt="{{ $ukm->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+            <div class="ui-card-interactive bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-xs flex flex-col group">
+                <div class="h-40 sm:h-44 relative bg-emerald-950 overflow-hidden">
+                    <img src="{{ $ukm->cover_url }}" alt="{{ $ukm->name }}" width="640" height="320" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
-                    <span class="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-white/95 backdrop-blur-md text-emerald-900 shadow-sm">
+                    <span class="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-white text-emerald-950 shadow-sm">
                         {{ $ukm->category->name }}
                     </span>
-                    <span class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-600 text-white backdrop-blur-md flex items-center gap-1 shadow-sm">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    <span class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 px-2 sm:px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold bg-emerald-700 text-white flex items-center gap-1 shadow-sm">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                         Terverifikasi
                     </span>
                 </div>
 
                 <div class="p-5 sm:p-6 flex-1 flex flex-col -mt-7 sm:-mt-8 relative z-10">
-                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white p-1 border-2 border-white shadow-lg overflow-hidden shrink-0 ring-2 ring-emerald-500/20">
-                        <img src="{{ $ukm->logo_url }}" alt="{{ $ukm->name }}" class="w-full h-full object-cover rounded-xl">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white p-1 border border-slate-200 shadow-md overflow-hidden shrink-0">
+                        <img src="{{ $ukm->logo_url }}" alt="{{ $ukm->name }}" width="64" height="64" class="w-full h-full object-cover rounded-xl">
                     </div>
 
                     <div class="mt-4 flex-1">

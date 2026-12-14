@@ -212,9 +212,13 @@ class UserController extends Controller
             // Non-students cannot be UKM leaders
             Ukm::where('leader_id', $user->id)->update(['leader_id' => null]);
 
-            if (is_array($guidedUkmIds)) {
-                $user->advisedUkms()->sync($guidedUkmIds);
-                foreach ($guidedUkmIds as $gUkmId) {
+            if (is_array($guidedUkmIds) || $request->boolean('sync_guided_ukms')) {
+                $syncIds = is_array($guidedUkmIds) ? $guidedUkmIds : [];
+                $user->advisedUkms()->sync($syncIds);
+                Ukm::where('advisor_id', $user->id)
+                    ->whereNotIn('id', $syncIds)
+                    ->update(['advisor_id' => null]);
+                foreach ($syncIds as $gUkmId) {
                     Ukm::where('id', $gUkmId)->whereNull('advisor_id')->update(['advisor_id' => $user->id]);
                 }
             }

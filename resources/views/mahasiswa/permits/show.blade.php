@@ -22,7 +22,6 @@
                 {{ $typeBadge['label'] }}
             </span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border {{ $statusBadge['bg'] }}">
-                <span class="w-2 h-2 rounded-full {{ $statusBadge['dot'] }}"></span>
                 <span>{{ $statusBadge['label'] }}</span>
             </span>
         </div>
@@ -60,14 +59,21 @@
                 <!-- 2. Tombol Cetak Surat Balasan Resmi SIK (Setelah Disetujui WR 3) -->
                 @if($permit->isApproved() || $permit->isLetterSent())
                     <a href="{{ route('mahasiswa.permits.letter.docx', $permit->id) }}"
-                       class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-700/20 transition flex items-center gap-2">
+                       class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-700/20 transition flex items-center gap-2"
+                       title="Unduh naskah dalam format Microsoft Word (.docx)">
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                         <span>Unduh .docx</span>
+                    </a>
+                    <a href="{{ route('mahasiswa.permits.letter.print', ['permit' => $permit->id, 'download' => 'pdf']) }}" target="_blank"
+                       class="px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs shadow-md shadow-rose-700/20 transition flex items-center gap-2"
+                       title="Unduh berkas PDF resmi secara langsung">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Unduh PDF</span>
                     </a>
                     <a href="{{ route('mahasiswa.permits.letter.print', $permit->id) }}" target="_blank"
                        class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md shadow-emerald-700/20 transition flex items-center gap-2">
                         <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                        <span>Cetak Surat Balasan Resmi SIK (PDF)</span>
+                        <span>Pratinjau / Cetak</span>
                     </a>
                 @endif
             </div>
@@ -88,6 +94,10 @@
                 <div class="text-left sm:text-right text-[11px] text-slate-500">
                     <p>Diterbitkan pada: <strong>{{ $permit->approved_at ? $permit->approved_at->translatedFormat('d F Y') : ($permit->letter_sent_at ? $permit->letter_sent_at->translatedFormat('d F Y') : '-') }}</strong></p>
                     <p>Penandatangan: <strong>{{ $permit->signatory_name ?: 'Nurul Hiron' }} (WR 3)</strong></p>
+                    <a href="{{ route('sik.verify', ['permitNumber' => $permit->letter_number ?: $permit->permit_number]) }}"
+                       class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 underline">
+                        <span>Verifikasi Keabsahan SIK &rarr;</span>
+                    </a>
                 </div>
             </div>
         @endif

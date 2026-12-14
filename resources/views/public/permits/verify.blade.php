@@ -1,22 +1,66 @@
-@extends('layouts.public')
+@extends(auth()->check() ? 'layouts.dashboard' : 'layouts.public')
 
 @section('title', 'Verifikasi Surat Izin Kegiatan (SIK) - Universitas Siliwangi')
 
 @section('content')
-<div class="py-12 space-y-12 bg-slate-50/50">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+<div class="{{ auth()->check() ? 'space-y-6' : 'py-12 space-y-12 bg-slate-50/50' }}">
+    <div class="{{ auth()->check() ? 'space-y-6' : 'max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10' }}">
 
-        <!-- Hero Header -->
-        <div class="text-center max-w-2xl mx-auto space-y-3">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold">
-                <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                <span>Layanan Resmi Biro Kemahasiswaan</span>
-            </span>
-            <h1 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">Verifikasi Surat Izin Kegiatan (SIK)</h1>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Portal validasi publik untuk memastikan keaslian Surat Izin Kegiatan ormawa dan UKM internal maupun eksternal di lingkungan Universitas Siliwangi.
-            </p>
-        </div>
+        @if(auth()->check())
+            <!-- Dashboard Header (Akun Mahasiswa / Sivitas Akademika) -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                Layanan Resmi Biro Kemahasiswaan
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200">
+                                Validasi Keabsahan Surat
+                            </span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                            Verifikasi Surat Izin Kegiatan (SIK)
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
+                            Pengecekan dan validasi keaslian Surat Izin Kegiatan ormawa dan UKM internal maupun eksternal di lingkungan Universitas Siliwangi.
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                        @if(auth()->user()->isMahasiswa())
+                            <a href="{{ route('mahasiswa.permits.index') }}"
+                               class="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold shadow-2xs transition inline-flex items-center gap-2 whitespace-nowrap">
+                                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <span>Daftar SIK Saya</span>
+                            </a>
+                            <a href="{{ route('mahasiswa.permits.create', ['type' => 'internal']) }}"
+                               class="px-4 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm shadow-emerald-700/20 transition inline-flex items-center gap-2 whitespace-nowrap">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                <span>Ajukan SIK Baru</span>
+                            </a>
+                        @elseif(auth()->user()->isAdmin())
+                            <a href="{{ route('admin.permits.index') }}"
+                               class="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold shadow-2xs transition inline-flex items-center gap-2 whitespace-nowrap">
+                                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <span>Daftar SIK Kemahasiswaan</span>
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @else
+            <!-- Hero Header (Tampilan Publik Tamu) -->
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold">
+                    <span>Layanan Resmi Biro Kemahasiswaan</span>
+                </span>
+                <h1 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">Verifikasi Surat Izin Kegiatan (SIK)</h1>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Portal validasi publik untuk memastikan keaslian Surat Izin Kegiatan ormawa dan UKM internal maupun eksternal di lingkungan Universitas Siliwangi.
+                </p>
+            </div>
+        @endif
 
         <!-- Verification Search Box -->
         <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
@@ -39,6 +83,13 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                         <span>Cek Validasi</span>
                     </button>
+                    @if($searched)
+                        <a href="{{ route('sik.verify') }}"
+                           class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            <span>Reset</span>
+                        </a>
+                    @endif
                 </div>
                 <p class="text-[11px] text-slate-400">
                     Gunakan nomor registrasi lengkap yang tertera pada lembar surat izin atau pindai kode QR pada dokumen fisik.

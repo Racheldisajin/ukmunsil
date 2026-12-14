@@ -334,6 +334,33 @@ class ActivityPermitController extends Controller
     }
 
     /**
+     * Direct PDF download for official response letter (Mahasiswa).
+     */
+    public function downloadPdf(ActivityPermit $permit): View|RedirectResponse
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $ukm = $user->activeRepresentedUkm();
+
+        $canAccess = ($permit->user_id === $user->id) || ($ukm && $permit->ukm_id === $ukm->id);
+
+        if (! $canAccess) {
+            return redirect()->route('mahasiswa.permits.index')
+                ->with('error', 'Akses ditolak.');
+        }
+
+        if (! $permit->isLetterSent() && ! $permit->isApproved()) {
+            return redirect()->route('mahasiswa.permits.show', $permit->id)
+                ->with('error', 'Surat balasan resmi dari Kemahasiswaan belum diterbitkan untuk permohonan ini.');
+        }
+
+        $permit->load(['ukm', 'user', 'activity', 'reviewer']);
+        request()->merge(['download' => 'pdf']);
+
+        return view('admin.permits.official-letter-print', compact('permit'));
+    }
+
+    /**
      * Printable view of student / UKM request letter (Surat Permohonan dari Mahasiswa ke Kemahasiswaan).
      */
     public function printRequestLetter(ActivityPermit $permit): View|RedirectResponse

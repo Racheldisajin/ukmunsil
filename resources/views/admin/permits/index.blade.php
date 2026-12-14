@@ -208,7 +208,7 @@
                                             <span class="font-bold text-slate-900 text-xs sm:text-sm">{{ $permit->organizer_display }}</span>
                                             @if($permit->ukm)
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/80 whitespace-nowrap shrink-0">
-                                                    {{ $permit->ukm->category->name ?? 'UKM' }}
+                                                    {{ $permit->ukm?->category?->name ?? 'UKM' }}
                                                 </span>
                                             @else
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap shrink-0">

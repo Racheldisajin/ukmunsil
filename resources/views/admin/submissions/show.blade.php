@@ -82,7 +82,6 @@
             <!-- Multi-Dosen Pembina -->
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">
                 <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Dosen Pembina Ormawa</span>
                 </div>
                 @if($allAdvisors->isNotEmpty())
@@ -109,7 +108,6 @@
             <!-- Ketua Mahasiswa (Perwakilan Ormawa) -->
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">
                 <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-teal-500"></span>
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Ketua Mahasiswa (Pengurus Inti)</span>
                 </div>
                 @if($ukm->leader)
@@ -131,7 +129,6 @@
             <!-- Sekretariat & Lokasi Kampus -->
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">
                 <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Sekretariat PKM &amp; Email</span>
                 </div>
                 <div class="text-xs space-y-1 text-slate-700">
@@ -171,7 +168,6 @@
 
             @if($ukm->reviewed_by_lecturer_at)
                 <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1.5 self-start sm:self-auto">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                     <span>Telah Diverifikasi Pembina ({{ $ukm->reviewed_by_lecturer_at->translatedFormat('d M Y, H:i') }} WIB)</span>
                 </span>
             @elseif($ukm->isDraft())
@@ -215,7 +211,6 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
                 <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
                     <h3 class="text-base font-extrabold text-slate-900">Berkas Legalitas &amp; Kelengkapan Dokumen Ormawa</h3>
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">
@@ -420,7 +415,6 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
                 <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
                     <h3 class="text-base font-extrabold text-slate-900">Checklist Kelayakan Administratif Ormawa</h3>
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">
@@ -503,7 +497,6 @@
             <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                     <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
                         <h3 class="text-base font-extrabold text-slate-900">
                             Struktur Kepengurusan Resmi ({{ $members->count() }} Anggota)
                         </h3>
@@ -541,7 +534,6 @@
             <!-- Visi, Misi & Deskripsi Organisasi -->
             <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs space-y-6">
                 <h3 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
                     <span>Kelengkapan Visi, Misi &amp; Profil Kegiatan</span>
                 </h3>
 

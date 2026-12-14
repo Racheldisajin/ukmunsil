@@ -135,13 +135,13 @@
         @endif
 
         <!-- Top UKM Banner & Actions -->
-        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="ui-surface rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div class="flex items-center gap-5">
-                <img src="{{ $ukm->logo_url }}" alt="{{ $ukm->name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-2 ring-slate-100 shadow-sm shrink-0">
+                <img src="{{ $ukm->logo_url }}" alt="{{ $ukm->name }}" width="80" height="80" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-2 ring-emerald-600/10 shadow-sm shrink-0">
                 <div>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">{{ $ukm->name }}</h2>
-                    <p class="text-xs text-slate-500 mt-1">
-                        Dosen Pembimbing: <strong class="text-slate-800">{{ $ukm->advisor?->name ?? 'Belum Ditentukan' }}</strong>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">{{ $ukm->name }}</h2>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Dosen Pembimbing: <strong class="text-slate-900">{{ $ukm->advisor?->name ?? 'Belum Ditentukan' }}</strong>
                     </p>
                 </div>
             </div>
@@ -210,47 +210,47 @@
         </div>
 
         <!-- Stats Grid for UKM -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
             @if($isCurrentActiveRep)
-                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                <div class="ui-surface ui-card-interactive rounded-3xl p-6 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 border border-teal-100 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                     </div>
                     <div>
-                        <span class="text-2xl font-extrabold text-slate-900 block">{{ $ukm->members->count() }}</span>
+                        <span class="text-2xl font-extrabold text-slate-900 block tabular-nums-kpi">{{ $ukm->members->count() }}</span>
                         <span class="text-xs text-slate-500 font-medium">Pengurus Terdaftar</span>
                     </div>
                     <a href="{{ route('mahasiswa.structure.index') }}" class="ml-auto text-xs font-bold text-teal-700 hover:text-teal-900">Kelola &rarr;</a>
                 </div>
             @else
-                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <div class="ui-surface ui-card-interactive rounded-3xl p-6 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 border border-teal-100 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </div>
                     <div>
-                        <span class="text-2xl font-extrabold text-slate-900 block">{{ $ukm->documents()->count() }}</span>
+                        <span class="text-2xl font-extrabold text-slate-900 block tabular-nums-kpi">{{ $ukm->documents()->count() }}</span>
                         <span class="text-xs text-slate-500 font-medium">Dokumen Resmi UKM</span>
                     </div>
                     <a href="{{ route('mahasiswa.documents.index') }}" class="ml-auto text-xs font-bold text-teal-700 hover:text-teal-900">Upload &rarr;</a>
                 </div>
             @endif
 
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex items-center gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <div class="ui-surface ui-card-interactive rounded-3xl p-6 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 </div>
                 <div>
-                    <span class="text-2xl font-extrabold text-slate-900 block">{{ $ukm->activities->count() }}</span>
+                    <span class="text-2xl font-extrabold text-slate-900 block tabular-nums-kpi">{{ $ukm->activities->count() }}</span>
                     <span class="text-xs text-slate-500 font-medium">Program Kerja / Kegiatan</span>
                 </div>
-                <a href="{{ route('mahasiswa.activities.index') }}" class="ml-auto text-xs font-bold text-emerald-600 hover:text-emerald-800">Kelola &rarr;</a>
+                <a href="{{ route('mahasiswa.activities.index') }}" class="ml-auto text-xs font-bold text-emerald-700 hover:text-emerald-900">Kelola &rarr;</a>
             </div>
 
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex items-center gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div class="ui-surface ui-card-interactive rounded-3xl p-6 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <span class="text-sm font-extrabold text-slate-900 block truncate">{{ $ukm->status_badge['label'] }}</span>
                     <span class="text-xs text-slate-500 font-medium">Status Terkini</span>
                 </div>
@@ -258,16 +258,16 @@
         </div>
 
         <!-- Audit History & Logs -->
-        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <div class="ui-surface rounded-3xl p-6 sm:p-8">
             <h3 class="text-base font-bold text-slate-900 mb-6 flex items-center gap-2">
-                <svg class="w-5 h-5 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>Riwayat Aktivitas & Catatan Persetujuan</span>
+                <svg class="w-5 h-5 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Riwayat Aktivitas &amp; Catatan Persetujuan</span>
             </h3>
 
             <div class="space-y-4">
                 @forelse($logs as $log)
-                    <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                        <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 font-bold text-xs text-slate-700 shadow-xs">
+                    <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-50/90 border border-slate-200/70">
+                        <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 font-bold text-xs text-slate-700 shadow-2xs">
                             {{ substr($log->user->name, 0, 2) }}
                         </div>
                         <div class="flex-1 min-w-0">
@@ -280,14 +280,17 @@
                             </div>
                             <p class="text-xs font-semibold text-teal-700 mt-0.5">{{ $log->action_label }}</p>
                             @if($log->notes)
-                                <p class="text-xs text-slate-600 mt-1.5 p-2 bg-white rounded-xl border border-slate-200/80 leading-relaxed">
+                                <p class="text-xs text-slate-600 mt-1.5 p-2.5 bg-white rounded-xl border border-slate-200/80 leading-relaxed">
                                     "{{ $log->notes }}"
                                 </p>
                             @endif
                         </div>
                     </div>
                 @empty
-                    <p class="text-xs text-slate-400 italic text-center py-4">Belum ada riwayat pengajuan tercatat.</p>
+                    <div class="text-center py-6 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+                        <p class="text-xs font-bold text-slate-700">Belum ada riwayat pengajuan tercatat.</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Catatan review dosen dan validasi admin akan tampil di sini setelah profil diajukan.</p>
+                    </div>
                 @endforelse
             </div>
         </div>
@@ -295,9 +298,14 @@
 
     @if($isCurrentActiveRep)
         <!-- Modal Submission to Lecturer -->
-        <div id="modal-submit-lecturer" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 hidden">
+        <div id="modal-submit-lecturer"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="modal-submit-lecturer-title"
+             onclick="if (event.target === this) this.classList.add('hidden')"
+             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 hidden">
             <div class="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
-                <h3 class="text-lg font-bold text-slate-900 mb-1">Ajukan Data ke Dosen Pembimbing</h3>
+                <h3 id="modal-submit-lecturer-title" class="text-lg font-bold text-slate-900 mb-1">Ajukan Data ke Dosen Pembimbing</h3>
                 <p class="text-xs text-slate-500 mb-6">
                     Data profil dan struktur kepengurusan UKM akan dikirimkan kepada <strong>{{ $ukm->advisor?->name ?? 'Dosen Pembimbing' }}</strong> untuk ditinjau.
                 </p>
@@ -305,26 +313,33 @@
                 <form action="{{ route('mahasiswa.submit') }}" method="POST" class="space-y-4">
                     @csrf
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        <label for="submission-notes-input" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                             Catatan Pengantar Pengajuan (Opsional)
                         </label>
-                        <textarea name="submission_notes" rows="4" placeholder="Contoh: Yth. Bapak/Ibu Dosen, kami telah melengkapi susunan kepengurusan periode baru dan rancangan proker..."
-                                  class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                        <textarea id="submission-notes-input" name="submission_notes" rows="4" placeholder="Contoh: Yth. Bapak/Ibu Dosen, kami telah melengkapi susunan kepengurusan periode baru dan rancangan proker..."
+                                  class="ui-control w-full text-xs p-3 rounded-xl border border-slate-300"></textarea>
                     </div>
 
                     <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                         <button type="button" onclick="document.getElementById('modal-submit-lecturer').classList.add('hidden')"
-                                class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+                                class="px-4 py-2.5 min-h-[42px] rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
                             Batal
                         </button>
                         <button type="submit"
-                                class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-700 hover:from-teal-700 hover:to-emerald-800 text-white text-xs font-bold shadow-md shadow-teal-600/25 transition">
+                                class="btn-tactile px-5 py-2.5 min-h-[42px] rounded-xl bg-gradient-to-r from-teal-700 to-emerald-800 hover:from-teal-800 hover:to-emerald-900 text-white text-xs font-bold shadow-md shadow-emerald-900/20 transition">
                             Kirimkan Pengajuan
                         </button>
                     </div>
                 </form>
             </div>
         </div>
+        <script>
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                document.getElementById('modal-submit-lecturer')?.classList.add('hidden');
+            }
+        });
+        </script>
     @endif
 @endif
 @endsection

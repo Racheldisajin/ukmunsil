@@ -48,12 +48,11 @@
     ];
 @endphp
 
-<div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs">
+<div class="ui-surface rounded-3xl p-5 sm:p-7">
     <!-- Header Row -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
         <div>
             <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
                 <h4 class="text-base font-extrabold text-slate-900 tracking-tight">Alur Progres Tata Kelola & Pengesahan Ormawa</h4>
             </div>
             <p class="text-xs text-slate-500 mt-1">
@@ -69,7 +68,7 @@
     @if($isRevision)
         <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3.5 text-sm text-rose-900 shadow-xs">
             <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
             </div>
             <div class="flex-1">
                 <p class="font-extrabold text-rose-950">Catatan Permintaan Revisi:</p>
@@ -80,10 +79,7 @@
         </div>
     @endif
 
-    <!-- ========================================================================= -->
-    <!-- DESKTOP & TABLET STEPPER (SM & UP)                                        -->
-    <!-- Unified column-based layout: Circle & Text in same column = 100% Selaras  -->
-    <!-- ========================================================================= -->
+    <!-- DESKTOP & TABLET STEPPER (SM & UP) -->
     <div class="hidden sm:block pt-3 pb-2">
         <div class="grid grid-cols-4 gap-0 relative">
             @foreach($steps as $index => $step)
@@ -94,29 +90,27 @@
                 @endphp
 
                 <div class="relative flex flex-col items-center text-center px-2">
-                    <!-- Connector line to the next step (Starts at circle center, stretches to next circle center) -->
                     @if(!$loop->last)
                         <div class="absolute top-5 left-1/2 w-full h-1 {{ $isLineActive ? 'bg-emerald-600' : 'bg-slate-200' }} transition-colors duration-500 z-0"></div>
                     @endif
 
-                    <!-- Step Circle (Centered on column, sitting on top of connector line) -->
                     <div class="relative z-10 w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs ring-4 ring-white shadow-xs transition-all duration-300
                         @if($isPassed)
-                            bg-emerald-600 text-white shadow-emerald-900/20
+                            bg-emerald-700 text-white shadow-emerald-900/20
                         @elseif($isCurrent)
                             @if($isRevision && $step['num'] === 1)
                                 bg-rose-600 text-white ring-4 ring-rose-100 shadow-md shadow-rose-900/20
                             @elseif($step['num'] === 1)
-                                bg-teal-600 text-white ring-4 ring-teal-100 shadow-md shadow-teal-900/20
+                                bg-teal-700 text-white ring-4 ring-teal-100 shadow-md shadow-teal-900/20
                             @elseif($step['num'] === 2)
-                                bg-amber-500 text-white ring-4 ring-amber-100 shadow-md shadow-amber-900/20 animate-pulse
+                                bg-amber-500 text-white ring-4 ring-amber-100 shadow-md shadow-amber-900/20
                             @elseif($step['num'] === 3)
-                                bg-emerald-600 text-white ring-4 ring-emerald-100 shadow-md shadow-emerald-900/20 animate-pulse
+                                bg-emerald-700 text-white ring-4 ring-emerald-100 shadow-md shadow-emerald-900/20
                             @else
-                                bg-gradient-to-r from-emerald-600 to-amber-500 text-white ring-4 ring-emerald-100 shadow-md shadow-emerald-900/20
+                                bg-gradient-to-r from-emerald-700 to-amber-500 text-white ring-4 ring-emerald-100 shadow-md shadow-emerald-900/20
                             @endif
                         @else
-                            bg-slate-100 border-2 border-slate-300 text-slate-400
+                            bg-slate-100 border-2 border-slate-300 text-slate-500
                         @endif
                     ">
                         @if($isPassed)

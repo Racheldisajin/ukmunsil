@@ -28,6 +28,92 @@ class SikDocxService
     }
 
     /**
+     * Resolve the Python binary path across environments (including Windows user paths).
+     */
+    public function getPythonBinary(): string
+    {
+        $envPython = env('PYTHON_PATH');
+        if ($envPython && file_exists($envPython)) {
+            return $envPython;
+        }
+
+        $candidates = [
+            'python',
+            'py',
+            (getenv('LOCALAPPDATA') ?: '').'\\Programs\\Python\\Python313\\python.exe',
+            (getenv('LOCALAPPDATA') ?: '').'\\Programs\\Python\\Python312\\python.exe',
+            (getenv('LOCALAPPDATA') ?: '').'\\Programs\\Python\\Python311\\python.exe',
+            'C:\\Users\\suher\\AppData\\Local\\Programs\\Python\\Python313\\python.exe',
+            'C:\\Python313\\python.exe',
+            'C:\\Python312\\python.exe',
+            'C:\\Program Files\\Python313\\python.exe',
+            'C:\\Program Files\\Python312\\python.exe',
+        ];
+
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+            try {
+                $whereResult = Process::run('where.exe python');
+                if ($whereResult->successful()) {
+                    $lines = preg_split('/\r\n|\r|\n/', trim($whereResult->output()));
+                    foreach ($lines as $line) {
+                        $line = trim($line);
+                        if ($line && ! str_contains(strtolower($line), 'windowsapps') && file_exists($line)) {
+                            return $line;
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Ignore failure from where.exe
+            }
+        }
+
+        foreach ($candidates as $candidate) {
+            if ($candidate && file_exists($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return 'python';
+    }
+
+    /**
+     * Resolve Node binary path across environments.
+     */
+    public function getNodeBinary(): string
+    {
+        $candidates = [
+            'node',
+            'C:\\Program Files\\nodejs\\node.exe',
+            'C:\\Program Files (x86)\\nodejs\\node.exe',
+        ];
+
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+            try {
+                $whereResult = Process::run('where.exe node');
+                if ($whereResult->successful()) {
+                    $lines = preg_split('/\r\n|\r|\n/', trim($whereResult->output()));
+                    foreach ($lines as $line) {
+                        $line = trim($line);
+                        if ($line && file_exists($line)) {
+                            return $line;
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Ignore failure from where.exe
+            }
+        }
+
+        foreach ($candidates as $candidate) {
+            if ($candidate && file_exists($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return 'node';
+    }
+
+    /**
      * Generate .docx document from raw payload or ActivityPermit.
      *
      * @param  array<string, mixed>  $data
@@ -54,39 +140,51 @@ class SikDocxService
 
         $scriptPath = base_path('app/Services/SikDocxGenerator.py');
 
-        // Execute Python generator
-        $cmd = sprintf(
-            'python %s --input %s --template %s --output %s',
-            escapeshellarg($scriptPath),
-            escapeshellarg($tmpJson),
-            escapeshellarg($templatePath),
-            escapeshellarg($outputPath)
-        );
+        try {
+            // Execute Python generator with resolved binary
+            $pythonBinary = $this->getPythonBinary();
+            $result = Process::run([
+                $pythonBinary,
+                $scriptPath,
+                '--input',
+                $tmpJson,
+                '--template',
+                $templatePath,
+                '--output',
+                $outputPath,
+            ]);
 
-        $result = Process::run($cmd);
+            if (! $result->successful() || ! file_exists($outputPath)) {
+                // Fallback to node script if python failed
+                $nodeScript = base_path('scripts/generate_sik_docx.cjs');
+                $nodeBinary = $this->getNodeBinary();
+                $nodeResult = Process::run([
+                    $nodeBinary,
+                    $nodeScript,
+                    '--input',
+                    $tmpJson,
+                    '--template',
+                    $templatePath,
+                    '--output',
+                    $outputPath,
+                ]);
 
-        if (file_exists($tmpJson)) {
-            @unlink($tmpJson);
-        }
+                if (! file_exists($outputPath)) {
+                    $errors = array_filter([
+                        $pythonBinary => trim($result->errorOutput() ?: $result->output()),
+                        $nodeBinary => trim($nodeResult->errorOutput() ?: $nodeResult->output()),
+                    ]);
+                    $errStr = implode(' | ', array_map(fn ($k, $v) => "[$k: $v]", array_keys($errors), $errors));
+                    throw new Exception('Gagal membuat file .docx SIK: '.$errStr);
+                }
+            }
 
-        if (! $result->successful() || ! file_exists($outputPath)) {
-            // Fallback to node script if python failed
-            $nodeScript = base_path('scripts/generate_sik_docx.cjs');
-            $nodeCmd = sprintf(
-                'node %s --input %s --template %s --output %s',
-                escapeshellarg($nodeScript),
-                escapeshellarg($tmpJson),
-                escapeshellarg($templatePath),
-                escapeshellarg($outputPath)
-            );
-            $nodeResult = Process::run($nodeCmd);
-
-            if (! file_exists($outputPath)) {
-                throw new Exception('Gagal membuat file .docx SIK: '.($result->errorOutput() ?: $result->output() ?: $nodeResult->errorOutput()));
+            return $outputPath;
+        } finally {
+            if (file_exists($tmpJson)) {
+                @unlink($tmpJson);
             }
         }
-
-        return $outputPath;
     }
 
     /**

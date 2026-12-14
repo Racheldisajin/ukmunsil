@@ -152,6 +152,7 @@
                         <th class="px-3 py-2.5">Dana Disetujui</th>
                         <th class="px-3 py-2.5">LPJ Kuitansi</th>
                         <th class="px-3 py-2.5">Serapan</th>
+                        <th class="px-3 py-2.5">Laporan 1 Berkas &amp; IGU</th>
                         <th class="px-4 py-2.5 text-center">Kepatuhan</th>
                     </tr>
                 </thead>
@@ -245,6 +246,35 @@
                                 @endif
                             </td>
 
+                            <!-- Laporan 1 File, Presentasi & IGU -->
+                            @php $periodRep = $u->periodReports->first(); @endphp
+                            <td class="px-3 py-2.5">
+                                @if($periodRep)
+                                    <div class="space-y-1">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
+                                            Presentasi: {{ $periodRep->presentation_percent ?? 0 }}%
+                                        </span>
+                                        <p class="text-[10px] font-mono font-bold text-slate-800">IGU: Rp {{ number_format((int) $periodRep->igu_amount, 0, ',', '.') }}</p>
+                                        <div class="flex items-center gap-1.5">
+                                            @if($periodRep->report_file)
+                                                <a href="{{ route('admin.reports.ukm-report.download', $periodRep) }}" class="text-[10px] font-bold text-teal-700 hover:underline">Unduh 1 Laporan</a>
+                                            @endif
+                                            <button type="button"
+                                                    onclick="openPeriodReportModal({{ $u->id }}, {{ Js::from($u->name) }}, {{ Js::from($periodRep->report_title) }}, {{ $periodRep->presentation_percent ?? 0 }}, {{ (int) $periodRep->igu_amount }}, {{ Js::from($periodRep->notes ?? '') }})"
+                                                    class="text-[10px] font-bold text-slate-600 hover:text-slate-900 underline">
+                                                Edit
+                                            </button>
+                                        </div>
+                                    </div>
+                                @else
+                                    <button type="button"
+                                            onclick="openPeriodReportModal({{ $u->id }}, {{ Js::from($u->name) }}, {{ Js::from('Laporan Akhir ' . $u->name) }}, 0, 0, '')"
+                                            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-900 border border-slate-200 text-[10px] font-bold">
+                                        + Input Laporan &amp; IGU
+                                    </button>
+                                @endif
+                            </td>
+
                             <!-- Kepatuhan -->
                             <td class="px-4 py-2.5 text-center whitespace-nowrap">
                                 @if($u->status === \App\Models\Ukm::STATUS_PUBLISHED && ($approvedSum == 0 || $absorption >= 80))
@@ -264,7 +294,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-8 text-center text-slate-400 italic">
+                            <td colspan="9" class="py-8 text-center text-slate-400 italic">
                                 Belum ada data UKM yang sesuai dengan filter pencarian.
                             </td>
                         </tr>
@@ -279,4 +309,63 @@
     </div>
 
 </div>
+
+<!-- Modal 1 File Laporan Resmi, Presentasi & IGU UKM -->
+<div id="modal-ukm-period-report" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/60 p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg p-6">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+                <h3 class="text-base font-extrabold text-slate-900">Pelaporan 1 Berkas, Presentasi &amp; IGU</h3>
+                <p id="report-modal-ukm-name" class="text-xs text-emerald-800 font-bold mt-0.5"></p>
+            </div>
+            <button type="button" onclick="document.getElementById('modal-ukm-period-report').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+        </div>
+        <form id="form-ukm-period-report" method="POST" enctype="multipart/form-data" class="space-y-4 mt-4">
+            @csrf
+            <input type="hidden" name="period_id" value="{{ $activePeriod?->id }}">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Judul Berkas Laporan <span class="text-rose-500">*</span></label>
+                <input type="text" name="report_title" id="rep-title" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Presentasi Capaian (%)</label>
+                    <input type="number" name="presentation_percent" id="rep-percent" min="0" max="100" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Uang Masuk / IGU (Rp)</label>
+                    <input type="text" inputmode="numeric" data-nominal-input name="igu_amount" id="rep-igu" required placeholder="Contoh: 5.000.000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">1 File Laporan Lengkap UKM (PDF/DOC/PPT/ZIP)</label>
+                <input type="file" name="report_file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip" class="w-full text-xs">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Presentasi / IGU</label>
+                <textarea name="notes" id="rep-notes" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="document.getElementById('modal-ukm-period-report').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-xs font-extrabold">Simpan Laporan UKM</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openPeriodReportModal(ukmId, ukmName, title, percent, iguAmount, notes) {
+        document.getElementById('form-ukm-period-report').action = `/admin/reports/ukm/${ukmId}/single-report`;
+        document.getElementById('report-modal-ukm-name').textContent = ukmName;
+        document.getElementById('rep-title').value = title || '';
+        document.getElementById('rep-percent').value = percent ?? 0;
+        const iguInput = document.getElementById('rep-igu');
+        iguInput.value = iguAmount ?? 0;
+        if (window.formatNominalInput) {
+            window.formatNominalInput(iguInput);
+        }
+        document.getElementById('rep-notes').value = notes || '';
+        document.getElementById('modal-ukm-period-report').classList.remove('hidden');
+    }
+</script>
 @endsection

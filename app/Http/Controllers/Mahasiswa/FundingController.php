@@ -72,7 +72,22 @@ class FundingController extends Controller
             ->latest('event_date')
             ->get();
 
-        return view('mahasiswa.funding.create', compact('ukm', 'activePeriod', 'activities'));
+        $allocatedBudget = $ukm->getAllocatedBudget($activePeriod);
+        $usedBudget = $ukm->getUsedBudget($activePeriod);
+        $remainingBudget = $ukm->getRemainingBudget($activePeriod);
+        $budgetUsagePct = $ukm->getBudgetUsagePercentage($activePeriod);
+        $budget = $ukm->budgetForPeriod($activePeriod);
+
+        return view('mahasiswa.funding.create', compact(
+            'ukm',
+            'activePeriod',
+            'activities',
+            'allocatedBudget',
+            'usedBudget',
+            'remainingBudget',
+            'budgetUsagePct',
+            'budget'
+        ));
     }
 
     /**

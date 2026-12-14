@@ -6,31 +6,41 @@
 <div class="space-y-6">
 
     <!-- Header & Action -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="ui-surface rounded-3xl p-5 sm:p-6">
         <div>
             <div class="flex items-center gap-2 text-xs font-semibold text-emerald-800 uppercase tracking-wider mb-1">
-                <span>Biro Kemahasiswaan & Keuangan</span>
-                <span>•</span>
+                <span>Biro Kemahasiswaan &amp; Keuangan</span>
+                <span aria-hidden="true">/</span>
                 <span>Universitas Siliwangi</span>
             </div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Rekapitulasi Realisasi Anggaran & LPJ Akhir Tahun</h1>
-            <p class="text-xs text-slate-500 mt-1">
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Rekapitulasi Realisasi Anggaran &amp; LPJ Akhir Tahun</h1>
+            <p class="text-xs text-slate-500 mt-1 max-w-3xl">
                 Laporan pertanggungjawaban realisasi belanja proker UKM untuk evaluasi Operator Kemahasiswaan, Bendahara Universitas, Katim Kemahasiswaan, dan Wakil Rektor 3.
             </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <a href="{{ route('admin.reports.index') }}"
-               class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition shadow-xs">
-                Kinerja Organisasi UKM &rarr;
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:text-emerald-900 hover:border-emerald-200 transition w-fit whitespace-nowrap">
+                <span>Kinerja Organisasi UKM</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </a>
 
-            <a href="{{ route('admin.reports.realization.print', ['period_id' => $activePeriod?->id, 'category' => $selectedCategory, 'ukm_id' => $selectedUkmId]) }}"
-               target="_blank"
-               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition shadow-xs">
-                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                <span>Cetak Berita Acara Rekap (PDF)</span>
-            </a>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="{{ route('admin.reports.realization.export', ['format' => 'xls', 'period_id' => $activePeriod?->id, 'category' => $selectedCategory, 'ukm_id' => $selectedUkmId]) }}"
+                   class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition shadow-sm whitespace-nowrap"
+                   title="Unduh Rekapitulasi Format Microsoft Excel Terformat Lengkap">
+                    <svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Ekspor Excel (.xls)</span>
+                </a>
+
+                <a href="{{ route('admin.reports.realization.print', ['period_id' => $activePeriod?->id, 'category' => $selectedCategory, 'ukm_id' => $selectedUkmId]) }}"
+                   target="_blank"
+                   class="btn-tactile inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold text-white bg-emerald-900 hover:bg-emerald-950 transition shadow-sm whitespace-nowrap">
+                    <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    <span>Cetak Berita Acara Rekap (PDF)</span>
+                </a>
+            </div>
         </div>
     </div>
 
@@ -56,10 +66,9 @@
                 <select name="category" onchange="this.form.submit()"
                         class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600 bg-white font-medium">
                     <option value="">Semua Kategori Proker</option>
-                    <option value="lomba" {{ $selectedCategory === 'lomba' ? 'selected' : '' }}>Lomba &amp; Kompetisi</option>
-                    <option value="pelatihan" {{ $selectedCategory === 'pelatihan' ? 'selected' : '' }}>Pelatihan &amp; Workshop</option>
-                    <option value="pelaksanaan_lomba" {{ $selectedCategory === 'pelaksanaan_lomba' ? 'selected' : '' }}>Penyelenggaraan Lomba</option>
-                    <option value="lainnya" {{ $selectedCategory === 'lainnya' ? 'selected' : '' }}>Lainnya / Umum</option>
+                    @foreach(\App\Models\Activity::CATEGORY_OPTIONS as $catKey => $catLabel)
+                        <option value="{{ $catKey }}" {{ $selectedCategory === $catKey ? 'selected' : '' }}>{{ $catLabel }}</option>
+                    @endforeach
                 </select>
             </div>
 

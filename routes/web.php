@@ -3,29 +3,35 @@
 use App\Http\Controllers\AccountProfileController;
 use App\Http\Controllers\Admin\ActivityManagementController as AdminActivityController;
 use App\Http\Controllers\Admin\ActivityPermitManagementController as AdminPermitController;
+use App\Http\Controllers\Admin\BudgetManagementController as AdminBudgetController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DocumentManagementController as AdminDocumentController;
-use App\Http\Controllers\Admin\FacilityManagementController as AdminFacilityController;
 use App\Http\Controllers\Admin\FundingController as AdminFundingController;
+use App\Http\Controllers\Admin\LandingSlideController as AdminLandingSlideController;
+use App\Http\Controllers\Admin\NewsController as AdminNewsController;
 use App\Http\Controllers\Admin\PeriodController as AdminPeriodController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SubmissionController as AdminSubmissionController;
 use App\Http\Controllers\Admin\UkmManagementController as AdminUkmController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Dosen\ProkerController as DosenProkerController;
 use App\Http\Controllers\Dosen\ReviewController as DosenReviewController;
+use App\Http\Controllers\Dosen\VirtualAccountController as DosenVirtualAccountController;
 use App\Http\Controllers\Mahasiswa\ActivityController as MahasiswaActivityController;
 use App\Http\Controllers\Mahasiswa\ActivityPermitController as MahasiswaPermitController;
 use App\Http\Controllers\Mahasiswa\ApplicantController as MahasiswaApplicantController;
 use App\Http\Controllers\Mahasiswa\DocumentController as MahasiswaDocumentController;
-use App\Http\Controllers\Mahasiswa\FacilityBookingController as MahasiswaFacilityController;
 use App\Http\Controllers\Mahasiswa\FinanceController as MahasiswaFinanceController;
 use App\Http\Controllers\Mahasiswa\FundingController as MahasiswaFundingController;
+use App\Http\Controllers\Mahasiswa\MemberAccountController as MahasiswaMemberAccountController;
+use App\Http\Controllers\Mahasiswa\PartnerController as MahasiswaPartnerController;
 use App\Http\Controllers\Mahasiswa\StructureController as MahasiswaStructureController;
 use App\Http\Controllers\Mahasiswa\UkmController as MahasiswaUkmController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\VirtualAccountQrisController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -39,8 +45,10 @@ Route::get('/ukm/{slug}', [PublicController::class, 'ukmDetail'])->name('ukm.sho
 Route::post('/ukm/{slug}/apply', [PublicController::class, 'applyUkm'])->name('ukm.apply');
 Route::get('/event', [PublicController::class, 'activities'])->name('events.index');
 Route::get('/kegiatan', [PublicController::class, 'activities'])->name('activities.index');
+Route::get('/proker', [PublicController::class, 'prokers'])->name('prokers.index');
+Route::get('/berita', [PublicController::class, 'newsIndex'])->name('news.index');
+Route::get('/berita/{slug}', [PublicController::class, 'newsShow'])->name('news.show');
 Route::get('/sik/verifikasi/{permitNumber?}', [PublicController::class, 'verifyPermit'])->name('sik.verify');
-Route::get('/fasilitas', fn () => redirect()->route('sik.verify'))->name('facilities.index');
 Route::get('/oprec', [PublicController::class, 'oprecIndex'])->name('oprec.index');
 Route::get('/oprec/cek-status', [PublicController::class, 'checkApplicantStatus'])->name('oprec.check-status');
 Route::get('/oprec/{slug}', [PublicController::class, 'oprecDetail'])->name('oprec.show');
@@ -76,6 +84,7 @@ Route::middleware('auth')->group(function () {
 
     // Shared Access to Official UKM Documents (Admin, Dosen, Mahasiswa)
     Route::get('/documents/{document}/download', [MahasiswaDocumentController::class, 'download'])->name('documents.download');
+    Route::get('/virtual-accounts/{virtualAccount}/qris', VirtualAccountQrisController::class)->name('virtual-accounts.qris');
 });
 
 /*
@@ -98,6 +107,12 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::put('/structure/{member}', [MahasiswaStructureController::class, 'update'])->name('structure.update');
         Route::match(['post', 'patch'], '/structure/{member}/toggle-upload-access', [MahasiswaStructureController::class, 'toggleUploadAccess'])->name('structure.toggle-upload');
         Route::delete('/structure/{member}', [MahasiswaStructureController::class, 'destroy'])->name('structure.destroy');
+
+        // Manajemen Akun Login Anggota & Pengurus UKM
+        Route::get('/accounts', [MahasiswaMemberAccountController::class, 'index'])->name('accounts.index');
+        Route::post('/accounts', [MahasiswaMemberAccountController::class, 'store'])->name('accounts.store');
+        Route::put('/accounts/{member}', [MahasiswaMemberAccountController::class, 'update'])->name('accounts.update');
+        Route::delete('/accounts/{member}', [MahasiswaMemberAccountController::class, 'destroy'])->name('accounts.destroy');
 
         // Pendaftar Calon Anggota Baru (Open Recruitment)
         Route::get('/applicants', [MahasiswaApplicantController::class, 'index'])->name('applicants.index');
@@ -136,18 +151,18 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::post('/sik/{permit}/batal', [MahasiswaPermitController::class, 'cancel'])->name('permits.cancel');
         Route::get('/sik/{permit}/cetak', [MahasiswaPermitController::class, 'printSlip'])->name('permits.print');
         Route::get('/sik/{permit}/surat-balasan/cetak', [MahasiswaPermitController::class, 'printOfficialLetter'])->name('permits.letter.print');
+        Route::get('/sik/{permit}/surat-balasan/pdf', [MahasiswaPermitController::class, 'downloadPdf'])->name('permits.letter.pdf');
         Route::get('/sik/{permit}/surat-balasan/docx', [MahasiswaPermitController::class, 'downloadDocx'])->name('permits.letter.docx');
         Route::get('/sik/{permit}/surat-permohonan/cetak', [MahasiswaPermitController::class, 'printRequestLetter'])->name('permits.request.print');
         Route::post('/sik/{permit}/surat-permohonan/update', [MahasiswaPermitController::class, 'updateRequestLetter'])->name('permits.request.update');
 
-        // Manajemen Peminjaman Sarana & Ruangan Kampus
-        Route::get('/facilities', [MahasiswaFacilityController::class, 'index'])->name('facilities.index');
-        Route::get('/facilities/ajukan', [MahasiswaFacilityController::class, 'create'])->name('facilities.create');
-        Route::post('/facilities', [MahasiswaFacilityController::class, 'store'])->name('facilities.store');
-        Route::get('/facilities/{booking}', [MahasiswaFacilityController::class, 'show'])->name('facilities.show');
-        Route::post('/facilities/{booking}/cancel', [MahasiswaFacilityController::class, 'cancel'])->name('facilities.cancel');
+        // Mitra UKM (Kemitraan & Kolaborasi)
+        Route::get('/partners', [MahasiswaPartnerController::class, 'index'])->name('partners.index');
+        Route::post('/partners', [MahasiswaPartnerController::class, 'store'])->name('partners.store');
+        Route::put('/partners/{partner}', [MahasiswaPartnerController::class, 'update'])->name('partners.update');
+        Route::delete('/partners/{partner}', [MahasiswaPartnerController::class, 'destroy'])->name('partners.destroy');
 
-        // Buku Kas & Iuran Internal UKM (Manajemen Keuangan Bendahara)
+        // Buku Bendahara (Khusus) & Iuran Internal UKM
         Route::get('/finance', [MahasiswaFinanceController::class, 'index'])->name('finance.index');
         Route::post('/finance/transactions', [MahasiswaFinanceController::class, 'storeTransaction'])->name('finance.transactions.store');
         Route::delete('/finance/transactions/{transaction}', [MahasiswaFinanceController::class, 'destroyTransaction'])->name('finance.transactions.destroy');
@@ -177,6 +192,19 @@ Route::middleware(['auth', 'role:dosen'])
         Route::get('/funding/{proposal}', [DosenReviewController::class, 'showProposal'])->name('funding.show');
         Route::post('/funding/{proposal}/approve', [DosenReviewController::class, 'approveProposal'])->name('funding.approve');
         Route::post('/funding/{proposal}/reject', [DosenReviewController::class, 'rejectProposal'])->name('funding.reject');
+
+        // Perancangan & Evaluasi Proker serta Moderasi Dokumentasi Foto oleh Pembina
+        Route::get('/prokers', [DosenProkerController::class, 'index'])->name('prokers.index');
+        Route::post('/prokers', [DosenProkerController::class, 'store'])->name('prokers.store');
+        Route::post('/prokers/{activity}/evaluate', [DosenProkerController::class, 'evaluate'])->name('prokers.evaluate');
+        Route::delete('/prokers/{activity}', [DosenProkerController::class, 'destroy'])->name('prokers.destroy');
+        Route::delete('/prokers/{activity}/photos/{photo}', [DosenProkerController::class, 'destroyPhoto'])->name('prokers.photos.destroy');
+
+        // Virtual Account Rektorat dikelola Pembina UKM
+        Route::get('/virtual-accounts', [DosenVirtualAccountController::class, 'index'])->name('virtual-accounts.index');
+        Route::post('/virtual-accounts', [DosenVirtualAccountController::class, 'store'])->name('virtual-accounts.store');
+        Route::post('/virtual-accounts/{virtualAccount}/mark-paid', [DosenVirtualAccountController::class, 'markPaid'])->name('virtual-accounts.mark-paid');
+        Route::delete('/virtual-accounts/{virtualAccount}', [DosenVirtualAccountController::class, 'destroy'])->name('virtual-accounts.destroy');
     });
 
 /*
@@ -189,6 +217,18 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/monitoring-wr3', [AdminDashboardController::class, 'monitoring'])->name('monitoring');
+
+        // Konten Portal Publik: Slide Halaman Utama (Duta Kampus) & Berita UKM
+        Route::get('/slides', [AdminLandingSlideController::class, 'index'])->name('slides.index');
+        Route::post('/slides', [AdminLandingSlideController::class, 'store'])->name('slides.store');
+        Route::put('/slides/{slide}', [AdminLandingSlideController::class, 'update'])->name('slides.update');
+        Route::delete('/slides/{slide}', [AdminLandingSlideController::class, 'destroy'])->name('slides.destroy');
+
+        Route::get('/news', [AdminNewsController::class, 'index'])->name('news.index');
+        Route::post('/news', [AdminNewsController::class, 'store'])->name('news.store');
+        Route::put('/news/{news}', [AdminNewsController::class, 'update'])->name('news.update');
+        Route::delete('/news/{news}', [AdminNewsController::class, 'destroy'])->name('news.destroy');
 
         // Validasi & Publikasi Pengajuan UKM
         Route::get('/submissions', [AdminSubmissionController::class, 'index'])->name('submissions.index');
@@ -233,10 +273,18 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/funding/receipts/{receipt}/verify', [AdminFundingController::class, 'verifyReceipt'])->name('funding.receipts.verify');
         Route::post('/funding/{proposal}/verify-lpj', [AdminFundingController::class, 'verifyLpj'])->name('funding.lpj.verify');
 
+        // Manajemen Plafon Pagu Anggaran Tahunan UKM
+        Route::get('/budgets', [AdminBudgetController::class, 'index'])->name('budgets.index');
+        Route::put('/budgets/{ukm}', [AdminBudgetController::class, 'update'])->name('budgets.update');
+        Route::post('/budgets/batch', [AdminBudgetController::class, 'batchUpdate'])->name('budgets.batch');
+
         // Rekapitulasi & Laporan Eksekutif Kemahasiswaan
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+        Route::post('/reports/ukm/{ukm}/single-report', [AdminReportController::class, 'storeUkmReport'])->name('reports.ukm-report.store');
+        Route::get('/reports/ukm-report/{report}/download', [AdminReportController::class, 'downloadUkmReport'])->name('reports.ukm-report.download');
         Route::get('/reports/print', [AdminReportController::class, 'print'])->name('reports.print');
         Route::get('/reports/realization', [AdminReportController::class, 'realizationRecap'])->name('reports.realization');
+        Route::get('/reports/realization/export', [AdminReportController::class, 'exportRealizationRecap'])->name('reports.realization.export');
         Route::get('/reports/realization/print', [AdminReportController::class, 'printRealizationRecap'])->name('reports.realization.print');
 
         // Monitoring Galeri & Dokumentasi Kegiatan Seluruh UKM
@@ -270,16 +318,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/sik/{permit}/surat-balasan/tarik-draft', [AdminPermitController::class, 'recallToDraft'])->name('permits.letter.recall-draft');
         Route::post('/sik/{permit}/surat-balasan/kirim', [AdminPermitController::class, 'sendLetter'])->name('permits.letter.send');
         Route::get('/sik/{permit}/surat-balasan/cetak', [AdminPermitController::class, 'printOfficialLetter'])->name('permits.letter.print');
+        Route::get('/sik/{permit}/surat-balasan/pdf', [AdminPermitController::class, 'downloadPdf'])->name('permits.letter.pdf');
         Route::match(['get', 'post'], '/sik/{permit}/surat-balasan/docx', [AdminPermitController::class, 'downloadDocx'])->name('permits.letter.docx');
-
-        // Manajemen Sarana, Prasarana & Ruangan Kampus
-        Route::get('/facilities/bookings', [AdminFacilityController::class, 'bookings'])->name('facilities.bookings');
-        Route::post('/facilities/bookings/{booking}/approve', [AdminFacilityController::class, 'approve'])->name('facilities.approve');
-        Route::post('/facilities/bookings/{booking}/reject', [AdminFacilityController::class, 'reject'])->name('facilities.reject');
-        Route::post('/facilities/bookings/{booking}/complete', [AdminFacilityController::class, 'complete'])->name('facilities.complete');
-        Route::get('/facilities', [AdminFacilityController::class, 'index'])->name('facilities.index');
-        Route::post('/facilities', [AdminFacilityController::class, 'storeFacility'])->name('facilities.store');
-        Route::put('/facilities/{facility}', [AdminFacilityController::class, 'updateFacility'])->name('facilities.update');
-        Route::post('/facilities/{facility}/toggle', [AdminFacilityController::class, 'toggleFacilityStatus'])->name('facilities.toggle');
-        Route::delete('/facilities/{facility}', [AdminFacilityController::class, 'destroyFacility'])->name('facilities.destroy');
     });

@@ -22,7 +22,6 @@
                 {{ $typeBadge['label'] }}
             </span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border {{ $statusBadge['bg'] }}">
-                <span class="w-2 h-2 rounded-full {{ $statusBadge['dot'] }}"></span>
                 <span>{{ $statusBadge['label'] }}</span>
             </span>
         </div>
@@ -72,10 +71,22 @@
                 @endif
 
                 @if($permit->isApproved() || $permit->isLetterSent())
-                    <a href="{{ route('admin.permits.print', $permit->id) }}" target="_blank"
+                    <a href="{{ route('admin.permits.letter.docx', $permit->id) }}"
+                       class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-700/20 transition flex items-center gap-1.5"
+                       title="Unduh naskah dalam format Microsoft Word (.docx)">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span>Unduh .docx</span>
+                    </a>
+                    <a href="{{ route('admin.permits.letter.print', ['permit' => $permit->id, 'download' => 'pdf']) }}" target="_blank"
+                       class="px-3.5 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs shadow-md shadow-rose-700/20 transition flex items-center gap-1.5"
+                       title="Unduh berkas PDF resmi secara langsung">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Unduh PDF</span>
+                    </a>
+                    <a href="{{ route('admin.permits.letter.print', $permit->id) }}" target="_blank"
                        class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md shadow-emerald-700/20 transition flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                        <span>Cetak Surat Izin (Format Resmi)</span>
+                        <span>Cetak Surat Dinas</span>
                     </a>
                 @endif
             </div>
@@ -116,10 +127,8 @@
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Tipe Kegiatan</span>
                 <p class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                     @if($permit->isExternal())
-                        <span class="w-2 h-2 rounded-full bg-purple-500"></span>
                         <span>Eksternal Kampus (Mitra/Delegasi)</span>
                     @else
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         <span>Internal Kampus (Lingkungan Unsil)</span>
                     @endif
                 </p>
@@ -178,12 +187,10 @@
                             <span class="text-[11px] font-extrabold uppercase tracking-wider {{ $permit->isLetterSent() ? 'text-emerald-800' : 'text-indigo-800' }}">Surat Balasan Resmi Universitas Siliwangi</span>
                             @if($permit->isLetterSent())
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                                     Resmi Diterbitkan &amp; Terkirim
                                 </span>
                             @else
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                     Belum Diterbitkan (Perlu Dibuat)
                                 </span>
                             @endif
@@ -198,11 +205,23 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                         <span>{{ $permit->isLetterSent() ? 'Edit Data Surat' : 'Buka Live Editor &amp; Terbitkan' }}</span>
                     </a>
-                    @if($permit->isLetterSent())
+                    @if($permit->isLetterSent() || $permit->isApproved())
+                        <a href="{{ route('admin.permits.letter.docx', $permit->id) }}"
+                           class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-700/20 transition flex items-center gap-2"
+                           title="Unduh naskah dalam format Microsoft Word (.docx)">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span>Unduh .docx</span>
+                        </a>
+                        <a href="{{ route('admin.permits.letter.print', ['permit' => $permit->id, 'download' => 'pdf']) }}" target="_blank"
+                           class="px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs shadow-md shadow-rose-700/20 transition flex items-center gap-2"
+                           title="Unduh berkas PDF resmi secara langsung">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <span>Unduh PDF</span>
+                        </a>
                         <a href="{{ route('admin.permits.letter.print', $permit->id) }}" target="_blank"
                            class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md shadow-emerald-700/20 transition flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                            <span>Cetak Format Surat Dinas</span>
+                            <span>Pratinjau / Cetak</span>
                         </a>
                     @endif
                 </div>

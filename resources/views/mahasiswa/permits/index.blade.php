@@ -26,6 +26,12 @@
             </div>
 
             <div class="flex flex-row items-center gap-2 sm:gap-3 shrink-0">
+                <a href="{{ route('sik.verify') }}"
+                   class="px-3.5 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 whitespace-nowrap"
+                   title="Buka portal verifikasi keabsahan nomor surat SIK resmi">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <span>Verifikasi SIK</span>
+                </a>
                 <a href="{{ route('mahasiswa.permits.create', ['type' => 'internal']) }}"
                    class="px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm shadow-teal-600/20 transition inline-flex items-center gap-2 whitespace-nowrap">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
@@ -231,7 +237,6 @@
                                 <td class="py-4 px-4 whitespace-nowrap">
                                     <div class="space-y-1">
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap {{ $statusBadge['bg'] }}">
-                                            <span class="w-1.5 h-1.5 rounded-full {{ $statusBadge['dot'] }}"></span>
                                             <span>{{ $statusBadge['label'] }}</span>
                                         </span>
                                         @if($permit->permit_number)

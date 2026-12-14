@@ -184,6 +184,86 @@ class SikDocxExportTest extends TestCase
         );
     }
 
+    public function test_admin_can_access_pdf_download_route(): void
+    {
+        $permit = ActivityPermit::create([
+            'ukm_id' => $this->ukm->id,
+            'user_id' => $this->student->id,
+            'type' => ActivityPermit::TYPE_INTERNAL,
+            'title' => 'Kejuaraan Wilayah Taekwondo',
+            'location' => 'GOR Sukapura',
+            'start_date' => '2026-11-15',
+            'end_date' => '2026-11-16',
+            'start_time' => '08:00',
+            'end_time' => '17:00',
+            'participant_count' => 100,
+            'person_in_charge_name' => 'Ahmad',
+            'person_in_charge_phone' => '081234567890',
+            'status' => ActivityPermit::STATUS_APPROVED,
+            'letter_number' => '0150/UN58/KM.01.00/2026',
+            'letter_date' => '2026-11-10',
+            'letter_status' => ActivityPermit::LETTER_STATUS_SENT,
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.permits.letter.pdf', $permit->id));
+
+        $response->assertStatus(200)
+            ->assertSee('html2pdf.bundle.min.js')
+            ->assertSee('downloadPdf()');
+    }
+
+    public function test_student_can_access_pdf_download_route_once_letter_is_sent(): void
+    {
+        $permit = ActivityPermit::create([
+            'ukm_id' => $this->ukm->id,
+            'user_id' => $this->student->id,
+            'type' => ActivityPermit::TYPE_INTERNAL,
+            'title' => 'Kejuaraan Wilayah Taekwondo',
+            'location' => 'GOR Sukapura',
+            'start_date' => '2026-11-15',
+            'end_date' => '2026-11-16',
+            'start_time' => '08:00',
+            'end_time' => '17:00',
+            'participant_count' => 100,
+            'person_in_charge_name' => 'Ahmad',
+            'person_in_charge_phone' => '081234567890',
+            'status' => ActivityPermit::STATUS_APPROVED,
+            'letter_number' => '0150/UN58/KM.01.00/2026',
+            'letter_date' => '2026-11-10',
+            'letter_status' => ActivityPermit::LETTER_STATUS_SENT,
+        ]);
+
+        $response = $this->actingAs($this->student)->get(route('mahasiswa.permits.letter.pdf', $permit->id));
+
+        $response->assertStatus(200)
+            ->assertSee('html2pdf.bundle.min.js')
+            ->assertSee('downloadPdf()');
+    }
+
+    public function test_student_cannot_access_pdf_download_route_before_letter_is_sent(): void
+    {
+        $permit = ActivityPermit::create([
+            'ukm_id' => $this->ukm->id,
+            'user_id' => $this->student->id,
+            'type' => ActivityPermit::TYPE_INTERNAL,
+            'title' => 'Kejuaraan Wilayah Taekwondo',
+            'location' => 'GOR Sukapura',
+            'start_date' => '2026-11-15',
+            'end_date' => '2026-11-16',
+            'start_time' => '08:00',
+            'end_time' => '17:00',
+            'participant_count' => 100,
+            'person_in_charge_name' => 'Ahmad',
+            'person_in_charge_phone' => '081234567890',
+            'status' => ActivityPermit::STATUS_PENDING,
+            'letter_status' => ActivityPermit::LETTER_STATUS_DRAFT,
+        ]);
+
+        $response = $this->actingAs($this->student)->get(route('mahasiswa.permits.letter.pdf', $permit->id));
+
+        $response->assertRedirect(route('mahasiswa.permits.show', $permit->id));
+    }
+
     public function test_generated_docx_preserves_kop_footer_and_formatting(): void
     {
         $service = new SikDocxService;

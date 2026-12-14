@@ -6,10 +6,10 @@ use App\Models\Activity;
 use App\Models\ActivityPhoto;
 use App\Models\ApprovalLog;
 use App\Models\Category;
-use App\Models\Facility;
-use App\Models\FacilityBooking;
 use App\Models\FundingProposal;
 use App\Models\FundingReceipt;
+use App\Models\LandingSlide;
+use App\Models\News;
 use App\Models\OrganizationMember;
 use App\Models\Period;
 use App\Models\Ukm;
@@ -17,6 +17,9 @@ use App\Models\UkmApplicant;
 use App\Models\UkmDocument;
 use App\Models\UkmFinancialTransaction;
 use App\Models\UkmMemberDue;
+use App\Models\UkmPartner;
+use App\Models\UkmPeriodReport;
+use App\Models\UkmVirtualAccount;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -801,9 +804,44 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
-        // Seed each UKM, with hierarchical structure and activities
+        // Seed each UKM with 1 dedicated Pengurus UKM (leader) and 1 dedicated Dosen Pembimbing (1-to-1)
         foreach ($ukmList as $idx => $ukmData) {
-            $ukmData['slug'] = Str::slug($ukmData['name']);
+            $slug = Str::slug($ukmData['name']);
+            $ukmData['slug'] = $slug;
+
+            // Preserve primary demo accounts on distinct single UKMs; create 1 unique account per remaining UKM
+            $leaderUser = match ($idx) {
+                0 => $mhs1,
+                1 => $mhs3,
+                2 => $mhs4,
+                3 => $mhs2,
+                default => User::create([
+                    'name' => 'Ketua '.$ukmData['name'],
+                    'email' => 'ketua.'.$slug.'@ukm.ac.id',
+                    'password' => Hash::make('password'),
+                    'role' => User::ROLE_MAHASISWA,
+                    'nip_nim' => '230102'.str_pad((string) ($idx + 1), 3, '0', STR_PAD_LEFT),
+                    'phone' => '0857'.str_pad((string) (10000000 + $idx), 8, '0', STR_PAD_LEFT),
+                    'department' => 'Pengurus Resmi '.$ukmData['name'],
+                ]),
+            };
+
+            $advisorUser = match ($idx) {
+                0 => $dosen1,
+                2 => $dosen2,
+                default => User::create([
+                    'name' => 'Pembina '.$ukmData['name'],
+                    'email' => 'pembina.'.$slug.'@ukm.ac.id',
+                    'password' => Hash::make('password'),
+                    'role' => User::ROLE_DOSEN,
+                    'nip_nim' => '198001'.str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT).'2010121'.str_pad((string) ($idx + 1), 3, '0', STR_PAD_LEFT),
+                    'phone' => '0813'.str_pad((string) (20000000 + $idx), 8, '0', STR_PAD_LEFT),
+                    'department' => 'Dosen Pembimbing '.$ukmData['name'],
+                ]),
+            };
+
+            $ukmData['leader_id'] = $leaderUser->id;
+            $ukmData['advisor_id'] = $advisorUser->id;
             $ukmData['history'] = 'Didirikan oleh sekelompok mahasiswa Universitas Siliwangi yang berdedikasi tinggi, UKM ini telah bertumbuh pesat dan konsisten menorehkan prestasi membanggakan bagi almamater di tingkat wilayah, nasional, hingga internasional.';
 
             if ($ukmData['status'] === Ukm::STATUS_PUBLISHED) {
@@ -1026,11 +1064,9 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
 
-            // Sync advisors into pivot for Multi-Pembina support
+            // Sync assigned advisor into pivot (strictly 1 UKM per seeded Pembina)
             if ($createdUkm->advisor_id) {
-                $createdUkm->advisors()->syncWithoutDetaching([$createdUkm->advisor_id]);
-                $secondaryAdvisorId = ($createdUkm->advisor_id === $dosen1->id) ? $dosen2->id : $dosen1->id;
-                $createdUkm->advisors()->syncWithoutDetaching([$secondaryAdvisorId]);
+                $createdUkm->advisors()->sync([$createdUkm->advisor_id]);
             }
 
             // Seed sample legal documents for all UKMs
@@ -1098,7 +1134,7 @@ class DatabaseSeeder extends Seeder
 
                 ApprovalLog::create([
                     'ukm_id' => $createdUkm->id,
-                    'user_id' => $createdUkm->advisor_id,
+                    'user_id' => $createdUkm->advisor_id ?? $admin->id,
                     'from_status' => Ukm::STATUS_SUBMITTED_TO_LECTURER,
                     'to_status' => Ukm::STATUS_APPROVED_BY_LECTURER,
                     'action' => 'lecturer_approve',
@@ -1118,7 +1154,7 @@ class DatabaseSeeder extends Seeder
 
                 ApprovalLog::create([
                     'ukm_id' => $createdUkm->id,
-                    'user_id' => $createdUkm->advisor_id,
+                    'user_id' => $createdUkm->advisor_id ?? $admin->id,
                     'from_status' => Ukm::STATUS_SUBMITTED_TO_LECTURER,
                     'to_status' => Ukm::STATUS_APPROVED_BY_LECTURER,
                     'action' => 'lecturer_approve',
@@ -1138,134 +1174,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 7. Seed Campus Facilities (Rooms & Equipment)
-        $mandala = Facility::create([
-            'name' => 'Gedung Mandala (Auditorium Utama)',
-            'slug' => 'gedung-mandala-auditorium-utama',
-            'type' => Facility::TYPE_ROOM,
-            'category' => 'Aula & Auditorium',
-            'location' => 'Kampus 1 Mugarsari',
-            'capacity' => 1000,
-            'description' => 'Auditorium utama Universitas Siliwangi dengan panggung megah, sound system terintegrasi, ruang transit VIP, dan kapasitas hingga 1.000 kursi.',
-            'image' => 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80',
-            'is_active' => true,
-            'terms' => 'Wajib melampirkan surat permohonan resmi H-7 sebelum kegiatan. Wajib menjaga kebersihan dan dilarang merokok di dalam gedung.',
-        ]);
-
-        $pkm = Facility::create([
-            'name' => 'Gedung PKM Lt. 2 (Pusat Kegiatan Mahasiswa)',
-            'slug' => 'gedung-pkm-lt-2',
-            'type' => Facility::TYPE_ROOM,
-            'category' => 'Aula & Auditorium',
-            'location' => 'Gedung PKM Lt. 2',
-            'capacity' => 200,
-            'description' => 'Aula serbaguna organisasi kemahasiswaan. Cocok untuk seminar mini, latihan kesenian, workshop, dan rapat akbar UKM.',
-            'image' => 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=80',
-            'is_active' => true,
-            'terms' => 'Penggunaan maksimal hingga pukul 22:00 WIB. Kunci ruangan diambil di pos satpam PKM dengan meninggalkan KTM.',
-        ]);
-
-        $ruangRapat = Facility::create([
-            'name' => 'Ruang Rapat Senat Gedung Rektorat Lt. 2',
-            'slug' => 'ruang-rapat-senat-rektorat-lt-2',
-            'type' => Facility::TYPE_ROOM,
-            'category' => 'Ruang Rapat',
-            'location' => 'Gedung Rektorat Lt. 2',
-            'capacity' => 60,
-            'description' => 'Ruang rapat representatif dengan meja bundar, AC central, mikrofon per meja rapat, dan proyektor presentasi.',
-            'image' => 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
-            'is_active' => true,
-            'terms' => 'Khusus untuk agenda resmi audiensi, pelantikan pengurus, atau rapat koordinasi bersama pimpinan kampus.',
-        ]);
-
-        $lapangan = Facility::create([
-            'name' => 'Lapangan Olahraga Terbuka (Basket & Futsal)',
-            'slug' => 'lapangan-olahraga-terbuka',
-            'type' => Facility::TYPE_ROOM,
-            'category' => 'Lapangan Olahraga',
-            'location' => 'Kompleks Olahraga Kampus 1',
-            'capacity' => 400,
-            'description' => 'Lapangan outdoor dengan lantai sintetis berkualitas dan penerangan malam hari untuk turnamen atau latihan rutin.',
-            'image' => 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80',
-            'is_active' => true,
-            'terms' => 'Penggunaan malam hari harap konfirmasi teknisi kelistrikan. Wajib menjaga ketertiban umum.',
-        ]);
-
-        $sound = Facility::create([
-            'name' => 'Sound System Portable 1000W + 2 Wireless Mic',
-            'slug' => 'sound-system-portable-1000w',
-            'type' => Facility::TYPE_EQUIPMENT,
-            'category' => 'Audio Visual & Multimedia',
-            'location' => 'Gudang Logistik Kemahasiswaan',
-            'capacity' => null,
-            'description' => 'Paket sound system aktif portabel lengkap dengan 2 unit wireless microphone, stand speaker, kabel jack, dan bluetooth receiver.',
-            'image' => 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=800&q=80',
-            'is_active' => true,
-            'terms' => 'Wajib diperiksa bersama petugas saat pengambilan dan pengembalian. Kerusakan menjadi tanggung jawab peminjam.',
-        ]);
-
-        $proyektor = Facility::create([
-            'name' => 'Proyektor Epson HD 4000 Lumens + Portable Screen',
-            'slug' => 'proyektor-epson-hd-4000-lumens',
-            'type' => Facility::TYPE_EQUIPMENT,
-            'category' => 'Audio Visual & Multimedia',
-            'location' => 'Biro Sarana & Prasarana',
-            'capacity' => null,
-            'description' => 'Proyektor tingkat kecerahan tinggi cocok untuk ruangan besar atau outdoor, dilengkapi layar proyektor lipat 100 inci dan kabel HDMI 15m.',
-            'image' => 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=800&q=80',
-            'is_active' => true,
-            'terms' => 'Pengembalian maksimal 1x24 jam setelah acara berakhir.',
-        ]);
-
-        $tenda = Facility::create([
-            'name' => 'Tenda Kerucut 3x3 Meter (Set 4 Unit)',
-            'slug' => 'tenda-kerucut-3x3-meter',
-            'type' => Facility::TYPE_EQUIPMENT,
-            'category' => 'Perlengkapan Lapangan',
-            'location' => 'Gudang Logistik Kemahasiswaan',
-            'capacity' => null,
-            'description' => 'Tenda kerucut putih tahan hujan dan panas untuk stand bazar UKM, posko pendaftaran, atau kepanitiaan outdoor.',
-            'image' => 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80',
-            'is_active' => true,
-            'terms' => 'Pemasangan dan pembongkaran mandiri oleh panitia. Wajib dikeringkan sebelum dilipat.',
-        ]);
-
-        // Sample approved booking for Mandala (demonstrating conflict & calendar view)
-        $firstUkm = Ukm::first();
-        $leaderUser = $firstUkm?->leader ?? User::where('role', User::ROLE_MAHASISWA)->first();
-
-        if ($firstUkm && $leaderUser) {
-            FacilityBooking::create([
-                'facility_id' => $mandala->id,
-                'ukm_id' => $firstUkm->id,
-                'user_id' => $leaderUser->id,
-                'booking_code' => 'BK-'.now()->format('Ymd').'-SAMPLE',
-                'purpose' => 'Seminar Akbar & Pelantikan Anggota Baru',
-                'start_time' => now()->addDays(3)->setTime(8, 0),
-                'end_time' => now()->addDays(3)->setTime(16, 0),
-                'status' => FacilityBooking::STATUS_APPROVED,
-                'borrower_name' => $leaderUser->name,
-                'borrower_phone' => $leaderUser->phone ?? '081234567890',
-                'admin_notes' => 'Disetujui. Harap berkoordinasi dengan petugas sound system Gedung Mandala.',
-                'approved_by' => $admin->id,
-                'approved_at' => now()->subDay(),
-            ]);
-
-            FacilityBooking::create([
-                'facility_id' => $pkm->id,
-                'ukm_id' => $firstUkm->id,
-                'user_id' => $leaderUser->id,
-                'booking_code' => 'BK-'.now()->format('Ymd').'-PEND1',
-                'purpose' => 'Latihan Rutin Gabungan Divisi',
-                'start_time' => now()->addDays(5)->setTime(13, 0),
-                'end_time' => now()->addDays(5)->setTime(18, 0),
-                'status' => FacilityBooking::STATUS_PENDING,
-                'borrower_name' => $leaderUser->name,
-                'borrower_phone' => $leaderUser->phone ?? '081234567890',
-            ]);
-        }
-
-        // 8. Seed Open Recruitment States and Sample Applicants
+        // 7. Seed Open Recruitment States and Sample Applicants
         $recruitingUkms = Ukm::take(5)->get();
         foreach ($recruitingUkms as $rUkm) {
             $rUkm->update([
@@ -1435,6 +1344,64 @@ class DatabaseSeeder extends Seeder
                     ]);
                 }
             }
+
+            // 10. Seed Landing Slides (Duta Kampus), News, Partners, Virtual Account & 1-File Period Report
+            LandingSlide::create([
+                'badge' => 'DUTA KAMPUS UNIVERSITAS SILIWANGI',
+                'title' => 'Pemilihan & Kiprah Duta Kampus Siliwangi',
+                'subtitle' => 'Representasi mahasiswa berprestasi, inovatif, dan inspiratif penggerak kegiatan UKM kampus.',
+                'image_path' => 'images/duta-kampus.png',
+                'cta_label' => 'Jelajahi Proker UKM',
+                'cta_url' => '/proker',
+                'sort_order' => 1,
+                'is_active' => true,
+            ]);
+
+            News::create([
+                'title' => 'Delegasi UKM Siliwangi Raih Medali Emas Kejuaraan Mahasiswa Nasional',
+                'slug' => 'delegasi-ukm-siliwangi-raih-medali-emas',
+                'category' => 'Prestasi Mahasiswa',
+                'excerpt' => 'Kontingen UKM berhasil membawa pulang medali emas dan penghargaan kategori inovasi sosial.',
+                'content' => 'Prestasi membanggakan kembali ditorehkan oleh mahasiswa Universitas Siliwangi melalui program kerja pembinaan intensif bersama Dosen Pembina UKM.',
+                'ukm_id' => $sampleUkm->id,
+                'author_id' => $admin->id,
+                'is_published' => true,
+                'published_at' => now()->subDays(2),
+            ]);
+
+            UkmPartner::create([
+                'ukm_id' => $sampleUkm->id,
+                'name' => 'Bank Syariah Indonesia Regional Priangan',
+                'partner_type' => 'sponsor',
+                'cooperation_field' => 'Sponsorship Event & Literasi Keuangan Mahasiswa',
+                'description' => 'Dukungan pembinaan event kompetisi dan workshop kepemimpinan.',
+                'start_date' => now()->subMonths(2)->toDateString(),
+                'is_active' => true,
+            ]);
+
+            UkmVirtualAccount::create([
+                'ukm_id' => $sampleUkm->id,
+                'period_id' => $activePeriod?->id,
+                'created_by' => $dosen1->id,
+                'va_number' => UkmVirtualAccount::generateVaNumber($sampleUkm),
+                'bank_name' => 'Bank BSI Rektorat',
+                'account_name' => 'Rektorat Universitas Siliwangi',
+                'purpose' => 'Setoran IGU Sponsorship & Registrasi Turnamen',
+                'target_amount' => 3000000,
+                'paid_amount' => 1500000,
+                'status' => UkmVirtualAccount::STATUS_PAID,
+                'paid_at' => now()->subDay(),
+            ]);
+
+            UkmPeriodReport::create([
+                'ukm_id' => $sampleUkm->id,
+                'period_id' => $activePeriod?->id,
+                'uploaded_by' => $bendahara->id,
+                'report_title' => 'Laporan Konsolidasi Akhir '.$sampleUkm->name,
+                'presentation_percent' => 88,
+                'igu_amount' => 1500000,
+                'notes' => 'Realisasi presentasi capaian proker periode berjalan.',
+            ]);
         }
     }
 }

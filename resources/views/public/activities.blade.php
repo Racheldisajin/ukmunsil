@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Event & Agenda Mahasiswa - Universitas Siliwangi')
+@section('title', 'Event Hits & Trend Mahasiswa - Universitas Siliwangi')
 
 @section('content')
 <div class="bg-gradient-to-r from-[#022815] via-[#033c20] to-[#022815] text-white py-10 sm:py-14 border-b border-emerald-900/40 relative overflow-hidden">
@@ -10,12 +10,11 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="max-w-2xl">
             <span class="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-400/20 inline-flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                Portal Event Mahasiswa
+                Event Hits &amp; Trend Kampus
             </span>
-            <h1 class="text-2xl sm:text-4xl font-black mt-3 text-white tracking-tight">Event & Kegiatan Kampus</h1>
+            <h1 class="text-2xl sm:text-4xl font-black mt-3 text-white tracking-tight">Event Hits &amp; Agenda Trend UKM</h1>
             <p class="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed">
-                Jelajahi seluruh agenda resmi UKM Universitas Siliwangi. Temukan workshop, kompetisi, konser, serta seminar dalam 2 kategori: <strong>Gratis</strong> dan <strong>Berbayar (HTM bayar di tempat)</strong>.
+                Temukan event hits &amp; trending bulanan dari seluruh UKM Universitas Siliwangi. Untuk daftar rancangan program kerja rutin/lomba tiap UKM, kunjungi halaman <a href="{{ route('prokers.index') }}" class="underline font-bold text-amber-300">Proker UKM</a>.
             </p>
         </div>
     </div>
@@ -111,10 +110,32 @@
                 </div>
             </form>
 
-            <div class="text-xs font-semibold text-slate-600 flex items-center justify-between sm:justify-start gap-2 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/80">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                    <span>Ditemukan <strong>{{ $activities->total() }}</strong> agenda</span>
+            <div class="flex flex-wrap items-center gap-2">
+                @php
+                    $monthNames = [
+                        'all' => 'Semua Bulan', 1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+                    ];
+                    $activeMonth = $selectedMonth ?? 'all';
+                @endphp
+                <form action="{{ route('events.index') }}" method="GET" class="flex items-center gap-1.5">
+                    @if($pricing !== 'all')
+                        <input type="hidden" name="pricing" value="{{ $pricing }}">
+                    @endif
+                    @if(request('q'))
+                        <input type="hidden" name="q" value="{{ request('q') }}">
+                    @endif
+                    <select name="month" onchange="this.form.submit()" aria-label="Filter bulan event"
+                            class="text-xs font-bold py-2 px-3 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        @foreach($monthNames as $mVal => $mLabel)
+                            <option value="{{ $mVal }}" {{ (string) $activeMonth === (string) $mVal ? 'selected' : '' }}>{{ $mLabel }}</option>
+                        @endforeach
+                    </select>
+                </form>
+
+                <div class="text-xs font-semibold text-slate-600 flex items-center justify-between sm:justify-start gap-2 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/80">
+                    <span>Ditemukan <strong>{{ $activities->total() }}</strong> event hits</span>
                 </div>
             </div>
         </div>
@@ -149,27 +170,6 @@
                 <div class="h-52 max-h-52 shrink-0 relative overflow-hidden bg-slate-900" style="height: 13rem;">
                     <img src="{{ $act->image_url }}" alt="{{ $act->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
 
-                    <!-- Gradient Overlay on top for badge contrast -->
-                    <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-slate-950/70 via-slate-950/20 to-transparent pointer-events-none"></div>
-
-                    <!-- Category Price Badge (Top Left) -->
-                    <div class="absolute top-3.5 left-3.5 flex flex-col gap-1 items-start">
-                        @if($act->isPaid())
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black bg-amber-400 text-slate-950 shadow-md border border-amber-300">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
-                                <span>HTM {{ $act->formatted_price }}</span>
-                            </span>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-950/80 backdrop-blur-md text-amber-300 border border-amber-400/30">
-                                Bayar di Tempat (OTS)
-                            </span>
-                        @else
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black bg-emerald-600 text-white shadow-md border border-emerald-400/30">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
-                                <span>GRATIS</span>
-                            </span>
-                        @endif
-                    </div>
-
                     <!-- Status Badge (Top Right) -->
                     <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-xl text-[11px] font-bold {{ $act->status_badge['bg'] }} {{ $act->status_badge['text'] }} shadow-xs border border-white/20">
                         {{ $act->status_badge['label'] }}
@@ -203,7 +203,6 @@
                         @php $catBadge = $act->category_badge; @endphp
                         <div class="mt-1.5 flex items-center gap-1.5">
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $catBadge['bg'] }} {{ $catBadge['text'] }} {{ $catBadge['border'] }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $catBadge['dot'] }}"></span>
                                 <span>{{ $catBadge['label'] }}</span>
                             </span>
                         </div>

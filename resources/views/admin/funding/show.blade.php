@@ -159,6 +159,81 @@
                         </p>
                     </div>
                 </div>
+
+                <!-- Plafon Pagu Anggaran UKM Context -->
+                @if(isset($budgetSummary))
+                    <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Plafon Pagu Anggaran (Periode {{ $budgetSummary['period']?->name ?? 'Aktif' }})</h3>
+                            </div>
+                            @if(auth()->user()->isAdmin())
+                                <a href="{{ route('admin.budgets.index', ['period_id' => $budgetSummary['period']?->id]) }}" class="text-[10px] font-bold text-emerald-700 hover:text-emerald-900 underline">
+                                    Kelola Pagu &rarr;
+                                </a>
+                            @endif
+                        </div>
+
+                        @if($budgetSummary['allocated'] <= 0)
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-start gap-2">
+                                <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <div>
+                                    <span class="font-bold text-slate-800">Plafon Belum Ditetapkan</span>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">UKM ini belum memiliki batas plafon anggaran tahunan untuk periode ini. Admin / Bagian Keuangan dapat mengatur plafon di menu Pagu Anggaran.</p>
+                                </div>
+                            </div>
+                        @else
+                            <div class="p-3.5 rounded-xl {{ $budgetSummary['is_overbudget'] ? 'bg-rose-50 border border-rose-200' : 'bg-slate-50 border border-slate-200' }}">
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                                    <div class="p-2 rounded-lg bg-white border border-slate-200/80 shadow-2xs">
+                                        <span class="text-[10px] font-bold text-slate-500 uppercase block">Total Pagu</span>
+                                        <span class="text-xs font-black text-slate-900 mt-0.5 block">Rp {{ number_format($budgetSummary['allocated'], 0, ',', '.') }}</span>
+                                    </div>
+                                    <div class="p-2 rounded-lg bg-white border border-slate-200/80 shadow-2xs">
+                                        <span class="text-[10px] font-bold text-slate-500 uppercase block">Realisasi Lain</span>
+                                        <span class="text-xs font-black text-slate-900 mt-0.5 block">Rp {{ number_format($budgetSummary['used_previous'], 0, ',', '.') }}</span>
+                                    </div>
+                                    <div class="p-2 rounded-lg bg-white border border-slate-200/80 shadow-2xs">
+                                        <span class="text-[10px] font-bold text-slate-500 uppercase block">{{ $budgetSummary['is_already_approved'] ? 'Usulan Disahkan' : 'Usulan Ini' }}</span>
+                                        <span class="text-xs font-black text-emerald-800 mt-0.5 block">Rp {{ number_format($budgetSummary['current_cost'], 0, ',', '.') }}</span>
+                                    </div>
+                                    <div class="p-2 rounded-lg {{ $budgetSummary['is_overbudget'] ? 'bg-rose-100 border border-rose-300' : 'bg-white border border-slate-200/80' }} shadow-2xs">
+                                        <span class="text-[10px] font-bold {{ $budgetSummary['is_overbudget'] ? 'text-rose-700' : 'text-slate-500' }} uppercase block">
+                                            {{ $budgetSummary['is_overbudget'] ? 'Defisit / Lewat' : 'Sisa Pagu' }}
+                                        </span>
+                                        <span class="text-xs font-black {{ $budgetSummary['is_overbudget'] ? 'text-rose-700' : 'text-slate-900' }} mt-0.5 block">
+                                            @if($budgetSummary['is_overbudget'])
+                                                +Rp {{ number_format($budgetSummary['overbudget_amount'], 0, ',', '.') }}
+                                            @else
+                                                Rp {{ number_format($budgetSummary['projected_remaining'], 0, ',', '.') }}
+                                            @endif
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Progress Bar -->
+                                <div class="mt-3">
+                                    <div class="flex items-center justify-between text-[11px] mb-1">
+                                        <span class="font-bold {{ $budgetSummary['is_overbudget'] ? 'text-rose-700' : 'text-slate-700' }}">
+                                            @if($budgetSummary['is_overbudget'])
+                                                &bull; Peringatan Overbudget: Usulan ini melampaui plafon tahunan UKM!
+                                            @else
+                                                &bull; Proyeksi Realisasi Pagu: {{ $budgetSummary['usage_percentage'] }}%
+                                            @endif
+                                        </span>
+                                        <span class="font-extrabold {{ $budgetSummary['is_overbudget'] ? 'text-rose-700' : 'text-slate-900' }}">
+                                            {{ $budgetSummary['usage_percentage'] }}%
+                                        </span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                                        <div class="h-2 rounded-full transition-all duration-500 {{ $budgetSummary['is_overbudget'] ? 'bg-rose-500' : ($budgetSummary['usage_percentage'] > 85 ? 'bg-amber-500' : 'bg-emerald-600') }}"
+                                             style="width: {{ min(100, $budgetSummary['usage_percentage']) }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                @endif
             </div>
 
             <!-- Card 2: Rincian Kegiatan & Berkas Lampiran -->
@@ -317,7 +392,7 @@
                                         </div>
                                         <div>
                                             <label class="block text-xs font-bold text-slate-700 mb-1">Total Realisasi Belanja (Rp) <span class="text-rose-500">*</span></label>
-                                            <input type="number" name="realized_amount" min="0" required
+                                            <input type="text" inputmode="numeric" data-nominal-input name="realized_amount" required placeholder="Contoh: 4.500.000"
                                                    value="{{ old('realized_amount', $proposal->realized_amount ?? $proposal->total_receipts_amount) }}"
                                                    class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600">
                                         </div>
@@ -590,6 +665,15 @@
                     </div>
 
                     @if(auth()->user()->canApproveKatim())
+                        @if(isset($budgetSummary) && $budgetSummary['is_overbudget'])
+                            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 mb-2 flex items-start gap-2">
+                                <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                <div>
+                                    <span class="font-bold">Peringatan Kuota Anggaran:</span>
+                                    <p class="text-[11px] mt-0.5">Usulan ini diproyeksikan melebihi plafon pagu tahunan UKM sebesar <strong>Rp {{ number_format($budgetSummary['overbudget_amount'], 0, ',', '.') }}</strong>. Katim disarankan merasionalisasi nominal persetujuan agar tidak melampaui pagu.</p>
+                                </div>
+                            </div>
+                        @endif
                         <!-- Form Persetujuan Katim Kemahasiswaan -->
                         <form method="POST" action="{{ route('admin.funding.katim.approve', $proposal) }}" class="space-y-3 pt-1">
                             @csrf
@@ -599,9 +683,9 @@
                                 </label>
                                 <div class="relative">
                                     <span class="absolute left-3 top-2.5 text-xs font-bold text-slate-500">Rp</span>
-                                    <input type="number" name="amount_approved"
+                                    <input type="text" inputmode="numeric" data-nominal-input name="amount_approved"
                                            value="{{ old('amount_approved', $proposal->amount_approved ?? $proposal->amount_requested) }}"
-                                           min="10000" max="500000000" required
+                                           required placeholder="Contoh: 5.000.000"
                                            class="w-full pl-9 pr-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:outline-hidden focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600">
                                 </div>
                                 <p class="text-[10px] text-slate-500 mt-1">Katim dapat menetapkan nominal sesuai pengajuan (100%), rasionalisasi lebih kecil, atau disesuaikan lebih besar.</p>
@@ -679,6 +763,15 @@
                     </div>
 
                     @if(auth()->user()->canApproveWr3())
+                        @if(isset($budgetSummary) && $budgetSummary['is_overbudget'])
+                            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 mb-2 flex items-start gap-2">
+                                <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                <div>
+                                    <span class="font-bold">Peringatan Disposisi WR 3:</span>
+                                    <p class="text-[11px] mt-0.5">Nominal yang diajukan melebihi alokasi pagu tahunan UKM sebesar <strong>Rp {{ number_format($budgetSummary['overbudget_amount'], 0, ',', '.') }}</strong>. Pengesahan akan menyebabkan status overbudget pada UKM ini.</p>
+                                </div>
+                            </div>
+                        @endif
                         <!-- Form Pengesahan WR 3 -->
                         <form method="POST" action="{{ route('admin.funding.wr3.approve', $proposal) }}" class="space-y-3 pt-2">
                             @csrf

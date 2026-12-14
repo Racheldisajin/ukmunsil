@@ -20,7 +20,6 @@
     <!-- Header Card -->
     <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-3">
         <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Biro Kemahasiswaan Universitas Siliwangi</span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">

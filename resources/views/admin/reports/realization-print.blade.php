@@ -120,12 +120,7 @@
                         $real = $prop->effective_realized_amount;
                         $diff = $prop->difference_amount;
                         $serapan = $appr > 0 ? round(($real / $appr) * 100) : 0;
-                        $catName = match($prop->activity?->category) {
-                            'lomba' => 'Lomba',
-                            'pelatihan' => 'Pelatihan',
-                            'pelaksanaan_lomba' => 'Penyelenggara',
-                            default => 'Lainnya',
-                        };
+                        $catName = \App\Models\Activity::CATEGORY_OPTIONS[$prop->activity?->category] ?? 'Kegiatan Umum';
                     @endphp
                     <tr>
                         <td class="center">{{ $idx + 1 }}</td>

@@ -42,4 +42,13 @@ return [
         'sender' => env('WHATSAPP_SENDER_NUMBER'),
     ],
 
+    'rectorate_va' => [
+        'enabled' => env('RECTORATE_VA_ENABLED', false),
+        'driver' => env('RECTORATE_VA_DRIVER', 'internal'),
+        'gateway_url' => env('RECTORATE_VA_GATEWAY_URL'),
+        'api_key' => env('RECTORATE_VA_API_KEY'),
+        'webhook_secret' => env('RECTORATE_VA_WEBHOOK_SECRET'),
+        'va_prefix' => env('RECTORATE_VA_PREFIX', '8808'),
+    ],
+
 ];

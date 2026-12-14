@@ -74,6 +74,20 @@ class ActivityPermitWorkflowTest extends TestCase
     }
 
     /**
+     * Test authenticated student accesses SIK verification within dashboard layout.
+     */
+    public function test_authenticated_student_accesses_sik_verification_within_dashboard(): void
+    {
+        $this->actingAs($this->student);
+
+        $response = $this->get(route('sik.verify'));
+        $response->assertStatus(200);
+        $response->assertSee('Verifikasi Surat Izin Kegiatan (SIK)');
+        $response->assertSee('Daftar SIK Saya');
+        $response->assertSee('Pengajuan Izin Kegiatan (SIK)');
+    }
+
+    /**
      * Test student can view SIK list and create form.
      */
     public function test_student_can_view_sik_list_and_create_form(): void

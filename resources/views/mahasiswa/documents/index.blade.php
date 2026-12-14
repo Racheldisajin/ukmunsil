@@ -23,13 +23,10 @@
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Status Akses Anda</span>
                 <div class="text-sm font-extrabold text-emerald-800 mt-1 flex items-center gap-1.5">
                     @if(auth()->user()->isCurrentPeriodRepresentative())
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         <span>Perwakilan Utama UKM</span>
                     @elseif($canUploadDocument)
-                        <span class="w-2 h-2 rounded-full bg-teal-500"></span>
                         <span>Pengurus (Akses Dokumen)</span>
                     @else
-                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
                         <span>Anggota (Akses Arsip)</span>
                     @endif
                 </div>
@@ -184,7 +181,7 @@
         <div class="p-5 sm:p-6 pb-4 border-b border-slate-100 flex items-start justify-between gap-4 shrink-0 bg-white">
             <div>
                 <h3 class="text-lg font-bold text-slate-900 mb-0.5">Unggah Dokumen Resmi UKM</h3>
-                <p class="text-xs text-slate-500">Unggah berkas seperti SK Kepengurusan, AD/ART, Proposal, atau LPJ UKM.</p>
+                <p class="text-xs text-slate-500">Dokumen resmi UKM mencakup SK Kepengurusan, Foto Pengurus, MoU, dan PKS.</p>
             </div>
             <button type="button" onclick="document.getElementById('modal-upload-document').classList.add('hidden')"
                     class="p-2 -mr-2 -mt-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition shrink-0" title="Tutup Modal">

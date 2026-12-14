@@ -20,12 +20,20 @@
             </select>
         </form>
 
-        <!-- Add Member Button -->
-        <button type="button" onclick="document.getElementById('modal-add-member').classList.remove('hidden')"
-                class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-700 hover:from-teal-700 hover:to-emerald-800 text-white text-xs font-bold shadow-md shadow-teal-950/20 transition flex items-center gap-2">
-            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            <span>Tambah Anggota Pengurus</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ route('mahasiswa.accounts.index') }}"
+               class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center gap-2">
+                <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <span>Akun Anggota &amp; Pengurus</span>
+            </a>
+
+            <!-- Add Member Button -->
+            <button type="button" onclick="document.getElementById('modal-add-member').classList.remove('hidden')"
+                    class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-700 hover:from-teal-700 hover:to-emerald-800 text-white text-xs font-bold shadow-md shadow-teal-950/20 transition flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <span>Tambah Anggota Pengurus</span>
+            </button>
+        </div>
     </div>
 
     <!-- Members Table Card -->
@@ -390,7 +398,7 @@
                                     <option value="{{ $st->id }}">{{ $st->name }} ({{ $st->nip_nim ?? $st->email }})</option>
                                 @endforeach
                             </select>
-                            <p class="text-[10px] text-slate-500 mt-1">Akun ini yang akan dipakai login oleh pengurus terkait.</p>
+                            <p class="text-[10px] text-slate-500 mt-1">Akun ini yang akan dipakai login oleh pengurus terkait. <a href="{{ route('mahasiswa.accounts.index') }}" class="text-teal-700 font-bold hover:underline">Buat akun baru di sini</a>.</p>
                         </div>
 
                         <div>
@@ -668,7 +676,7 @@
                                     <option value="{{ $st->id }}">{{ $st->name }} ({{ $st->nip_nim ?? $st->email }})</option>
                                 @endforeach
                             </select>
-                            <p class="text-[10px] text-slate-500 mt-1">Akun ini yang akan dipakai login oleh pengurus terkait.</p>
+                            <p class="text-[10px] text-slate-500 mt-1">Akun ini yang akan dipakai login oleh pengurus terkait. <a href="{{ route('mahasiswa.accounts.index') }}" class="text-teal-700 font-bold hover:underline">Buat akun baru di sini</a>.</p>
                         </div>
 
                         <div>

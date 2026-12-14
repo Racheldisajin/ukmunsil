@@ -57,23 +57,16 @@
                              alt="{{ $user->name }}"
                              class="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover block">
                     </div>
-                    <span class="absolute bottom-1 right-1 w-5 h-5 rounded-full {{ $theme['dot'] }} ring-4 ring-white shadow-xs"
-                          title="{{ $roleDetails['title'] }}"></span>
                 </div>
 
                 <div class="min-w-0 space-y-1.5">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide border shadow-2xs {{ $roleDetails['badge_classes'] }}">
-                            <span class="w-1.5 h-1.5 rounded-full {{ $roleDetails['dot_class'] }} shrink-0"></span>
-                            <span>{{ $roleDetails['short_badge'] }}</span>
-                        </span>
-                        @if(!empty($roleDetails['ukm_name']))
+                    @if(!empty($roleDetails['ukm_name']))
+                        <div class="flex flex-wrap items-center gap-2">
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-700 border border-slate-200 shadow-2xs">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
                                 <span>{{ $roleDetails['ukm_name'] }}</span>
                             </span>
-                        @endif
-                    </div>
+                        </div>
+                    @endif
 
                     <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight truncate">
                         {{ $user->name }}
@@ -120,7 +113,6 @@
             <div class="border-b border-slate-100 pb-4 mb-6 flex items-center justify-between gap-3">
                 <div>
                     <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full {{ $theme['dot'] }}"></span>
                         <span>Biodata Pribadi Pemilik Akun</span>
                     </h3>
                     <p class="text-xs text-slate-500 mt-0.5">Perbarui identitas pribadi, foto profil lingkaran, dan informasi kontak aktif Anda.</p>
@@ -263,7 +255,6 @@
             <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs">
                 <div class="border-b border-slate-100 pb-4 mb-5">
                     <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
                         <span>Keamanan &amp; Kata Sandi</span>
                     </h3>
                     <p class="text-xs text-slate-500 mt-0.5">Ubah kata sandi login pribadi Anda secara berkala untuk menjaga keamanan akun.</p>

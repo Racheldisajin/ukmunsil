@@ -6,12 +6,13 @@ use App\Models\Activity;
 use App\Models\ActivityPermit;
 use App\Models\AppNotification;
 use App\Models\Category;
-use App\Models\Facility;
-use App\Models\FacilityBooking;
+use App\Models\LandingSlide;
+use App\Models\News;
 use App\Models\OrganizationMember;
 use App\Models\Period;
 use App\Models\Ukm;
 use App\Models\UkmApplicant;
+use App\Models\UkmPartner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,15 +23,17 @@ class PublicController extends Controller
     /**
      * Show public landing page.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
         $categories = Category::withCount(['ukms' => function ($q) {
             $q->where('status', Ukm::STATUS_PUBLISHED);
         }])->get();
 
+        // Most active UKMs ranked by highest number of proker (Item 14)
         $featuredUkms = Ukm::with(['category', 'leader', 'advisor'])
             ->withCount(['members', 'activities'])
             ->where('status', Ukm::STATUS_PUBLISHED)
+            ->orderByDesc('activities_count')
             ->latest('published_at')
             ->take(3)
             ->get();
@@ -39,13 +42,61 @@ class PublicController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'slug', 'category_id', 'slogan', 'logo']);
 
-        $upcomingActivities = Activity::with('ukm')
-            ->whereHas('ukm', function ($q) {
-                $q->where('status', Ukm::STATUS_PUBLISHED);
-            })
-            ->where('event_date', '>=', now()->toDateString())
-            ->orderBy('event_date')
+        // Editable landing showcase slides (Item 4: e.g. Duta Kampus)
+        $slides = LandingSlide::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        // Monthly Event Hits / Trend (Item 1, 2, 5)
+        $selectedMonth = (int) $request->query('month', now()->month);
+        if ($selectedMonth < 1 || $selectedMonth > 12) {
+            $selectedMonth = (int) now()->month;
+        }
+
+        $trendingEvents = Activity::with('ukm')
+            ->whereHas('ukm', fn ($q) => $q->where('status', Ukm::STATUS_PUBLISHED))
+            ->whereMonth('event_date', $selectedMonth)
+            ->orderByDesc('is_trending_event')
+            ->orderByDesc('hits_count')
+            ->orderByDesc('event_date')
             ->take(4)
+            ->get();
+
+        if ($trendingEvents->isEmpty()) {
+            $trendingEvents = Activity::with('ukm')
+                ->whereHas('ukm', fn ($q) => $q->where('status', Ukm::STATUS_PUBLISHED))
+                ->orderByDesc('is_trending_event')
+                ->orderByDesc('hits_count')
+                ->orderByDesc('event_date')
+                ->take(4)
+                ->get();
+        }
+
+        $upcomingActivities = $trendingEvents;
+
+        // Proker UKM distinct section (Item 5)
+        $featuredProkers = Activity::with(['ukm', 'photos'])
+            ->whereHas('ukm', fn ($q) => $q->where('status', Ukm::STATUS_PUBLISHED))
+            ->orderByRaw("CASE WHEN validation_status = 'approved_pembina' THEN 0 ELSE 1 END")
+            ->latest('event_date')
+            ->take(4)
+            ->get();
+
+        // Latest News (Item 3)
+        $latestNews = News::published()
+            ->with(['ukm', 'author'])
+            ->latest('published_at')
+            ->latest('id')
+            ->take(3)
+            ->get();
+
+        // Active UKM Partners / Mitra UKM (Item 6)
+        $featuredPartners = UkmPartner::with('ukm')
+            ->where('is_active', true)
+            ->whereHas('ukm', fn ($q) => $q->where('status', Ukm::STATUS_PUBLISHED))
+            ->latest()
+            ->take(6)
             ->get();
 
         $stats = [
@@ -55,7 +106,19 @@ class PublicController extends Controller
             'total_members' => OrganizationMember::whereHas('ukm', fn ($q) => $q->where('status', Ukm::STATUS_PUBLISHED))->count(),
         ];
 
-        return view('public.index', compact('categories', 'featuredUkms', 'allUkms', 'upcomingActivities', 'stats'));
+        return view('public.index', compact(
+            'categories',
+            'featuredUkms',
+            'allUkms',
+            'slides',
+            'selectedMonth',
+            'trendingEvents',
+            'upcomingActivities',
+            'featuredProkers',
+            'latestNews',
+            'featuredPartners',
+            'stats'
+        ));
     }
 
     /**
@@ -91,7 +154,7 @@ class PublicController extends Controller
     /**
      * Show UKM profile & structure detail.
      */
-    public function ukmDetail(string $slug): View
+    public function ukmDetail(string $slug, Request $request): View
     {
         // Allow author, advisor, or admin to preview non-published UKM
         $ukmQuery = Ukm::with(['category', 'leader', 'advisor', 'advisors']);
@@ -123,27 +186,71 @@ class PublicController extends Controller
             'divisi' => $members->where('level', '>=', 3)->groupBy('department_division'),
         ];
 
-        // Load activities
-        $activities = $ukm->activities()->with('photos')->latest('event_date')->take(6)->get();
+        // Event Hits based on selected month (Item 1 & 2)
+        $selectedMonth = (int) $request->query('month', now()->month);
+        if ($selectedMonth < 1 || $selectedMonth > 12) {
+            $selectedMonth = (int) now()->month;
+        }
 
-        return view('public.ukm-detail', compact('ukm', 'activePeriod', 'structure', 'members', 'activities'));
+        $monthlyEvents = $ukm->activities()
+            ->with('photos')
+            ->whereMonth('event_date', $selectedMonth)
+            ->orderByDesc('is_trending_event')
+            ->orderByDesc('hits_count')
+            ->orderBy('event_date')
+            ->get();
+
+        // Proker & Kegiatan with Lomba/Non-Lomba filter
+        $programType = $request->query('program_type', 'all');
+        $activitiesQuery = $ukm->activities()->with(['photos', 'validator']);
+        if ($programType === Activity::PROGRAM_TYPE_LOMBA) {
+            $activitiesQuery->where(function ($q) {
+                $q->where('program_type', Activity::PROGRAM_TYPE_LOMBA)
+                    ->orWhereIn('category', [Activity::CATEGORY_LOMBA, Activity::CATEGORY_PELAKSANAAN_LOMBA]);
+            });
+        } elseif ($programType === Activity::PROGRAM_TYPE_NON_LOMBA) {
+            $activitiesQuery->where('program_type', '!=', Activity::PROGRAM_TYPE_LOMBA)
+                ->whereNotIn('category', [Activity::CATEGORY_LOMBA, Activity::CATEGORY_PELAKSANAAN_LOMBA]);
+        }
+
+        $activities = $activitiesQuery->latest('event_date')->take(12)->get();
+
+        // Mitra UKM (Item 6)
+        $partners = $ukm->partners()->where('is_active', true)->get();
+
+        return view('public.ukm-detail', compact(
+            'ukm',
+            'activePeriod',
+            'structure',
+            'members',
+            'activities',
+            'monthlyEvents',
+            'selectedMonth',
+            'programType',
+            'partners'
+        ));
     }
 
     /**
-     * Public activities & events list with pricing category filter (gratis / berbayar).
+     * Public Event Hits / Trend list filtered by month and pricing category.
      */
     public function activities(Request $request): View
     {
         $baseQuery = Activity::with(['ukm.category'])
             ->whereHas('ukm', fn ($q) => $q->where('status', Ukm::STATUS_PUBLISHED));
 
-        // Event pricing category: 'all', 'gratis', 'berbayar'
         $pricing = $request->query('pricing', $request->query('type', $request->query('category', 'all')));
         if (! in_array($pricing, ['gratis', 'berbayar', 'all'], true)) {
             $pricing = 'all';
         }
 
+        $selectedMonth = $request->query('month', 'all');
+
         $query = clone $baseQuery;
+
+        if ($selectedMonth !== 'all' && is_numeric($selectedMonth) && (int) $selectedMonth >= 1 && (int) $selectedMonth <= 12) {
+            $query->whereMonth('event_date', (int) $selectedMonth);
+        }
 
         if ($pricing === 'gratis') {
             $query->where('is_paid', false);
@@ -164,20 +271,108 @@ class PublicController extends Controller
             });
         }
 
-        // Event counters
         $totalEventsCount = (clone $baseQuery)->count();
         $freeEventsCount = (clone $baseQuery)->where('is_paid', false)->count();
         $paidEventsCount = (clone $baseQuery)->where('is_paid', true)->count();
 
-        $activities = $query->orderByDesc('event_date')->paginate(12)->withQueryString();
+        $activities = $query
+            ->orderByDesc('is_trending_event')
+            ->orderByDesc('hits_count')
+            ->orderByDesc('event_date')
+            ->paginate(12)
+            ->withQueryString();
 
         return view('public.activities', compact(
             'activities',
             'pricing',
+            'selectedMonth',
             'totalEventsCount',
             'freeEventsCount',
             'paidEventsCount'
         ));
+    }
+
+    /**
+     * Public Program Kerja (Proker) UKM directory with Lomba / Non-Lomba filter (Item 5 & 17).
+     */
+    public function prokers(Request $request): View
+    {
+        $programType = $request->query('program_type', 'all');
+        if (! in_array($programType, ['all', Activity::PROGRAM_TYPE_LOMBA, Activity::PROGRAM_TYPE_NON_LOMBA], true)) {
+            $programType = 'all';
+        }
+
+        $query = Activity::with(['ukm.category', 'photos', 'validator'])
+            ->whereHas('ukm', fn ($q) => $q->where('status', Ukm::STATUS_PUBLISHED));
+
+        if ($programType === Activity::PROGRAM_TYPE_LOMBA) {
+            $query->where(function ($q) {
+                $q->where('program_type', Activity::PROGRAM_TYPE_LOMBA)
+                    ->orWhereIn('category', [Activity::CATEGORY_LOMBA, Activity::CATEGORY_PELAKSANAAN_LOMBA]);
+            });
+        } elseif ($programType === Activity::PROGRAM_TYPE_NON_LOMBA) {
+            $query->where('program_type', '!=', Activity::PROGRAM_TYPE_LOMBA)
+                ->whereNotIn('category', [Activity::CATEGORY_LOMBA, Activity::CATEGORY_PELAKSANAAN_LOMBA]);
+        }
+
+        if ($request->filled('ukm_id')) {
+            $query->where('ukm_id', $request->integer('ukm_id'));
+        }
+
+        if ($request->filled('q')) {
+            $search = $request->query('q');
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('impact_description', 'like', "%{$search}%");
+            });
+        }
+
+        $prokers = $query->orderByDesc('event_date')->paginate(12)->withQueryString();
+        $ukms = Ukm::where('status', Ukm::STATUS_PUBLISHED)->orderBy('name')->get(['id', 'name']);
+
+        return view('public.proker', compact('prokers', 'programType', 'ukms'));
+    }
+
+    /**
+     * Public News index page (Item 3).
+     */
+    public function newsIndex(Request $request): View
+    {
+        $query = News::published()->with(['ukm', 'author']);
+
+        if ($request->filled('category')) {
+            $query->where('category', $request->query('category'));
+        }
+
+        if ($request->filled('q')) {
+            $search = $request->query('q');
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('excerpt', 'like', "%{$search}%")
+                    ->orWhere('content', 'like', "%{$search}%");
+            });
+        }
+
+        $newsList = $query->latest('published_at')->latest('id')->paginate(9)->withQueryString();
+        $categories = News::published()->distinct()->pluck('category')->filter();
+
+        return view('public.news.index', compact('newsList', 'categories'));
+    }
+
+    /**
+     * Public News article detail page (Item 3).
+     */
+    public function newsShow(string $slug): View
+    {
+        $article = News::published()->with(['ukm', 'author'])->where('slug', $slug)->firstOrFail();
+        $relatedNews = News::published()
+            ->where('id', '!=', $article->id)
+            ->latest('published_at')
+            ->take(3)
+            ->get();
+
+        return view('public.news.show', compact('article', 'relatedNews'));
     }
 
     /**
@@ -298,33 +493,6 @@ class PublicController extends Controller
         }
 
         return view('public.oprec.check-status', compact('nim', 'applications'));
-    }
-
-    /**
-     * View campus facilities & public booking schedule.
-     */
-    public function facilitiesSchedule(Request $request): View
-    {
-        $type = $request->query('type');
-        $facilityId = $request->query('facility_id');
-
-        $facilitiesQuery = Facility::where('is_active', true);
-        if ($type && in_array($type, [Facility::TYPE_ROOM, Facility::TYPE_EQUIPMENT], true)) {
-            $facilitiesQuery->where('type', $type);
-        }
-        $facilities = $facilitiesQuery->orderBy('type')->orderBy('name')->get();
-
-        $bookingsQuery = FacilityBooking::with(['facility', 'ukm'])
-            ->where('status', FacilityBooking::STATUS_APPROVED)
-            ->where('end_time', '>=', now()->startOfDay());
-
-        if ($facilityId) {
-            $bookingsQuery->where('facility_id', $facilityId);
-        }
-
-        $approvedBookings = $bookingsQuery->orderBy('start_time')->paginate(12)->withQueryString();
-
-        return view('public.facilities', compact('facilities', 'approvedBookings', 'type', 'facilityId'));
     }
 
     /**

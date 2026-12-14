@@ -92,7 +92,35 @@ class FundingController extends Controller
             'receipts.verifier',
         ]);
 
-        return view('admin.funding.show', compact('proposal'));
+        $period = $proposal->period ?? Period::where('is_active', true)->first();
+        $allocatedBudget = $proposal->ukm ? $proposal->ukm->getAllocatedBudget($period) : 0;
+        $usedBudget = $proposal->ukm ? $proposal->ukm->getUsedBudget($period) : 0;
+        $currentProposalCost = (int) ($proposal->amount_approved ?: $proposal->amount_requested);
+        $isAlreadyApproved = in_array($proposal->status, [
+            FundingProposal::STATUS_APPROVED_BY_ADMIN,
+            FundingProposal::STATUS_COMPLETED,
+        ], true);
+
+        $projectedTotal = $isAlreadyApproved ? $usedBudget : ($usedBudget + $currentProposalCost);
+        $projectedRemaining = $allocatedBudget > 0 ? max(0, $allocatedBudget - $projectedTotal) : 0;
+        $isOverbudget = $allocatedBudget > 0 && $projectedTotal > $allocatedBudget;
+        $overbudgetAmount = $isOverbudget ? ($projectedTotal - $allocatedBudget) : 0;
+        $usagePercentage = $allocatedBudget > 0 ? round(($projectedTotal / $allocatedBudget) * 100, 1) : 0.0;
+
+        $budgetSummary = [
+            'period' => $period,
+            'allocated' => $allocatedBudget,
+            'used_previous' => $isAlreadyApproved ? max(0, $usedBudget - $currentProposalCost) : $usedBudget,
+            'current_cost' => $currentProposalCost,
+            'projected_total' => $projectedTotal,
+            'projected_remaining' => $projectedRemaining,
+            'is_overbudget' => $isOverbudget,
+            'overbudget_amount' => $overbudgetAmount,
+            'usage_percentage' => $usagePercentage,
+            'is_already_approved' => $isAlreadyApproved,
+        ];
+
+        return view('admin.funding.show', compact('proposal', 'budgetSummary'));
     }
 
     /**

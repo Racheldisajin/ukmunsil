@@ -116,6 +116,8 @@ class ProkerRabLpjWorkflowTest extends TestCase
             ->post(route('mahasiswa.activities.store'), [
                 'title' => 'Lomba Robotika Nasional 2026',
                 'description' => 'Kompetisi robot cerdas tingkat nasional.',
+                'impact_categories' => ['kurikulum', 'ekonomi'],
+                'impact_description' => 'Penguatan riset robotika terapan mahasiswa dan peluang hilirisasi.',
                 'category' => Activity::CATEGORY_LOMBA,
                 'event_date' => now()->addDays(14)->toDateString(),
                 'location' => 'Gedung Rektorat Lt. 2',

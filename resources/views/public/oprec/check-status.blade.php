@@ -8,7 +8,6 @@
     <!-- Header Section -->
     <div class="text-center space-y-3">
         <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
-            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
             Pelacakan Status Transparan
         </span>
         <h1 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
@@ -91,7 +90,6 @@
                     @if($app->isInterview())
                         <div class="p-5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950 space-y-3">
                             <div class="flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-ping"></span>
                                 <h4 class="font-extrabold text-sm text-indigo-900">Jadwal Wawancara / Audisi Anda Telah Ditetapkan!</h4>
                             </div>
 

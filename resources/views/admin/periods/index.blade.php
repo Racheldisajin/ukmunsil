@@ -23,7 +23,6 @@
                     {{ $activePeriod ? 'Periode ' . $activePeriod->name : 'Belum Ada' }}
                 </p>
                 <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                     {{ $activePeriod ? $activePeriod->start_year . ' - ' . $activePeriod->end_year : 'Non-aktif' }}
                 </span>
             </div>
@@ -70,7 +69,6 @@
     <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
                 <h3 class="text-base font-extrabold text-slate-900 tracking-tight">Tahun Periode Kepengurusan Ormawa</h3>
             </div>
             <p class="text-xs text-slate-500 mt-1">
@@ -107,7 +105,6 @@
                                 <div class="flex items-center gap-2">
                                     <span>Periode {{ $period->name }}</span>
                                     @if($period->is_active)
-                                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
                                     @endif
                                 </div>
                             </td>
@@ -134,7 +131,6 @@
                             <td class="py-4 px-4">
                                 @if($period->is_active)
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                                         <span>Aktif Saat Ini</span>
                                     </span>
                                 @else

@@ -354,7 +354,7 @@ class FundingProposal extends Model
                 'border' => 'border-indigo-300',
             ],
             self::STATUS_APPROVED_BY_ADMIN => [
-                'label' => 'Tahap 4: Disahkan WR 3 / Dana Siap Cair',
+                'label' => 'Tahap 4: Disahkan WR 3',
                 'bg' => 'bg-emerald-50',
                 'text' => 'text-emerald-800',
                 'border' => 'border-emerald-300',

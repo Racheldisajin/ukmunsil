@@ -76,15 +76,16 @@ class EventCategoryTest extends TestCase
         // 1. Visit /event (Semua Event)
         $responseAll = $this->get(route('events.index'));
         $responseAll->assertOk();
-        $responseAll->assertSee('Event & Kegiatan Kampus', false);
+        $responseAll->assertSee('Event Hits &amp; Agenda Trend UKM', false);
         $responseAll->assertSee('Semua Event');
         $responseAll->assertSee('Event Gratis');
         $responseAll->assertSee('Event Berbayar');
         $responseAll->assertSee('Pentas Terbuka Seni Teater Kampus');
         $responseAll->assertSee('Masterclass Seni Peran &amp; Acting 2026', false);
-        $responseAll->assertSee('GRATIS');
-        $responseAll->assertSee('HTM Rp 50.000');
-        $responseAll->assertSee('Bayar di Tempat (OTS)');
+        $responseAll->assertSee('Free Entry:');
+        $responseAll->assertSee('Pemberitahuan HTM:');
+        $responseAll->assertSee('Rp 50.000');
+        $responseAll->assertDontSee('Bayar di Tempat (OTS)');
         $responseAll->assertDontSee('Beli Tiket');
         $responseAll->assertDontSee('Formulir RSVP');
         $responseAll->assertDontSee('Daftar Event');
@@ -99,9 +100,10 @@ class EventCategoryTest extends TestCase
         $responseBerbayar = $this->get(route('events.index', ['pricing' => 'berbayar']));
         $responseBerbayar->assertOk();
         $responseBerbayar->assertSee('Masterclass Seni Peran &amp; Acting 2026', false);
-        $responseBerbayar->assertSee('HTM Rp 50.000');
-        $responseBerbayar->assertSee('Bayar di Tempat (OTS)');
         $responseBerbayar->assertSee('Pemberitahuan HTM:');
+        $responseBerbayar->assertSee('Rp 50.000');
+        $responseBerbayar->assertDontSee('Bayar di Tempat (OTS)');
+        $responseBerbayar->assertDontSee('Free Entry:');
         $responseBerbayar->assertDontSee('Beli Tiket');
         $responseBerbayar->assertDontSee('Formulir RSVP');
         $responseBerbayar->assertDontSee('Daftar Event');
@@ -144,6 +146,8 @@ class EventCategoryTest extends TestCase
             'location' => 'GOR Siliwangi',
             'period_id' => $period->id,
             'description' => 'Turnamen basket bergengsi antar mahasiswa dan umum.',
+            'impact_categories' => ['sosial', 'ekonomi'],
+            'impact_description' => 'Mendorong sportivitas mahasiswa dan menggerakkan ekonomi UMKM bazar acara.',
             'is_paid' => '1',
             'ticket_price' => 25000,
         ]);
@@ -202,6 +206,8 @@ class EventCategoryTest extends TestCase
             'location' => 'Lab Komputer 2',
             'period_id' => $period->id,
             'description' => 'Belajar dasar mikrokontroler bersama divisi riset.',
+            'impact_categories' => ['kurikulum'],
+            'impact_description' => 'Meningkatkan keterampilan praktis pemrograman mikrokontroler mahasiswa.',
             'is_paid' => '0',
         ]);
 
@@ -218,6 +224,8 @@ class EventCategoryTest extends TestCase
             'location' => 'Lab Komputer 2',
             'period_id' => $period->id,
             'description' => 'Mendapatkan starter kit Arduino Nano resmi.',
+            'impact_categories' => ['kurikulum', 'ekonomi'],
+            'impact_description' => 'Memberikan kit praktik sekaligus menumbuhkan minat kewirausahaan IoT.',
             'is_paid' => '1',
             'ticket_price' => 75000,
         ]);

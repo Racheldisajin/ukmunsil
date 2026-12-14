@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Storage;
     'activity_id',
     'photo_path',
     'caption',
+    'version',
+    'version_note',
+    'uploaded_by',
     'order',
 ])]
 class ActivityPhoto extends Model
@@ -19,11 +22,32 @@ class ActivityPhoto extends Model
     use HasFactory;
 
     /**
+     * Cast attributes.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'version' => 'integer',
+            'order' => 'integer',
+        ];
+    }
+
+    /**
      * Parent activity.
      */
     public function activity(): BelongsTo
     {
         return $this->belongsTo(Activity::class);
+    }
+
+    /**
+     * Uploader user.
+     */
+    public function uploader(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'uploaded_by');
     }
 
     /**

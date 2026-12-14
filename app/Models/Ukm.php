@@ -232,11 +232,35 @@ class Ukm extends Model
     }
 
     /**
-     * Get facility and room bookings
+     * Get UKM partners (Mitra UKM)
      */
-    public function facilityBookings(): HasMany
+    public function partners(): HasMany
     {
-        return $this->hasMany(FacilityBooking::class)->latest();
+        return $this->hasMany(UkmPartner::class)->latest();
+    }
+
+    /**
+     * Get UKM rectorate virtual accounts managed by Pembina
+     */
+    public function virtualAccounts(): HasMany
+    {
+        return $this->hasMany(UkmVirtualAccount::class)->latest();
+    }
+
+    /**
+     * Get single-file period reports (with IGU income)
+     */
+    public function periodReports(): HasMany
+    {
+        return $this->hasMany(UkmPeriodReport::class)->latest();
+    }
+
+    /**
+     * Get news articles linked to this UKM
+     */
+    public function news(): HasMany
+    {
+        return $this->hasMany(News::class)->latest();
     }
 
     /**
@@ -448,5 +472,76 @@ class Ukm extends Model
     public function totalExpense(): float
     {
         return (float) $this->financialTransactions()->where('type', UkmFinancialTransaction::TYPE_EXPENSE)->sum('amount');
+    }
+
+    public function budgets(): HasMany
+    {
+        return $this->hasMany(UkmBudget::class);
+    }
+
+    /**
+     * Dapatkan record plafon pagu untuk periode tertentu atau periode aktif.
+     */
+    public function budgetForPeriod(?Period $period = null): ?UkmBudget
+    {
+        $periodId = $period?->id ?? Period::where('is_active', true)->value('id') ?? Period::latest()->value('id');
+
+        if (! $periodId) {
+            return null;
+        }
+
+        return $this->budgets()->where('period_id', $periodId)->first();
+    }
+
+    /**
+     * Plafon pagu anggaran yang dialokasikan (Rp).
+     */
+    public function getAllocatedBudget(?Period $period = null): int
+    {
+        return (int) ($this->budgetForPeriod($period)?->allocated_amount ?? 0);
+    }
+
+    /**
+     * Total pagu anggaran yang telah disetujui / digunakan (Rp).
+     */
+    public function getUsedBudget(?Period $period = null): int
+    {
+        $periodId = $period?->id ?? Period::where('is_active', true)->value('id') ?? Period::latest()->value('id');
+
+        if (! $periodId) {
+            return 0;
+        }
+
+        return (int) FundingProposal::where('ukm_id', $this->id)
+            ->where('period_id', $periodId)
+            ->whereIn('status', [
+                FundingProposal::STATUS_APPROVED_BY_ADMIN,
+                FundingProposal::STATUS_COMPLETED,
+            ])
+            ->sum('amount_approved');
+    }
+
+    /**
+     * Sisa plafon pagu yang masih dapat diajukan (Rp).
+     */
+    public function getRemainingBudget(?Period $period = null): int
+    {
+        $allocated = $this->getAllocatedBudget($period);
+        $used = $this->getUsedBudget($period);
+
+        return max(0, $allocated - $used);
+    }
+
+    /**
+     * Persentase penggunaan pagu anggaran.
+     */
+    public function getBudgetUsagePercentage(?Period $period = null): float
+    {
+        $allocated = $this->getAllocatedBudget($period);
+        if ($allocated <= 0) {
+            return 0.0;
+        }
+
+        return round(($this->getUsedBudget($period) / $allocated) * 100, 1);
     }
 }

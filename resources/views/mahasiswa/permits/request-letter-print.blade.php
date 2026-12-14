@@ -573,7 +573,7 @@
                 <p class="kop-p kop-line-4">Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115</p>
                 <p class="kop-p kop-line-5">Jalan Mugarsari Kecamatan Tamansari 46146</p>
                 <p class="kop-p kop-line-6">Telepon (0265) 330634, 333092 Faksimile (0265) 325812</p>
-                <p class="kop-p kop-line-7">Laman: <a href="http://www.unsil.ac.id">www.unsil.ac.id</a> Posel: <a href="mailto:{{ $permit->ukm->email ?? 'info@unsil.ac.id' }}">{{ $permit->ukm->email ?? 'info@unsil.ac.id' }}</a></p>
+                <p class="kop-p kop-line-7">Laman: <a href="http://www.unsil.ac.id">www.unsil.ac.id</a> Posel: <a href="mailto:{{ $permit->ukm?->email ?? 'info@unsil.ac.id' }}">{{ $permit->ukm?->email ?? 'info@unsil.ac.id' }}</a></p>
             </div>
             <div class="kop-divider-p">
                 <div class="kop-divider-line"></div>

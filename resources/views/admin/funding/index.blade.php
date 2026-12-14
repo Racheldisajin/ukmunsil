@@ -5,90 +5,71 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- ========================================================================= -->
-    <!-- HEADER                                                                    -->
-    <!-- ========================================================================= -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
+    <!-- HEADER -->
+    <div class="ui-surface rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="min-w-0">
             <div class="flex items-center gap-2 text-xs font-semibold text-emerald-800 uppercase tracking-wider mb-1">
                 <span>Manajemen Keuangan Kemahasiswaan</span>
-                <span>•</span>
+                <span aria-hidden="true">/</span>
                 <span>Periode {{ $activePeriod->name ?? 'Aktif' }}</span>
             </div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Pengelolaan Dana Bantuan & LPJ UKM</h1>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Pengelolaan Dana Bantuan &amp; LPJ UKM</h1>
             <p class="text-xs text-slate-500 mt-1">Verifikasi pengajuan proposal bantuan operasional/kegiatan UKM dan audit bukti kuitansi pertanggungjawaban (LPJ).</p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+            <a href="{{ route('admin.budgets.index') }}"
+               class="btn-tactile inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition shadow-2xs whitespace-nowrap">
+                <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Plafon Pagu Anggaran UKM</span>
+            </a>
+
             <a href="{{ route('admin.reports.index') }}"
-               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:text-emerald-900 transition shadow-xs">
-                <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+               class="btn-tactile inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:text-emerald-900 transition shadow-2xs whitespace-nowrap">
+                <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 <span>Rekap Laporan Eksekutif</span>
             </a>
         </div>
     </div>
 
-    <!-- ========================================================================= -->
-    <!-- FINANCIAL METRIC CARDS                                                    -->
-    <!-- ========================================================================= -->
+    <!-- FINANCIAL METRIC CARDS -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <!-- Metric 1: Total Proposal -->
-        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Proposal</span>
-                <span class="w-7 h-7 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-xs">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                </span>
-            </div>
-            <p class="text-2xl font-black text-slate-900">{{ number_format($stats['total_proposals']) }}</p>
+        <div class="ui-surface ui-card-interactive p-4 rounded-2xl">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Proposal</span>
+            <p class="text-2xl font-black text-slate-900 mt-1.5 tabular-nums-kpi">{{ number_format($stats['total_proposals']) }}</p>
             <p class="text-[11px] text-slate-500 mt-1">Usulan dana dari UKM</p>
         </div>
 
         <!-- Metric 2: Total Dana Diajukan -->
-        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wider">Total Usulan Dana</span>
-                <span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-xs">Rp</span>
-            </div>
-            <p class="text-lg font-black text-slate-900 truncate">Rp {{ number_format($stats['total_requested'], 0, ',', '.') }}</p>
+        <div class="ui-surface ui-card-interactive p-4 rounded-2xl">
+            <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wider block">Total Usulan Dana</span>
+            <p class="text-lg font-black text-slate-900 mt-1.5 truncate tabular-nums-kpi">Rp {{ number_format($stats['total_requested'], 0, ',', '.') }}</p>
             <p class="text-[11px] text-amber-800 font-semibold mt-1">Nominal pengajuan kotor</p>
         </div>
 
         <!-- Metric 3: Total Dana Disetujui/Cair -->
-        <div class="p-4 rounded-2xl bg-white border border-emerald-200/80 shadow-xs ring-1 ring-emerald-600/10">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Dana Cair / Disetujui</span>
-                <span class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-xs">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                </span>
-            </div>
-            <p class="text-lg font-black text-emerald-950 truncate">Rp {{ number_format($stats['total_approved'], 0, ',', '.') }}</p>
+        <div class="ui-surface ui-card-interactive p-4 rounded-2xl border-emerald-200/80 ring-1 ring-emerald-600/10">
+            <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">Disetujui</span>
+            <p class="text-lg font-black text-emerald-950 mt-1.5 truncate tabular-nums-kpi">Rp {{ number_format($stats['total_approved'], 0, ',', '.') }}</p>
             <p class="text-[11px] text-emerald-800 font-semibold mt-1">Alokasi resmi kemahasiswaan</p>
         </div>
 
         <!-- Metric 4: Kuitansi LPJ Sah -->
-        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-[11px] font-bold text-teal-700 uppercase tracking-wider">LPJ Kuitansi Sah</span>
-                <span class="w-7 h-7 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-xs">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                </span>
-            </div>
-            <p class="text-lg font-black text-slate-900 truncate">Rp {{ number_format($stats['total_verified_receipts'], 0, ',', '.') }}</p>
+        <div class="ui-surface ui-card-interactive p-4 rounded-2xl">
+            <span class="text-[11px] font-bold text-teal-700 uppercase tracking-wider block">LPJ Kuitansi Sah</span>
+            <p class="text-lg font-black text-slate-900 mt-1.5 truncate tabular-nums-kpi">Rp {{ number_format($stats['total_verified_receipts'], 0, ',', '.') }}</p>
             <p class="text-[11px] text-teal-800 font-semibold mt-1">Realisasi kuitansi sah</p>
         </div>
 
         <!-- Metric 5: Menunggu Verifikasi Admin -->
-        <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-500 via-amber-600 to-amber-700 text-white shadow-xs">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-100">Antrean Aksi</span>
-                <span class="w-7 h-7 rounded-xl bg-white/20 text-white flex items-center justify-center font-black text-xs">!</span>
-            </div>
-            <div class="flex items-baseline gap-2">
-                <p class="text-2xl font-black text-white">{{ $stats['pending_admin_count'] }}</p>
+        <div class="ui-card-interactive p-4 rounded-2xl bg-gradient-to-br from-amber-500 via-amber-600 to-amber-700 text-white shadow-xs">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-100 block">Antrean Aksi</span>
+            <div class="flex items-baseline gap-2 mt-1.5">
+                <p class="text-2xl font-black text-white tabular-nums-kpi">{{ $stats['pending_admin_count'] }}</p>
                 <span class="text-xs text-amber-100">Proposal</span>
             </div>
-            <p class="text-[11px] text-amber-100 font-medium mt-1">
+            <p class="text-[11px] text-amber-100 font-medium mt-1 tabular-nums-kpi">
                 + {{ $stats['pending_receipts_count'] }} kuitansi LPJ belum diverifikasi
             </p>
         </div>
@@ -116,7 +97,7 @@
                 <select name="status" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 bg-white">
                     <option value="all">Semua Status</option>
                     <option value="reviewed_by_lecturer" {{ $status === 'reviewed_by_lecturer' ? 'selected' : '' }}>Menunggu Verifikasi Admin</option>
-                    <option value="approved_by_admin" {{ $status === 'approved_by_admin' ? 'selected' : '' }}>Disetujui / Dana Cair</option>
+                    <option value="approved_by_admin" {{ $status === 'approved_by_admin' ? 'selected' : '' }}>Disetujui</option>
                     <option value="completed" {{ $status === 'completed' ? 'selected' : '' }}>LPJ Selesai & Terverifikasi</option>
                     <option value="revision_required" {{ $status === 'revision_required' ? 'selected' : '' }}>Perlu Revisi</option>
                     <option value="rejected" {{ $status === 'rejected' ? 'selected' : '' }}>Ditolak</option>
@@ -246,7 +227,6 @@
                                     </span>
                                     @if($prop->status === \App\Models\FundingProposal::STATUS_REVIEWED_BY_LECTURER)
                                         <span class="block text-[10px] text-amber-700 font-bold mt-1 flex items-center gap-1">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                                             Menunggu Aksi Admin
                                         </span>
                                     @endif

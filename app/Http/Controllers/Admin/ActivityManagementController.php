@@ -74,12 +74,7 @@ class ActivityManagementController extends Controller
         $activeUkmsWithPhotos = Ukm::whereHas('activities.photos')->count();
 
         $ukms = Ukm::orderBy('name')->get(['id', 'name', 'short_name', 'category_id']);
-        $categories = [
-            'lomba' => 'Lomba / Kompetisi',
-            'pelatihan' => 'Pelatihan / Workshop',
-            'pelaksanaan_lomba' => 'Penyelenggaraan Lomba',
-            'lainnya' => 'Kegiatan Rutin / Umum',
-        ];
+        $categories = Activity::CATEGORY_OPTIONS;
 
         return view('admin.activities.index', compact(
             'activities',

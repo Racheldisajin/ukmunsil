@@ -29,7 +29,7 @@ class DocumentController extends Controller
 
         $canUploadDocument = $user->canUploadDocument($ukm);
         $documents = $ukm->documents()->with('user')->paginate(15);
-        $categories = UkmDocument::CATEGORIES;
+        $categories = UkmDocument::OFFICIAL_CATEGORIES;
 
         return view('mahasiswa.documents.index', compact('ukm', 'documents', 'categories', 'canUploadDocument'));
     }

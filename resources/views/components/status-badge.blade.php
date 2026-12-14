@@ -55,6 +55,5 @@
 @endphp
 
 <span {{ $attributes->merge(['class' => "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap {$config['bg']} {$config['text']} {$config['border']}"]) }}>
-    <span class="w-1.5 h-1.5 rounded-full {{ $config['dot'] }} shrink-0"></span>
     <span>{{ $config['label'] }}</span>
 </span>

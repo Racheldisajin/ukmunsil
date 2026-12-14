@@ -17,7 +17,15 @@
             <p class="text-xs text-slate-500 mt-1">Seluruh agenda kegiatan, tiket HTM, serta dokumentasi foto kegiatan yang tampil di profil publik UKM.</p>
         </div>
 
-        <div class="flex items-center gap-3 shrink-0 w-full sm:w-auto justify-end">
+        <div class="flex flex-wrap items-center gap-3 shrink-0 w-full sm:w-auto justify-end">
+            <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold">
+                <a href="{{ route('mahasiswa.activities.index') }}"
+                   class="px-3 py-1.5 rounded-lg transition {{ ($programType ?? 'all') === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">Semua</a>
+                <a href="{{ route('mahasiswa.activities.index', ['program_type' => 'lomba']) }}"
+                   class="px-3 py-1.5 rounded-lg transition {{ ($programType ?? 'all') === 'lomba' ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">Lomba</a>
+                <a href="{{ route('mahasiswa.activities.index', ['program_type' => 'non_lomba']) }}"
+                   class="px-3 py-1.5 rounded-lg transition {{ ($programType ?? 'all') === 'non_lomba' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">Non-Lomba</a>
+            </div>
             @if($canUploadActivity)
                 <button type="button" onclick="document.getElementById('modal-add-activity').classList.remove('hidden')"
                         class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/30 transition flex items-center gap-2 shrink-0">
@@ -34,134 +42,162 @@
     </div>
 
     <!-- Activities Table -->
-    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+    <div class="ui-surface rounded-3xl overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full table-fixed text-xs">
-                <colgroup>
-                    <col class="w-[38%]">
-                    <col class="w-[24%]">
-                    <col class="w-[14%]">
-                    <col class="w-[11%]">
-                    <col class="w-[13%]">
-                </colgroup>
+            <table class="w-full min-w-[920px] text-xs">
                 <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200/80 text-[11px]">
                     <tr>
-                        <th class="py-3 px-5 text-left">Kegiatan</th>
-                        <th class="py-3 px-4 text-left">Jadwal & Lokasi</th>
-                        <th class="py-3 px-2 text-center">Biaya / HTM</th>
-                        <th class="py-3 px-2 text-center">Status</th>
-                        <th class="py-3 px-3 text-center">Dokumentasi & Aksi</th>
+                        <th class="py-3.5 px-5 text-left min-w-[270px]">Kegiatan</th>
+                        <th class="py-3.5 px-5 text-left min-w-[180px]">Jadwal &amp; Lokasi</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Biaya / HTM</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
+                        <th class="py-3.5 px-5 text-right whitespace-nowrap">Dokumentasi &amp; Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700 font-medium">
                     @forelse($activities as $act)
-                        <tr class="hover:bg-slate-50/70 transition">
+                        <tr class="hover:bg-slate-50/80 transition">
                             <!-- Kegiatan -->
                             <td class="py-4 px-5 align-middle">
                                 <div class="flex items-start gap-3.5 min-w-0">
-                                    <img src="{{ $act->image_url }}" alt="{{ $act->title }}" class="w-16 h-12 rounded-xl object-cover border border-slate-200/90 shadow-2xs shrink-0 mt-0.5">
+                                    <img src="{{ $act->image_url }}" alt="{{ $act->title }}" width="64" height="48" class="w-16 h-12 rounded-xl object-cover border border-slate-200/90 shadow-2xs shrink-0 mt-0.5">
                                     <div class="min-w-0 flex-1">
                                         <p class="font-bold text-slate-900 text-xs sm:text-sm leading-snug line-clamp-2" title="{{ $act->title }}">{{ $act->title }}</p>
                                         <p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">{{ $act->description ?? 'Tidak ada deskripsi.' }}</p>
-                                        
-                                        <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                                            @php $catBadge = $act->category_badge; @endphp
+
+                                        <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                            @php
+                                                $catBadge = $act->category_badge;
+                                                $valBadge = $act->validation_badge;
+                                            @endphp
                                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $catBadge['bg'] }} {{ $catBadge['text'] }} {{ $catBadge['border'] }}">
-                                                <span class="w-1.5 h-1.5 rounded-full {{ $catBadge['dot'] }}"></span>
                                                 <span>{{ $catBadge['label'] }}</span>
                                             </span>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $act->isLomba() ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-50 text-slate-700 border-slate-200' }}">
+                                                {{ $act->isLomba() ? 'Lomba' : 'Non-Lomba' }}
+                                            </span>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $valBadge['bg'] }} {{ $valBadge['text'] }} {{ $valBadge['border'] }}">
+                                                {{ $valBadge['label'] }}
+                                            </span>
+                                            @if($act->is_trending_event)
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                                    Event Hits
+                                                </span>
+                                            @endif
                                             @if($act->period)
-                                                <div class="flex items-center gap-1 text-[10px] text-slate-400 font-medium">
-                                                    <span>• Periode {{ $act->period->name }}</span>
-                                                </div>
+                                                <span class="text-[10px] text-slate-500 font-medium">
+                                                    Periode {{ $act->period->name }}
+                                                </span>
                                             @endif
                                         </div>
+                                        @if(!empty($act->impact_categories))
+                                            <div class="mt-1.5 flex flex-wrap items-center gap-1">
+                                                @foreach($act->impact_categories as $imp)
+                                                    <span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 text-[9px] font-bold uppercase">{{ $impactOptions[$imp] ?? $imp }}</span>
+                                                @endforeach
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
                             </td>
 
                             <!-- Jadwal & Lokasi -->
-                            <td class="py-4 px-4 align-middle">
-                                <div class="min-w-0 space-y-1">
-                                    <div class="flex items-center gap-1.5 font-bold text-slate-800 text-xs">
-                                        <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <td class="py-4 px-5 align-middle">
+                                <div class="min-w-0 space-y-1.5">
+                                    <div class="flex items-center gap-1.5 font-bold text-slate-800 text-xs whitespace-nowrap">
+                                        <svg class="w-3.5 h-3.5 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                         <span>{{ $act->event_date ? $act->event_date->translatedFormat('j F Y') : 'Jadwal Segera' }}</span>
                                     </div>
-                                    <div class="flex items-center gap-1.5 text-[11px] text-slate-500 truncate" title="{{ $act->location }}">
-                                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    <div class="flex items-center gap-1.5 text-[11px] text-slate-500 max-w-[200px]" title="{{ $act->location }}">
+                                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                         <span class="truncate">{{ $act->location ?? 'Kampus Utama' }}</span>
                                     </div>
                                 </div>
                             </td>
 
                             <!-- Biaya / HTM -->
-                            <td class="py-4 px-2 text-center align-middle">
+                            <td class="py-4 px-4 text-center align-middle whitespace-nowrap">
                                 @if($act->isPaid())
-                                    <div class="flex flex-col items-center justify-center space-y-0.5">
-                                        <span class="inline-flex items-center justify-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 shadow-2xs whitespace-nowrap">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    <div class="flex flex-col items-center justify-center space-y-1">
+                                        <span class="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap tabular-nums-kpi">
                                             <span>HTM {{ $act->formatted_price }}</span>
                                         </span>
-                                        <span class="text-[9px] text-amber-800 font-medium">Bayar di Tempat (OTS)</span>
+                                        <span class="text-[10px] text-amber-800 font-medium">Bayar di Tempat (OTS)</span>
                                     </div>
                                 @else
-                                    <span class="inline-flex items-center justify-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs whitespace-nowrap">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    <span class="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                         <span>Gratis (Free Entry)</span>
                                     </span>
                                 @endif
                             </td>
 
                             <!-- Status -->
-                            <td class="py-4 px-2 text-center align-middle">
+                            <td class="py-4 px-4 text-center align-middle whitespace-nowrap">
                                 @php
                                     $statusConfigs = [
-                                        'upcoming' => ['label' => 'Akan Datang', 'color' => 'bg-sky-50 text-sky-700 border-sky-200', 'dot' => 'bg-sky-500'],
-                                        'ongoing' => ['label' => 'Berlangsung', 'color' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'dot' => 'bg-emerald-500 animate-pulse'],
-                                        'completed' => ['label' => 'Selesai', 'color' => 'bg-slate-100 text-slate-700 border-slate-200', 'dot' => 'bg-slate-400'],
+                                        'upcoming' => ['label' => 'Akan Datang', 'color' => 'bg-sky-50 text-sky-700 border-sky-200'],
+                                        'ongoing' => ['label' => 'Berlangsung', 'color' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+                                        'completed' => ['label' => 'Selesai', 'color' => 'bg-slate-100 text-slate-700 border-slate-200'],
                                     ];
-                                    $st = $statusConfigs[$act->status] ?? ['label' => ucfirst($act->status), 'color' => 'bg-slate-100 text-slate-700 border-slate-200', 'dot' => 'bg-slate-400'];
+                                    $st = $statusConfigs[$act->status] ?? ['label' => ucfirst($act->status), 'color' => 'bg-slate-100 text-slate-700 border-slate-200'];
                                 @endphp
-                                <span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border shadow-2xs whitespace-nowrap {{ $st['color'] }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $st['dot'] }} shrink-0"></span>
+                                <span class="inline-flex items-center justify-center px-3 py-1 rounded-lg text-[10px] font-bold border whitespace-nowrap {{ $st['color'] }}">
                                     <span>{{ $st['label'] }}</span>
                                 </span>
                             </td>
 
                             <!-- Dokumentasi & Aksi -->
-                            <td class="py-4 px-3 text-center align-middle">
-                                <div class="flex items-center justify-center gap-1.5">
+                            <td class="py-4 px-5 text-right align-middle whitespace-nowrap">
+                                <div class="inline-flex items-center justify-end gap-2">
                                     <!-- Tombol Kelola Dokumentasi Foto -->
                                     <button type="button" onclick="openPhotosModal({{ json_encode($act) }}, {{ json_encode($act->photos) }})"
-                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition shadow-2xs {{ $act->photos->count() > 0 ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100' : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-emerald-700' }}"
+                                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-bold transition whitespace-nowrap shrink-0 {{ $act->photos->count() > 0 ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100' : 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-200' }}"
                                             title="Kelola Dokumentasi & Foto Acara">
-                                        <svg class="w-3.5 h-3.5 {{ $act->photos->count() > 0 ? 'text-emerald-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        <svg class="w-3.5 h-3.5 shrink-0 {{ $act->photos->count() > 0 ? 'text-emerald-700' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                         <span>{{ $act->photos->count() > 0 ? $act->photos->count() . ' Foto Tersimpan' : '+ Dokumentasi Foto' }}</span>
                                     </button>
 
                                     @if($canUploadActivity)
-                                        <!-- Edit Trigger -->
-                                        <button type="button" onclick="openEditActivityModal({{ json_encode($act) }})"
-                                                class="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-teal-50 transition border border-transparent hover:border-teal-200" title="Edit Kegiatan">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                        </button>
+                                        @if(!$act->latestFundingProposal)
+                                            <a href="{{ route('mahasiswa.funding.create', ['activity_id' => $act->id]) }}"
+                                               class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold transition whitespace-nowrap"
+                                               title="Ajukan Dana Bantuan untuk Proker ini">
+                                                + Ajukan Dana
+                                            </a>
+                                        @endif
 
-                                        <!-- Delete Form -->
-                                        <form action="{{ route('mahasiswa.activities.destroy', $act->id) }}" method="POST" onsubmit="return confirm('Hapus kegiatan {{ $act->title }}?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition border border-transparent hover:border-rose-200" title="Hapus Kegiatan">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        @if($act->isLockedByPembina() || ($act->creator && $act->creator->isLecturer()))
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold"
+                                                  title="Rancangan proker dikunci / dirancang Pembina sehingga tidak dapat diubah atau dihapus pengurus">
+                                                Terkunci Pembina
+                                            </span>
+                                        @else
+                                            <!-- Edit Trigger -->
+                                            <button type="button" onclick="openEditActivityModal({{ json_encode($act) }})"
+                                                    aria-label="Edit Kegiatan {{ $act->title }}"
+                                                    class="w-8 h-8 inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-teal-800 hover:bg-teal-50 transition border border-slate-200/80 hover:border-teal-200 shrink-0" title="Edit Kegiatan">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                             </button>
-                                        </form>
+
+                                            <!-- Delete Form -->
+                                            <form action="{{ route('mahasiswa.activities.destroy', $act->id) }}" method="POST" onsubmit="return confirm('Hapus kegiatan {{ $act->title }}?');" class="inline-flex">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" aria-label="Hapus Kegiatan {{ $act->title }}"
+                                                        class="w-8 h-8 inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition border border-slate-200/80 hover:border-rose-200 shrink-0" title="Hapus Kegiatan">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                </button>
+                                            </form>
+                                        @endif
                                     @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-12 text-center text-slate-400 italic">
-                                Belum ada kegiatan atau program kerja yang ditambahkan.
+                            <td colspan="5" class="py-12 px-6 text-center text-slate-500">
+                                <p class="font-bold text-slate-700">Belum ada kegiatan atau program kerja yang ditambahkan.</p>
+                                <p class="text-[11px] text-slate-400 mt-1">Klik tombol Tambah Program Kerja untuk mulai mencatat agenda UKM Anda.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -232,7 +268,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-amber-950 uppercase tracking-wider mb-1">Besaran HTM (Rp) &ndash; Bayar di Tempat (OTS)</label>
-                    <input type="number" name="ticket_price" min="0" step="1000" placeholder="Contoh: 25000"
+                    <input type="text" inputmode="numeric" data-nominal-input name="ticket_price" placeholder="Contoh: 25.000"
                            class="w-full text-xs p-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 </div>
             </div>
@@ -243,10 +279,9 @@
                         Kategori Program Kerja <span class="text-rose-500">*</span>
                     </label>
                     <select name="category" required class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                        <option value="lomba">Lomba (Partisipasi Kompetisi)</option>
-                        <option value="pelatihan">Pelatihan / Workshop / Seminar</option>
-                        <option value="pelaksanaan_lomba">Pelaksanaan Lomba (Penyelenggara)</option>
-                        <option value="lainnya" selected>Kegiatan Umum / Rutin</option>
+                        @foreach(\App\Models\Activity::CATEGORY_OPTIONS as $catKey => $catLabel)
+                            <option value="{{ $catKey }}" {{ $catKey === \App\Models\Activity::CATEGORY_LAINNYA ? 'selected' : '' }}>{{ $catLabel }}</option>
+                        @endforeach
                     </select>
                 </div>
 
@@ -278,28 +313,106 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Lokasi / Tempat</label>
-                    <input type="text" name="location" placeholder="Contoh: Auditorium Rektorat Lt. 3"
-                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Periode Kepengurusan</label>
-                    <select name="period_id" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                        <option value="">Tanpa Periode Tertentu</option>
-                        @foreach($periods as $p)
-                            <option value="{{ $p->id }}">{{ $p->name }} {{ $p->is_active ? '(Aktif)' : '' }}</option>
-                        @endforeach
-                    </select>
-                </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Lokasi / Tempat</label>
+                <input type="text" name="location" placeholder="Contoh: Auditorium Rektorat Lt. 3"
+                       class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Deskripsi / Penjelasan Singkat</label>
                 <textarea name="description" rows="3" placeholder="Tujuan, target peserta, dan rangkaian kegiatan..."
                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Jenis Program <span class="text-rose-500">*</span></label>
+                    <select name="program_type" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 bg-white">
+                        <option value="non_lomba">Non-Lomba</option>
+                        <option value="lomba">Lomba</option>
+                    </select>
+                </div>
+                <div class="flex items-end pb-1">
+                    <label class="flex items-center gap-2 text-xs font-bold text-emerald-900 cursor-pointer">
+                        <input type="checkbox" name="is_trending_event" value="1" class="rounded border-slate-300 text-emerald-700">
+                        <span>Tandai sebagai Event Hits / Trend Bulanan</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Capaian Dampak Program (Minimal 1 + Deskripsi) -->
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-emerald-950 uppercase tracking-wider mb-1">Capaian Dampak Program <span class="text-rose-500">*</span></label>
+                    <p class="text-[11px] text-emerald-800 mb-2">Pilih satu atau lebih aspek dampak beserta penjelasannya.</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        @foreach($impactOptions as $impKey => $impLabel)
+                            <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-emerald-200 text-xs font-semibold text-slate-800 cursor-pointer">
+                                <input type="checkbox" name="impact_categories[]" value="{{ $impKey }}" class="rounded border-slate-300 text-emerald-700">
+                                <span>{{ $impLabel }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-emerald-950 uppercase tracking-wider mb-1">Deskripsi Capaian Dampak <span class="text-rose-500">*</span></label>
+                    <textarea name="impact_description" required rows="2" placeholder="Jelaskan dampak konkret program terhadap aspek yang dipilih..."
+                              class="w-full text-xs p-2.5 rounded-xl border border-emerald-300 bg-white"></textarea>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Capaian Prestasi (Jika Ada)</label>
+                    <input type="text" name="achievement_title" placeholder="Contoh: Juara 1 Nasional Gemastik"
+                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Tingkat Prestasi</label>
+                    <select name="achievement_level" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 bg-white">
+                        <option value="">-- Pilih Tingkat --</option>
+                        <option value="Lokal">Kampus / Lokal</option>
+                        <option value="Regional">Regional / Provinsi</option>
+                        <option value="Nasional">Nasional</option>
+                        <option value="Internasional">Internasional</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Bukti Kegiatan / Mitra (Opsional, PDF/Foto)</label>
+                <input type="file" name="evidence_file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                       class="w-full text-xs text-slate-500">
+            </div>
+
+            <!-- Pengajuan Dana Terintegrasi didalam Proker -->
+            <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3" x-data="{ reqFunding: false }">
+                <label class="flex items-center gap-2 text-xs font-extrabold text-amber-950 cursor-pointer">
+                    <input type="checkbox" name="request_funding" value="1" x-model="reqFunding" class="rounded border-amber-400 text-amber-700">
+                    <span>Ajukan Dana Bantuan untuk Proker Ini Sekaligus</span>
+                </label>
+                <div x-show="reqFunding" x-cloak class="space-y-3 pt-2 border-t border-amber-200">
+                    <div>
+                        <label class="block text-xs font-bold text-amber-950 uppercase tracking-wider mb-1">Nominal Dana Diajukan (Rp)</label>
+                        <input type="text" inputmode="numeric" data-nominal-input name="amount_requested" placeholder="Contoh: 2.500.000"
+                               class="w-full text-xs p-2.5 rounded-xl border border-amber-300 bg-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-amber-950 uppercase tracking-wider mb-1">Rincian Penggunaan Dana</label>
+                        <textarea name="funding_description" rows="2" class="w-full text-xs p-2.5 rounded-xl border border-amber-300 bg-white"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-amber-950 mb-1">File Proposal (PDF/DOC)</label>
+                            <input type="file" name="proposal_file" accept=".pdf,.doc,.docx,.xls,.xlsx" class="w-full text-[11px]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-amber-950 mb-1">File RAB (Excel/PDF)</label>
+                            <input type="file" name="rab_file" accept=".pdf,.doc,.docx,.xls,.xlsx" class="w-full text-[11px]">
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="space-y-1.5">
@@ -404,7 +517,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-amber-950 uppercase tracking-wider mb-1">Besaran HTM (Rp) &ndash; Bayar di Tempat (OTS)</label>
-                    <input type="number" name="ticket_price" id="edit-act-price" min="0" step="1000" placeholder="Contoh: 25000"
+                    <input type="text" inputmode="numeric" data-nominal-input name="ticket_price" id="edit-act-price" placeholder="Contoh: 25.000"
                            class="w-full text-xs p-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 </div>
             </div>
@@ -415,10 +528,9 @@
                         Kategori Program Kerja <span class="text-rose-500">*</span>
                     </label>
                     <select name="category" id="edit-act-category" required class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                        <option value="lomba">Lomba (Partisipasi Kompetisi)</option>
-                        <option value="pelatihan">Pelatihan / Workshop / Seminar</option>
-                        <option value="pelaksanaan_lomba">Pelaksanaan Lomba (Penyelenggara)</option>
-                        <option value="lainnya">Kegiatan Umum / Rutin</option>
+                        @foreach(\App\Models\Activity::CATEGORY_OPTIONS as $catKey => $catLabel)
+                            <option value="{{ $catKey }}">{{ $catLabel }}</option>
+                        @endforeach
                     </select>
                 </div>
 
@@ -450,28 +562,72 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Lokasi / Tempat</label>
-                    <input type="text" name="location" id="edit-act-location"
-                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Periode Kepengurusan</label>
-                    <select name="period_id" id="edit-act-period" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                        <option value="">Tanpa Periode Tertentu</option>
-                        @foreach($periods as $p)
-                            <option value="{{ $p->id }}">{{ $p->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Lokasi / Tempat</label>
+                <input type="text" name="location" id="edit-act-location"
+                       class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Deskripsi / Penjelasan Singkat</label>
                 <textarea name="description" id="edit-act-desc" rows="3"
                           class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Jenis Program</label>
+                    <select name="program_type" id="edit-act-program-type" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 bg-white">
+                        <option value="non_lomba">Non-Lomba</option>
+                        <option value="lomba">Lomba</option>
+                    </select>
+                </div>
+                <div class="flex items-end pb-1">
+                    <label class="flex items-center gap-2 text-xs font-bold text-emerald-900 cursor-pointer">
+                        <input type="checkbox" name="is_trending_event" id="edit-act-trending" value="1" class="rounded border-slate-300 text-emerald-700">
+                        <span>Event Hits / Trend Bulanan</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-emerald-950 uppercase tracking-wider mb-1">Capaian Dampak Program <span class="text-rose-500">*</span></label>
+                    <div class="grid grid-cols-2 gap-2">
+                        @foreach($impactOptions as $impKey => $impLabel)
+                            <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-emerald-200 text-xs font-semibold text-slate-800 cursor-pointer">
+                                <input type="checkbox" name="impact_categories[]" value="{{ $impKey }}" class="edit-impact-checkbox rounded border-slate-300 text-emerald-700">
+                                <span>{{ $impLabel }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-emerald-950 uppercase tracking-wider mb-1">Deskripsi Capaian Dampak <span class="text-rose-500">*</span></label>
+                    <textarea name="impact_description" id="edit-act-impact-desc" required rows="2" class="w-full text-xs p-2.5 rounded-xl border border-emerald-300 bg-white"></textarea>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Capaian Prestasi</label>
+                    <input type="text" name="achievement_title" id="edit-act-achievement-title" class="w-full text-xs p-2.5 rounded-xl border border-slate-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Tingkat Prestasi</label>
+                    <select name="achievement_level" id="edit-act-achievement-level" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 bg-white">
+                        <option value="">-- Pilih Tingkat --</option>
+                        <option value="Lokal">Kampus / Lokal</option>
+                        <option value="Regional">Regional / Provinsi</option>
+                        <option value="Nasional">Nasional</option>
+                        <option value="Internasional">Internasional</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Perbarui Bukti Kegiatan (Opsional)</label>
+                <input type="file" name="evidence_file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="w-full text-xs text-slate-500">
             </div>
 
             <div class="space-y-1.5">
@@ -584,11 +740,21 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Keterangan / Caption Foto (Opsional)</label>
-                        <input type="text" name="caption" placeholder="Contoh: Sesi pembukaan & penyerahan sertifikat juara"
-                               class="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Keterangan / Caption Foto (Opsional)</label>
+                            <input type="text" name="caption" placeholder="Contoh: Sesi pembukaan & penyerahan sertifikat juara"
+                                   class="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Catatan Versi Baru (Opsional)</label>
+                            <input type="text" name="version_note" placeholder="Contoh: Tambahan dokumentasi hari ke-2"
+                                   class="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
                     </div>
+                    <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 font-medium">
+                        Catatan: Pengurus hanya dapat menambahkan versi baru dokumentasi. Penghapusan foto dokumentasi hanya dapat dilakukan oleh Dosen Pembina.
+                    </p>
 
                     <div class="flex justify-end pt-1">
                         <button type="submit" id="btn-submit-upload" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
@@ -794,13 +960,27 @@
         document.getElementById('edit-act-location').value = act.location || '';
         document.getElementById('edit-act-period').value = act.period_id || '';
         document.getElementById('edit-act-desc').value = act.description || '';
+        document.getElementById('edit-act-program-type').value = act.program_type || 'non_lomba';
+        document.getElementById('edit-act-trending').checked = !!act.is_trending_event;
+        document.getElementById('edit-act-impact-desc').value = act.impact_description || '';
+        document.getElementById('edit-act-achievement-title').value = act.achievement_title || '';
+        document.getElementById('edit-act-achievement-level').value = act.achievement_level || '';
+
+        const impacts = Array.isArray(act.impact_categories) ? act.impact_categories : [];
+        document.querySelectorAll('.edit-impact-checkbox').forEach(cb => {
+            cb.checked = impacts.includes(cb.value);
+        });
 
         const isPaid = !!act.is_paid;
         if (isPaid) {
             document.getElementById('edit-act-paid').checked = true;
             document.getElementById('edit-act-free').checked = false;
             toggleEditPaidFields(true);
-            document.getElementById('edit-act-price').value = act.ticket_price || '';
+            const priceInput = document.getElementById('edit-act-price');
+            priceInput.value = act.ticket_price || '';
+            if (window.formatNominalInput) {
+                window.formatNominalInput(priceInput);
+            }
         } else {
             document.getElementById('edit-act-free').checked = true;
             document.getElementById('edit-act-paid').checked = false;
@@ -844,14 +1024,8 @@
                 item.className = 'group relative rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-100 shadow-2xs cursor-pointer hover:ring-2 hover:ring-emerald-500 transition';
                 item.innerHTML = `
                     <img src="${url}" alt="Dokumentasi" class="w-full h-full object-cover" onclick="openStudentLightbox(${JSON.stringify(photoList).replace(/"/g, '&quot;')}, ${idx}, '${(act.title || '').replace(/'/g, "\\'")}')">
-                    ${photo.caption ? `<div class="absolute bottom-0 inset-x-0 bg-slate-950/70 p-1 text-[9px] text-white truncate text-center">${photo.caption}</div>` : ''}
-                    <form action="/mahasiswa/activities/${act.id}/photos/${photo.id}" method="POST" onsubmit="return confirm('Hapus foto ini?');" class="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 transition">
-                        <input type="hidden" name="_token" value="{{ csrf_token() }}">
-                        <input type="hidden" name="_method" value="DELETE">
-                        <button type="submit" class="p-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition" title="Hapus Foto">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                        </button>
-                    </form>
+                    <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-900/80 text-white text-[9px] font-bold">v${photo.version || 1}</span>
+                    ${photo.caption ? `<div class="absolute bottom-0 inset-x-0 bg-slate-950/70 p-1 text-[9px] text-white truncate text-center">${photo.caption}${photo.version_note ? ' (' + photo.version_note + ')' : ''}</div>` : ''}
                 `;
                 grid.appendChild(item);
             });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Mahasiswa;
 
 use App\Http\Controllers\Controller;
 use App\Models\AppNotification;
+use App\Models\FundingProposal;
 use App\Models\Period;
 use App\Models\UkmFinancialTransaction;
 use App\Models\UkmMemberDue;
@@ -98,6 +99,25 @@ class FinanceController extends Controller
             ->orderBy('order')
             ->get();
 
+        // 5. Detail Disposisi Dana Bantuan (Item 12 & 16: masuk ke Bendahara Khusus)
+        $disbursedProposals = $ukm->fundingProposals()
+            ->with(['activity', 'receipts'])
+            ->whereIn('status', [
+                FundingProposal::STATUS_APPROVED_BY_ADMIN,
+                FundingProposal::STATUS_COMPLETED,
+            ])
+            ->latest()
+            ->get();
+
+        $periodReport = $ukm->periodReports()
+            ->where('period_id', $activePeriod?->id)
+            ->first();
+
+        $virtualAccounts = $ukm->virtualAccounts()
+            ->with(['creator', 'period'])
+            ->latest()
+            ->get();
+
         return view('mahasiswa.finance.index', compact(
             'ukm',
             'activePeriod',
@@ -107,7 +127,10 @@ class FinanceController extends Controller
             'totalIncome',
             'totalExpense',
             'duesStats',
-            'activeMembers'
+            'activeMembers',
+            'disbursedProposals',
+            'periodReport',
+            'virtualAccounts'
         ));
     }
 

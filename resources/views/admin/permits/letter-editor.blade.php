@@ -7,84 +7,37 @@
     $isWr3 = $authUser->canApproveWr3();
     $isOperator = in_array($authUser->role, [\App\Models\User::ROLE_OPERATOR, \App\Models\User::ROLE_ADMIN]);
     $statusBadge = $permit->letter_status_badge;
+
+    $logoUnsilPath = public_path('images/logo-unsil.png');
+    $logoUnsilBase64 = file_exists($logoUnsilPath)
+        ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoUnsilPath))
+        : asset('images/logo-unsil.png');
+
+    $logoBluPath = public_path('images/logo-blu.png');
+    $logoBluBase64 = file_exists($logoBluPath)
+        ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoBluPath))
+        : asset('images/logo-blu.png');
 @endphp
 
 @section('content')
 <div class="max-w-7xl mx-auto space-y-6" x-data="letterEditorData()">
 
-    <!-- Top Breadcrumb & Actions Bar -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
+    <!-- Top Breadcrumb & Title Bar (Clean Header Without Crowded Buttons) -->
+    <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
             <a href="{{ route('admin.permits.show', $permit->id) }}"
-               class="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-emerald-800 hover:border-emerald-300 transition shadow-2xs">
+               class="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-emerald-800 hover:border-emerald-300 transition shadow-2xs shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             </a>
-            <div>
-                <div class="flex items-center gap-2">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Penerbitan Surat Dinas Resmi Kemahasiswaan</span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $statusBadge['bg'] }}">
-                        <span class="w-1.5 h-1.5 rounded-full {{ $statusBadge['dot'] }}"></span>
-                        {{ $statusBadge['label'] }}
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap shrink-0 {{ $statusBadge['bg'] }}">
+                        <span>{{ $statusBadge['label'] }}</span>
                     </span>
                 </div>
-                <h1 class="text-xl font-black text-slate-900 mt-0.5">Surat Balasan Izin Kegiatan (SIK)</h1>
+                <h1 class="text-xl font-black text-slate-900 mt-0.5 truncate">Surat Balasan Izin Kegiatan (SIK)</h1>
             </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-            <button type="button" @click="submitDownloadDocx()"
-               class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
-                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                <span>Unduh .docx</span>
-            </button>
-
-            <a :href="'{{ route('admin.permits.letter.print', $permit->id) }}?date_mode=' + dateMode" target="_blank"
-               class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
-                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                <span>Pratinjau / Cetak</span>
-            </a>
-
-            @if($isWr3 && ($permit->isLetterWaitingWr3() || $permit->isLetterDraft() || $permit->isLetterRevision()))
-                <!-- Actions Warek 3: TTD & Kembalikan ke Operator OR Minta Revisi -->
-                <button type="button" @click="submitSignByWr3()"
-                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-purple-900/20">
-                    <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                    <span>TTD &amp; Kembalikan ke Operator</span>
-                </button>
-                <button type="button" onclick="openRevisionModal()"
-                        class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
-                    <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
-                    <span>Kembalikan (Revisi)</span>
-                </button>
-            @endif
-
-            @if($permit->isLetterDraft() || $permit->isLetterRevision())
-                <!-- Actions Operator: Simpan Draft & Kirim ke Warek 3 -->
-                <button type="button" @click="submitSave()"
-                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
-                    <span>Simpan Draft</span>
-                </button>
-                <button type="button" @click="submitSendToWr3()"
-                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-700 via-indigo-700 to-indigo-800 hover:from-purple-800 hover:to-indigo-900 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-indigo-900/20">
-                    <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                    <span>Kirim ke Warek 3 (Ajukan TTD)</span>
-                </button>
-            @elseif($permit->isLetterWaitingWr3() && !$isWr3)
-                <!-- Operator view when waiting for Warek 3 -->
-                <button type="button" @click="submitRecallDraft()"
-                        class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
-                    <span>Tarik ke Draft Operator</span>
-                </button>
-            @elseif($permit->isLetterSigned() || $permit->isLetterSent())
-                <!-- Operator view after Warek 3 has signed -->
-                <button type="button" @click="submitSend()"
-                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-emerald-700/20">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>{{ $permit->isLetterSent() ? 'Kirim Pembaruan ke Mahasiswa' : 'Kirim ke Mahasiswa' }}</span>
-                </button>
-            @endif
         </div>
     </div>
 
@@ -217,7 +170,6 @@
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                             1. Kepala &amp; Nomor Surat
                         </span>
                         <span class="text-[10px] text-slate-400 font-medium">Kop Biro Kemahasiswaan</span>
@@ -294,7 +246,6 @@
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-teal-600"></span>
                             2. Tujuan &amp; Surat Pemohon
                         </span>
                     </div>
@@ -325,7 +276,6 @@
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
                             3. Rincian Jadwal Pelaksanaan
                         </span>
                         <span class="text-[10px] text-slate-400 font-medium">Hari otomatis locale id-ID</span>
@@ -389,7 +339,6 @@
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-amber-600"></span>
                             4. Sumber Pendanaan Kegiatan
                         </span>
                         <span class="text-[10px] text-slate-400 font-medium">Klausul DIPA (Item 7 &amp; 8)</span>
@@ -422,7 +371,6 @@
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-700"></span>
                             5. Ketentuan Izin Kegiatan
                         </span>
                         <button type="button" @click="resetConditions()"
@@ -447,7 +395,6 @@
                 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-slate-700"></span>
                             5. Penandatangan Resmi (WR 3)
                         </span>
                     </div>
@@ -573,25 +520,6 @@
                     </div>
                 </div>
 
-                <!-- Action Sticky Bar -->
-                <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky bottom-4 z-20">
-                    <span class="text-[11px] text-slate-500 font-medium">Perubahan formulir langsung terpratinjau pada lembar surat di bawah.</span>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <button type="button" @click="submitDownloadDocx()"
-                                class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                            <span>Unduh .docx</span>
-                        </button>
-                        <button type="button" @click="submitSave()"
-                                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shadow-xs">
-                            Simpan Draft
-                        </button>
-                        <button type="button" @click="submitSend()"
-                                class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-md shadow-emerald-700/20">
-                            Kirim ke Mahasiswa
-                        </button>
-                    </div>
-                </div>
             </form>
         </div>
 
@@ -600,16 +528,29 @@
             <div class="bg-slate-200/80 p-4 sm:p-6 rounded-3xl border border-slate-300 shadow-inner">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 px-2">
                     <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span class="text-xs font-black uppercase tracking-wider text-slate-700">Live Pratinjau Lembar Surat Resmi</span>
                         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200">Format A4</span>
                     </div>
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" @click="submitDownloadDocx()"
+                                class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold transition flex items-center gap-1"
+                                title="Unduh Word (.docx)">
+                            <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span>Word</span>
+                        </button>
+                        <button type="button" @click="submitDownloadPdf()"
+                                class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition flex items-center gap-1"
+                                :disabled="isGeneratingPdf"
+                                title="Unduh PDF">
+                            <svg x-show="!isGeneratingPdf" class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <svg x-show="isGeneratingPdf" class="w-3.5 h-3.5 text-rose-600 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                            <span x-text="isGeneratingPdf ? '...' : 'PDF'"></span>
+                        </button>
                         <span class="text-[11px] font-mono text-slate-500">210 × 297 mm</span>
                         <a :href="'{{ route('admin.permits.letter.print', $permit->id) }}?date_mode=' + dateMode" target="_blank"
                            class="text-xs font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-1 hover:underline">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                            <span>Buka Pratinjau Cetak Penuh</span>
+                            <span>Buka Pratinjau Penuh</span>
                         </a>
                     </div>
                 </div>
@@ -617,34 +558,34 @@
                 <!-- Overflow wrapper to prevent squishing on narrow viewports -->
                 <div class="overflow-x-auto pb-4 flex justify-center">
                     <!-- The Formal White Letter Sheet (Format Kertas A4: 210mm x 297mm) -->
-                    <div class="bg-white rounded-lg shadow-xl border border-slate-300 text-black relative"
-                         style="font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.25; width: 210mm; min-width: 210mm; max-width: 210mm; min-height: 297mm; padding: 15mm 20mm 20mm 20mm; box-sizing: border-box; position: relative;">
+                    <div id="letterSheetContainer"
+                         class="bg-white rounded-lg shadow-xl border border-slate-300 text-black relative"
+                         style="font-family: 'Times New Roman', Times, serif; font-size: 11pt; line-height: 1.25; width: 210mm; min-width: 210mm; max-width: 210mm; height: 296mm; max-height: 296mm; padding: 12mm 20mm 15mm 20mm; box-sizing: border-box; position: relative; overflow: hidden; page-break-after: avoid; page-break-inside: avoid; break-inside: avoid;">
 
                         <!-- Kop Surat Resmi (Sesuai Spesifikasi Teknis: Lebar Teks 170mm) -->
-                        <div style="position: relative; width: 170mm; margin: 0 auto 12px auto;">
+                        <div style="position: relative; width: 170mm; margin: 0 auto 8px auto;">
                             <!-- Logo di sisi kiri, ukuran 3 × 3 cm (rasio dikunci), rata margin kiri, ±0.13 cm di bawah awal paragraf pertama -->
-                            <img src="{{ asset('images/logo-unsil.png') }}"
+                            <img src="{{ $logoUnsilBase64 }}"
                                  alt="Logo UNSIL"
-                                 onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/2/29/Logo_Universitas_Siliwangi.png'"
                                  style="position: absolute; left: 0; top: 1.3mm; width: 30mm; height: 30mm; object-fit: contain; pointer-events: none; z-index: 10;">
                             <!-- Teks Kop: font Times New Roman, warna hitam, rata tengah (center), indent/padding 24mm -->
                             <div style="margin: 0; padding: 0 24mm; text-align: center; color: #000000; font-family: 'Times New Roman', Times, serif; letter-spacing: normal;">
-                                <p style="margin: 0; padding: 0; font-size: 16pt; font-weight: normal; line-height: 1.15;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,</p>
-                                <p style="margin: 0; padding: 0; font-size: 16pt; font-weight: normal; line-height: 1.15;">DAN TEKNOLOGI</p>
-                                <p style="margin: 0; padding: 0; font-size: 14pt; font-weight: bold; line-height: 1.15;">UNIVERSITAS SILIWANGI</p>
-                                <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115</p>
-                                <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Jalan Mugarsari Kecamatan Tamansari 46146</p>
-                                <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Telepon (0265) 330634, 333092 Faksimile (0265) 325812</p>
-                                <p style="margin: 0; padding: 0; font-size: 12pt; font-weight: normal; line-height: 1.15;">Laman: <a href="http://www.unsil.ac.id" style="color: #000000; text-decoration: none;">www.unsil.ac.id</a> Posel: <a href="mailto:info@unsil.ac.id" style="color: #000000; text-decoration: none;">info@unsil.ac.id</a></p>
+                                <p style="margin: 0; padding: 0; font-size: 15pt; font-weight: normal; line-height: 1.15;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,</p>
+                                <p style="margin: 0; padding: 0; font-size: 15pt; font-weight: normal; line-height: 1.15;">DAN TEKNOLOGI</p>
+                                <p style="margin: 0; padding: 0; font-size: 13.5pt; font-weight: bold; line-height: 1.15;">UNIVERSITAS SILIWANGI</p>
+                                <p style="margin: 0; padding: 0; font-size: 11pt; font-weight: normal; line-height: 1.15;">Jalan Siliwangi Nomor 24 Kota Tasikmalaya Kode Pos 46115</p>
+                                <p style="margin: 0; padding: 0; font-size: 11pt; font-weight: normal; line-height: 1.15;">Jalan Mugarsari Kecamatan Tamansari 46146</p>
+                                <p style="margin: 0; padding: 0; font-size: 11pt; font-weight: normal; line-height: 1.15;">Telepon (0265) 330634, 333092 Faksimile (0265) 325812</p>
+                                <p style="margin: 0; padding: 0; font-size: 11pt; font-weight: normal; line-height: 1.15;">Laman: <a href="http://www.unsil.ac.id" style="color: #000000; text-decoration: none;">www.unsil.ac.id</a> Posel: <a href="mailto:info@unsil.ac.id" style="color: #000000; text-decoration: none;">info@unsil.ac.id</a></p>
                             </div>
                             <!-- Garis Pemisah Kop: Panjang 17 cm, tebal 2.75 pt solid, 5 pt di bawah baris ke-7 -->
-                            <div style="margin: 0; padding-top: 5pt; width: 170mm;">
+                            <div style="margin: 0; padding-top: 4pt; width: 170mm;">
                                 <div style="width: 170mm; border-bottom: 2.75pt solid #000000; height: 0; margin: 0;"></div>
                             </div>
                         </div>
 
                     <!-- Letter Meta Table -->
-                    <table class="w-full text-[10pt] mb-3" style="border-collapse: collapse; line-height: 1.25;">
+                    <table class="w-full text-[10pt] mb-2" style="border-collapse: collapse; line-height: 1.25;">
                         <tr>
                             <td style="width: 75px; vertical-align: top;">Nomor</td>
                             <td style="width: 15px; vertical-align: top; text-align: center;">:</td>
@@ -664,13 +605,13 @@
                     </table>
 
                     <!-- Recipient -->
-                    <div class="mb-3 text-[10pt]" style="line-height: 1.25;">
+                    <div class="mb-2 text-[10pt]" style="line-height: 1.25;">
                         <p>Yth. <span x-text="cleanRecipient"></span></p>
                         <p>di Universitas Siliwangi</p>
                     </div>
 
                     <!-- Paragraph Opening -->
-                    <div class="text-justify text-[10.5pt] mb-2" style="line-height: 1.25;">
+                    <div class="text-justify text-[10pt] mb-1.5" style="line-height: 1.25;">
                         <p>
                             Sehubungan dengan surat Saudara
                             <span x-show="refLetterNumber">Nomor: <span x-text="refLetterNumber"></span></span>
@@ -679,7 +620,7 @@
                     </div>
 
                     <!-- Schedule Sub-Table -->
-                    <div class="mb-2">
+                    <div class="mb-1.5">
                         <table class="text-[10pt]" style="border-collapse: collapse; width: 100%; line-height: 1.25;">
                             <tr>
                                 <td style="width: 110px; padding: 1px 0;">Hari, Tanggal</td>
@@ -700,21 +641,21 @@
                     </div>
 
                     <!-- Body Principle Statement -->
-                    <div class="text-justify text-[10.5pt] mb-1" style="line-height: 1.25;">
+                    <div class="text-justify text-[10pt] mb-1" style="line-height: 1.25;">
                         <p>
                             Pada prinsipnya <span x-text="signatoryTitle || 'Wakil Rektor Bidang Kemahasiswaan dan Alumni'"></span> memberikan izin untuk mengikuti kegiatan tersebut, dengan ketentuan sebagai berikut:
                         </p>
                     </div>
 
                     <!-- Numbered Conditions List -->
-                    <ol class="list-decimal text-justify text-[10pt] mb-3" style="margin-left: 20px; line-height: 1.25;">
+                    <ol class="list-decimal text-justify text-[9.5pt] mb-2" style="margin-left: 20px; line-height: 1.22;">
                         <template x-for="(cond, index) in conditionsList" :key="index">
                             <li class="pl-0.5 mb-0.5"><span x-html="formatCondition(cond)"></span></li>
                         </template>
                     </ol>
 
                     <!-- Closing -->
-                    <div class="text-justify text-[10.5pt] mb-3.5" style="line-height: 1.25;">
+                    <div class="text-justify text-[10pt] mb-2" style="line-height: 1.25;">
                         <p>Demikian hal ini disampaikan, atas perhatiannya kami ucapkan terima kasih.</p>
                     </div>
 
@@ -722,10 +663,10 @@
                     <div style="margin-left: 58%; width: 42%; text-align: left; line-height: 1.25;" class="text-[10pt]">
                         <p><span x-html="signatoryTitle ? signatoryTitle.replace(/Kemahasiswaan dan Alumni/i, 'Kemahasiswaan<br>dan Alumni') : 'Wakil Rektor Bidang Kemahasiswaan<br>dan Alumni'"></span>,</p>
 
-                        <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel Resmi (Space 4 Baris / ~88px) atau Gambar TTD -->
-                        <div style="height: 88px; min-height: 88px; display: flex; align-items: center; justify-content: flex-start;" class="select-none" aria-hidden="true">
+                        <!-- Ruang Kosong untuk Tanda Tangan Fisik & Cap Stempel Resmi (Space 4 Baris / ~65px) atau Gambar TTD -->
+                        <div style="height: 65px; min-height: 65px; display: flex; align-items: center; justify-content: flex-start;" class="select-none" aria-hidden="true">
                             <template x-if="signatorySignature">
-                                <img :src="signatorySignature" alt="Tanda Tangan Pejabat" style="height: 80px; max-height: 86px; max-width: 250px; object-fit: contain;">
+                                <img :src="signatorySignature" alt="Tanda Tangan Pejabat" style="height: 60px; max-height: 65px; max-width: 220px; object-fit: contain;">
                             </template>
                         </div>
 
@@ -734,13 +675,86 @@
                     </div>
 
                     <!-- BLU Logo Emblem (Bottom Right Footer) -->
-                    <div style="position: absolute; right: 75px; bottom: 38px; width: 48px; height: 48px;" class="flex items-center justify-center pointer-events-none select-none">
-                        <img src="{{ asset('images/logo-blu.png') }}"
+                    <div style="position: absolute; right: 65px; bottom: 25px; width: 44px; height: 44px;" class="flex items-center justify-center pointer-events-none select-none">
+                        <img src="{{ $logoBluBase64 }}"
                              alt="Logo BLU SPEED"
-                             class="w-12 h-12 object-contain block">
+                             class="w-11 h-11 object-contain block">
                     </div>
 
                 </div>
+            </div>
+        </div>
+
+        <!-- Bottom Action Bar (Export & Workflow Actions) -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-3 sticky bottom-4 z-20">
+            <div class="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
+                <span>Perubahan formulir langsung terpratinjau pada lembar surat di atas.</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" @click="submitDownloadDocx()"
+                        class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
+                        title="Unduh naskah dalam format Microsoft Word (.docx)">
+                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>Unduh .docx</span>
+                </button>
+
+                <button type="button" @click="submitDownloadPdf()"
+                        class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
+                        :disabled="isGeneratingPdf"
+                        title="Unduh berkas PDF resmi secara langsung dari data formulir saat ini">
+                    <svg x-show="!isGeneratingPdf" class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <svg x-show="isGeneratingPdf" class="w-4 h-4 text-rose-600 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                    <span x-text="isGeneratingPdf ? 'Membuat PDF...' : 'Unduh PDF'"></span>
+                </button>
+
+                <a :href="'{{ route('admin.permits.letter.print', $permit->id) }}?date_mode=' + dateMode" target="_blank"
+                   class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    <span>Pratinjau / Cetak</span>
+                </a>
+
+                @if($isWr3 && ($permit->isLetterWaitingWr3() || $permit->isLetterDraft() || $permit->isLetterRevision()))
+                    <!-- Actions Warek 3: TTD & Kembalikan ke Operator OR Minta Revisi -->
+                    <button type="button" @click="submitSignByWr3()"
+                            class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-purple-900/20">
+                        <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                        <span>TTD &amp; Kembalikan ke Operator</span>
+                    </button>
+                    <button type="button" onclick="openRevisionModal()"
+                            class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+                        <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                        <span>Kembalikan (Revisi)</span>
+                    </button>
+                @endif
+
+                @if($permit->isLetterDraft() || $permit->isLetterRevision())
+                    <!-- Actions Operator: Simpan Draft & Kirim ke Warek 3 -->
+                    <button type="button" @click="submitSave()"
+                            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                        <span>Simpan Draft</span>
+                    </button>
+                    <button type="button" @click="submitSendToWr3()"
+                            class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-700 via-indigo-700 to-indigo-800 hover:from-purple-800 hover:to-indigo-900 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-indigo-900/20">
+                        <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                        <span>Kirim ke Warek 3 (Ajukan TTD)</span>
+                    </button>
+                @elseif($permit->isLetterWaitingWr3() && !$isWr3)
+                    <!-- Operator view when waiting for Warek 3 -->
+                    <button type="button" @click="submitRecallDraft()"
+                            class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                        <span>Tarik ke Draft Operator</span>
+                    </button>
+                @elseif($permit->isLetterSigned() || $permit->isLetterSent())
+                    <!-- Operator view after Warek 3 has signed -->
+                    <button type="button" @click="submitSend()"
+                            class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-emerald-700/20">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>{{ $permit->isLetterSent() ? 'Kirim Pembaruan ke Mahasiswa' : 'Kirim ke Mahasiswa' }}</span>
+                    </button>
+                @endif
             </div>
         </div>
 
@@ -783,6 +797,7 @@
 
 </div>
 
+<script src="{{ asset('vendor/html2pdf/html2pdf.bundle.min.js') }}"></script>
 <script>
 function openRevisionModal() {
     const el = document.getElementById('revisionModal');
@@ -1011,6 +1026,7 @@ function letterEditorData() {
         signatoryNip: @json($permit->signatory_nip ?: '197508192021211003'),
         sigTab: 'upload',
         signatorySignature: @json($permit->signatory_signature_url ?: ''),
+        isGeneratingPdf: false,
 
         get formattedDate() {
             if (!this.letterDate) return '';
@@ -1168,6 +1184,79 @@ function letterEditorData() {
                 document.getElementById('formMethod').value = prevMethod;
                 form.target = prevTarget;
             }, 500);
+        },
+
+        submitDownloadPdf() {
+            if (this.isGeneratingPdf) return;
+            this.isGeneratingPdf = true;
+
+            const element = document.getElementById('letterSheetContainer');
+            if (!element) {
+                alert('Elemen lembar surat tidak ditemukan.');
+                this.isGeneratingPdf = false;
+                return;
+            }
+
+            if (typeof html2pdf === 'undefined') {
+                alert('Pustaka pembuat PDF sedang dimuat. Silakan gunakan opsi Pratinjau / Cetak untuk Simpan sebagai PDF.');
+                this.isGeneratingPdf = false;
+                return;
+            }
+
+            const rawTitle = @json($permit->title);
+            const cleanTitle = rawTitle.replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 40);
+            const dateStr = this.letterDate ? this.letterDate.replace(/-/g, '_') : '{{ date('Y_m_d') }}';
+            const filename = `Format_SIK_${cleanTitle}_${dateStr}.pdf`;
+
+            // Save original styling
+            const originalShadow = element.style.boxShadow;
+            const originalBorder = element.style.border;
+            const originalRadius = element.style.borderRadius;
+
+            // Remove visual frame for pure A4 export
+            element.style.boxShadow = 'none';
+            element.style.border = 'none';
+            element.style.borderRadius = '0px';
+
+            const opt = {
+                margin: 0,
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: false,
+                    letterRendering: true,
+                    logging: false,
+                    scrollX: 0,
+                    scrollY: 0
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: 'avoid-all' }
+            };
+
+            html2pdf().from(element).set(opt).toPdf().get('pdf').then((pdf) => {
+                // Ensure strictly 1 single page: delete any accidental overflow page
+                while (pdf.internal.getNumberOfPages() > 1) {
+                    pdf.deletePage(pdf.internal.getNumberOfPages());
+                }
+            }).save()
+                .then(() => {
+                    this.isGeneratingPdf = false;
+                })
+                .catch((err) => {
+                    console.error('PDF generation error:', err);
+                    const fallbackUrl = "{{ route('admin.permits.letter.print', $permit->id) }}?download=pdf&date_mode=" + encodeURIComponent(this.dateMode || 'now');
+                    if (confirm('Ekspor langsung di peramban mengalami kendala. Buka halaman cetak/simpan PDF otomatis sekarang?')) {
+                        window.open(fallbackUrl, '_blank');
+                    }
+                })
+                .finally(() => {
+                    element.style.boxShadow = originalShadow;
+                    element.style.border = originalBorder;
+                    element.style.borderRadius = originalRadius;
+                    this.isGeneratingPdf = false;
+                });
         },
 
         submitSave() {

@@ -331,15 +331,15 @@
                             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">
                                 {{ $proposal->lpj_file ? 'Perbarui / Unggah Ulang Dokumen LPJ' : 'Unggah Dokumen Laporan Pertanggungjawaban (LPJ)' }}
                             </h3>
-                            <form method="POST" action="{{ route('mahasiswa.funding.lpj.store', $proposal) }}" enctype="multipart/form-data" class="space-y-3">
+                            <form method="POST" action="{{ route('mahasiswa.funding.lpj', $proposal) }}" enctype="multipart/form-data" class="space-y-3">
                                 @csrf
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
                                         <label class="block text-xs font-bold text-slate-700 mb-1">
                                             Total Realisasi Belanja Aktual (Rp) <span class="text-rose-500">*</span>
                                         </label>
-                                        <input type="number" name="realized_amount" value="{{ old('realized_amount', $proposal->realized_amount ?? $proposal->total_receipts_amount) }}"
-                                               min="0" required placeholder="Contoh: 4800000"
+                                        <input type="text" inputmode="numeric" data-nominal-input name="realized_amount" value="{{ old('realized_amount', $proposal->realized_amount ?? $proposal->total_receipts_amount) }}"
+                                               required placeholder="Contoh: 4.800.000"
                                                class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600">
                                         <p class="text-[10px] text-slate-400 mt-1">Total pengeluaran riil berdasarkan kuitansi.</p>
                                     </div>
@@ -387,7 +387,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">Nominal Nota (Rupiah) <span class="text-rose-500">*</span></label>
-                                    <input type="number" name="amount" min="1000" required placeholder="Contoh: 750000" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600">
+                                    <input type="text" inputmode="numeric" data-nominal-input name="amount" required placeholder="Contoh: 750.000" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-hidden focus:border-emerald-600">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kuitansi <span class="text-rose-500">*</span></label>

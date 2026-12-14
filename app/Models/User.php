@@ -270,6 +270,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Alias for isStudent.
+     */
+    public function isMahasiswa(): bool
+    {
+        return $this->isStudent();
+    }
+
+    /**
      * Get UKM led by this student
      */
     public function ukmAsLeader(): HasOne
@@ -339,14 +347,6 @@ class User extends Authenticatable
     public function periodRepresentatives(): HasMany
     {
         return $this->hasMany(UkmPeriodRepresentative::class);
-    }
-
-    /**
-     * Get facility and room bookings submitted by this user
-     */
-    public function facilityBookings(): HasMany
-    {
-        return $this->hasMany(FacilityBooking::class);
     }
 
     /**
@@ -668,8 +668,8 @@ class User extends Authenticatable
         if (! $this->isStudent()) {
             $metadata = match ($this->role) {
                 self::ROLE_WR3 => [
-                    'title' => 'Wakil Rektor 3 (Bidang Kemahasiswaan & Alumni)',
-                    'short_badge' => 'WAKIL REKTOR 3',
+                    'title' => 'Wakil Rektorat 3',
+                    'short_badge' => 'WAKIL REKTORAT 3',
                     'position' => 'Pimpinan Universitas / Disposisi Akhir',
                     'badge_classes' => 'bg-purple-100 text-purple-900 border-purple-300',
                     'dot_class' => 'bg-purple-600',

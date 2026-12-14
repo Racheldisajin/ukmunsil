@@ -39,7 +39,6 @@
                 <div class="flex flex-wrap items-center gap-2.5 mb-2">
                     @if($period->is_active)
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-400/20 text-emerald-200 border border-emerald-400/40">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                             Periode Aktif Saat Ini
                         </span>
                     @else
@@ -176,7 +175,6 @@
                                 {{ $rep->name }}
                             </p>
                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/70 mt-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
                                 <span>{{ $rep->position }}</span>
                             </span>
                             <div class="text-[11px] text-slate-500 mt-1 font-mono">

@@ -458,6 +458,13 @@ class ActivityPermit extends Model
             return $this->signatory_signature;
         }
 
+        $publicStoragePath = public_path('storage/'.$this->signatory_signature);
+        if (file_exists($publicStoragePath)) {
+            $mime = mime_content_type($publicStoragePath) ?: 'image/png';
+
+            return 'data:'.$mime.';base64,'.base64_encode(file_get_contents($publicStoragePath));
+        }
+
         return asset('storage/'.$this->signatory_signature);
     }
 
@@ -474,6 +481,13 @@ class ActivityPermit extends Model
             return $this->approver_signature;
         }
 
+        $publicStoragePath = public_path('storage/'.$this->approver_signature);
+        if (file_exists($publicStoragePath)) {
+            $mime = mime_content_type($publicStoragePath) ?: 'image/png';
+
+            return 'data:'.$mime.';base64,'.base64_encode(file_get_contents($publicStoragePath));
+        }
+
         return asset('storage/'.$this->approver_signature);
     }
 
@@ -488,6 +502,13 @@ class ActivityPermit extends Model
 
         if (str_starts_with($this->pic_signature, 'data:image/') || str_starts_with($this->pic_signature, 'http://') || str_starts_with($this->pic_signature, 'https://')) {
             return $this->pic_signature;
+        }
+
+        $publicStoragePath = public_path('storage/'.$this->pic_signature);
+        if (file_exists($publicStoragePath)) {
+            $mime = mime_content_type($publicStoragePath) ?: 'image/png';
+
+            return 'data:'.$mime.';base64,'.base64_encode(file_get_contents($publicStoragePath));
         }
 
         return asset('storage/'.$this->pic_signature);

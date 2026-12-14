@@ -76,11 +76,22 @@ class RoleMiddleware
                 return redirect()->route('admin.documents.index')->with('error', 'Akses dibatasi. Pengelolaan berkas arsip ormawa (tambah & hapus) merupakan tugas operasional Staf Kemahasiswaan.');
             }
 
-            // 4. Data Master (Kategori & Periode): Mutating actions only for Admin & Operator Kemahasiswaan
+            // 4. Data Master (Kategori, Periode, Slide, Berita): Mutating actions only for Admin & Operator Kemahasiswaan
             // Katim and Warek have Read-Only view access to index, but cannot mutate records
-            if ($request->routeIs(['admin.categories.store', 'admin.categories.update', 'admin.categories.destroy', 'admin.periods.store', 'admin.periods.update', 'admin.periods.destroy', 'admin.periods.set-active']) && ! $user->canManageMasterData()) {
-                return redirect()->route($request->routeIs('admin.categories.*') ? 'admin.categories.index' : 'admin.periods.index')
-                    ->with('error', 'Akses dibatasi. Modifikasi data master kategori dan periode merupakan kewenangan Operator Kemahasiswaan.');
+            if ($request->routeIs(['admin.categories.store', 'admin.categories.update', 'admin.categories.destroy', 'admin.periods.store', 'admin.periods.update', 'admin.periods.destroy', 'admin.periods.set-active', 'admin.slides.store', 'admin.slides.update', 'admin.slides.destroy', 'admin.news.store', 'admin.news.update', 'admin.news.destroy']) && ! $user->canManageMasterData()) {
+                $redirectRoute = 'admin.dashboard';
+                if ($request->routeIs('admin.categories.*')) {
+                    $redirectRoute = 'admin.categories.index';
+                } elseif ($request->routeIs('admin.periods.*')) {
+                    $redirectRoute = 'admin.periods.index';
+                } elseif ($request->routeIs('admin.slides.*')) {
+                    $redirectRoute = 'admin.slides.index';
+                } elseif ($request->routeIs('admin.news.*')) {
+                    $redirectRoute = 'admin.news.index';
+                }
+
+                return redirect()->route($redirectRoute)
+                    ->with('error', 'Akses dibatasi. Modifikasi data master kategori, periode, slide, dan berita merupakan kewenangan Operator Kemahasiswaan.');
             }
 
             // Bendahara doesn't need to view categories or periods (focussed on financial & activity report audit)
@@ -97,11 +108,6 @@ class RoleMiddleware
                 if ($user->isBendahara()) {
                     return redirect()->route('admin.funding.index')->with('error', 'Akses dibatasi. Bendahara Universitas berfokus pada audit pendanaan, verifikasi LPJ, dan pelaporan kegiatan.');
                 }
-            }
-
-            // Fasilitas: Pengelolaan master sarana dan verifikasi peminjaman (Super Admin & Operator)
-            if ($request->routeIs(['admin.facilities.store', 'admin.facilities.update', 'admin.facilities.destroy', 'admin.facilities.toggle']) && ! $user->canManageMasterData()) {
-                return redirect()->route('admin.facilities.index')->with('error', 'Akses dibatasi. Modifikasi data fasilitas kampus merupakan wewenang Operator Kemahasiswaan.');
             }
 
             // 6. Atur & Kirim Surat Balasan Resmi SIK: Hanya Pengelola SIK (Admin, Operator, Katim, WR 3)
@@ -152,6 +158,7 @@ class RoleMiddleware
             // Representative only routes
             $representativeOnlyRoutes = [
                 'mahasiswa.structure.*',
+                'mahasiswa.accounts.*',
                 'mahasiswa.profile.*',
                 'mahasiswa.submit',
                 'mahasiswa.applicants.*',

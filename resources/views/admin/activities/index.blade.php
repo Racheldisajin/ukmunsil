@@ -69,46 +69,26 @@
         <!-- Metric Stat Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-slate-100">
             <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Agenda</span>
-                    <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    </span>
-                </div>
-                <p class="text-xl sm:text-2xl font-black text-slate-900 mt-2">{{ number_format($totalActivities) }}</p>
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Agenda</span>
+                <p class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5 tabular-nums-kpi">{{ number_format($totalActivities) }}</p>
                 <p class="text-[10px] text-slate-500 mt-0.5">Program kerja terdaftar</p>
             </div>
 
             <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ada Dokumentasi</span>
-                    <span class="w-7 h-7 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    </span>
-                </div>
-                <p class="text-xl sm:text-2xl font-black text-teal-700 mt-2">{{ number_format($activitiesWithPhotos) }}</p>
-                <p class="text-[10px] text-slate-500 mt-0.5">{{ $totalActivities > 0 ? round(($activitiesWithPhotos / $totalActivities) * 100) : 0 }}% dari seluruh agenda</p>
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Ada Dokumentasi</span>
+                <p class="text-xl sm:text-2xl font-black text-teal-700 mt-1.5 tabular-nums-kpi">{{ number_format($activitiesWithPhotos) }}</p>
+                <p class="text-[10px] text-slate-500 mt-0.5 tabular-nums-kpi">{{ $totalActivities > 0 ? round(($activitiesWithPhotos / $totalActivities) * 100) : 0 }}% dari seluruh agenda</p>
             </div>
 
             <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Foto Terunggah</span>
-                    <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    </span>
-                </div>
-                <p class="text-xl sm:text-2xl font-black text-amber-900 mt-2">{{ number_format($totalPhotos) }}</p>
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Foto Terunggah</span>
+                <p class="text-xl sm:text-2xl font-black text-amber-900 mt-1.5 tabular-nums-kpi">{{ number_format($totalPhotos) }}</p>
                 <p class="text-[10px] text-slate-500 mt-0.5">Dokumentasi tersimpan</p>
             </div>
 
             <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">UKM Aktif Foto</span>
-                    <span class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                    </span>
-                </div>
-                <p class="text-xl sm:text-2xl font-black text-indigo-700 mt-2">{{ number_format($activeUkmsWithPhotos) }} / {{ $ukms->count() }}</p>
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">UKM Aktif Foto</span>
+                <p class="text-xl sm:text-2xl font-black text-indigo-700 mt-1.5 tabular-nums-kpi">{{ number_format($activeUkmsWithPhotos) }} / {{ $ukms->count() }}</p>
                 <p class="text-[10px] text-slate-500 mt-0.5">Ormawa mempublikasikan foto</p>
             </div>
         </div>

@@ -115,8 +115,6 @@
                                             <img src="{{ $u->getAvatarUrl($uRoleRow) }}"
                                                  alt="{{ $u->name }}" class="w-9 h-9 rounded-full object-cover block">
                                         </div>
-                                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full {{ $uTheme['dot'] }} ring-2 ring-white"
-                                              title="{{ $uRoleRow['title'] }}"></span>
                                     </div>
                                     <div>
                                         <p class="font-bold text-slate-900 text-xs">{{ $u->name }}</p>
@@ -153,7 +151,6 @@
                                     }
                                 @endphp
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border shadow-2xs {{ $roleBadge['bg'] }} whitespace-nowrap">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $roleBadge['dot'] ?? $uTheme['dot'] }} shrink-0"></span>
                                     <span>{{ $roleBadge['label'] }}</span>
                                 </span>
                             </td>
@@ -170,27 +167,22 @@
                                     @endphp
                                     @if($uRole['type'] === 'representative')
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200/90 shadow-2xs">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span>
                                             <span>Perwakilan Aktif: {{ $uRole['ukm_name'] }}</span>
                                         </span>
                                     @elseif($uRole['type'] === 'uploader')
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200/90 shadow-2xs">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 shrink-0"></span>
                                             <span>Mandat Upload: {{ $uRole['ukm_name'] }} ({{ $uRole['position'] }})</span>
                                         </span>
                                     @elseif($uRole['type'] === 'demisioner')
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/90 shadow-2xs">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0"></span>
                                             <span>Demisioner: {{ $uRole['ukm_name'] }}</span>
                                         </span>
                                     @elseif($uRole['type'] === 'member')
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-800 border border-sky-200/90 shadow-2xs">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-sky-600 shrink-0"></span>
                                             <span>Pengurus Terdaftar: {{ $uRole['ukm_name'] }}</span>
                                         </span>
                                     @else
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200/80">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
                                             <span>Mahasiswa Umum</span>
                                         </span>
                                     @endif
@@ -455,6 +447,7 @@
 
                 <!-- UKM Assignment for Dosen (Edit - Bisa Lebih Dari 1 UKM) -->
                 <div id="wrapper-edit-dosen-ukm" class="p-3 bg-amber-50/60 rounded-2xl border border-amber-200 hidden">
+                    <input type="hidden" name="sync_guided_ukms" id="edit-sync-guided-ukms" value="0">
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="block text-xs font-bold text-amber-950 uppercase tracking-wider">
                             Tugaskan Membina UKM (Bisa Lebih Dari 1)
@@ -555,15 +548,19 @@
             const role = document.getElementById('edit-user-role').value;
             const mhsWrapper = document.getElementById('wrapper-edit-ukm');
             const dosenWrapper = document.getElementById('wrapper-edit-dosen-ukm');
+            const syncGuidedInput = document.getElementById('edit-sync-guided-ukms');
             if (role === 'mahasiswa') {
                 mhsWrapper.classList.remove('hidden');
                 dosenWrapper.classList.add('hidden');
+                if (syncGuidedInput) syncGuidedInput.value = '0';
             } else if (role === 'dosen' || role === 'pembina') {
                 mhsWrapper.classList.add('hidden');
                 dosenWrapper.classList.remove('hidden');
+                if (syncGuidedInput) syncGuidedInput.value = '1';
             } else {
                 mhsWrapper.classList.add('hidden');
                 dosenWrapper.classList.add('hidden');
+                if (syncGuidedInput) syncGuidedInput.value = '0';
             }
         }
     }

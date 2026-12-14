@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Activity;
 use App\Models\Category;
-use App\Models\Facility;
 use App\Models\FundingProposal;
 use App\Models\OrganizationMember;
 use App\Models\Period;
@@ -38,8 +37,6 @@ class ComprehensiveSystemHealthTest extends TestCase
     private Period $period;
 
     private Category $category;
-
-    private Facility $facility;
 
     private Activity $activity;
 
@@ -174,16 +171,6 @@ class ComprehensiveSystemHealthTest extends TestCase
             'can_upload_document' => true,
         ]);
 
-        // Facility
-        $this->facility = Facility::create([
-            'name' => 'GOR Siliwangi Indoor',
-            'slug' => 'gor-siliwangi-indoor',
-            'category' => 'Gedung Olahraga',
-            'capacity' => 500,
-            'location' => 'Kampus 1 Lantai 1',
-            'is_active' => true,
-        ]);
-
         // Activity
         $this->activity = Activity::create([
             'ukm_id' => $this->ukm->id,
@@ -267,6 +254,7 @@ class ComprehensiveSystemHealthTest extends TestCase
             'mahasiswa.dashboard' => route('mahasiswa.dashboard'),
             'mahasiswa.profile.edit' => route('mahasiswa.profile.edit'),
             'mahasiswa.structure.index' => route('mahasiswa.structure.index'),
+            'mahasiswa.accounts.index' => route('mahasiswa.accounts.index'),
             'mahasiswa.applicants.index' => route('mahasiswa.applicants.index'),
             'mahasiswa.activities.index' => route('mahasiswa.activities.index'),
             'mahasiswa.documents.index' => route('mahasiswa.documents.index'),

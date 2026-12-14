@@ -59,6 +59,26 @@
             background: #065f46;
         }
 
+        .btn-docx {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+        }
+
+        .btn-docx:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-pdf {
+            background: #be123c;
+            color: #ffffff;
+            border: none;
+        }
+
+        .btn-pdf:hover {
+            background: #9f1239;
+        }
+
         .btn-secondary {
             background: #ffffff;
             color: #334155;
@@ -69,29 +89,32 @@
             background: #f8fafc;
         }
 
-        /* True A4 Paper Dimension (210mm x 297mm, Margins: Top 15mm, Bottom 20mm, Left 20mm, Right 20mm) */
+        /* True A4 Paper Dimension (210mm x 297mm, Margins: Top 12mm, Bottom 15mm, Left 20mm, Right 20mm) */
         .page {
             width: 210mm;
-            height: 297mm;
-            min-height: 297mm;
-            max-height: 297mm;
+            height: 296mm;
+            min-height: 296mm;
+            max-height: 296mm;
             margin: 0 auto;
             background: #ffffff;
-            padding: 15mm 20mm 20mm 20mm;
+            padding: 12mm 20mm 15mm 20mm;
             border: 1px solid #e2e8f0;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             position: relative;
             box-sizing: border-box;
             overflow: hidden;
-            font-size: 12pt;
+            font-size: 11pt;
             line-height: 1.25;
+            page-break-after: avoid !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
         }
 
         /* Kop Surat Resmi Universitas (Sesuai Spesifikasi Teknis) */
         .kop-container {
             position: relative;
             width: 170mm; /* Selebar area teks 17 cm */
-            margin-bottom: 12px;
+            margin-bottom: 8px;
         }
 
         .kop-logo {
@@ -164,8 +187,8 @@
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 12px;
-            font-size: 12pt;
+            margin-bottom: 8px;
+            font-size: 10pt;
             line-height: 1.25;
         }
 
@@ -176,21 +199,21 @@
         .meta-left td {
             padding: 1px 0;
             vertical-align: top;
-            font-size: 12pt;
+            font-size: 10pt;
             line-height: 1.25;
         }
 
         .meta-right {
             text-align: right;
             padding-top: 1px;
-            font-size: 12pt;
+            font-size: 10pt;
             line-height: 1.25;
         }
 
         /* Penerima */
         .letter-recipient {
-            margin-bottom: 12px;
-            font-size: 12pt;
+            margin-bottom: 8px;
+            font-size: 10pt;
             line-height: 1.25;
         }
 
@@ -201,13 +224,13 @@
 
         /* Body Paragraphs */
         .letter-body {
-            font-size: 12pt;
+            font-size: 10pt;
             line-height: 1.25;
             text-align: justify;
         }
 
         .letter-body p {
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             text-indent: 0;
             text-align: justify;
             line-height: 1.25;
@@ -215,9 +238,9 @@
 
         /* Schedule Details Table */
         table.schedule-table {
-            margin: 4px 0 8px 0;
+            margin: 2px 0 6px 0;
             border-collapse: collapse;
-            font-size: 12pt;
+            font-size: 10pt;
             line-height: 1.25;
             width: 100%;
         }
@@ -234,22 +257,22 @@
 
         /* Ketentuan List */
         ol.conditions-list {
-            margin: 4px 0 8px 0;
+            margin: 2px 0 6px 0;
             padding-left: 20px;
-            font-size: 12pt;
-            line-height: 1.25;
+            font-size: 9.5pt;
+            line-height: 1.22;
         }
 
         ol.conditions-list li {
-            margin-bottom: 2px;
+            margin-bottom: 1px;
             text-align: justify;
             padding-left: 2px;
-            line-height: 1.25;
+            line-height: 1.22;
         }
 
         /* Tanda Tangan */
         .signature-section {
-            margin-top: 14px;
+            margin-top: 10px;
             width: 100%;
         }
 
@@ -257,7 +280,7 @@
             margin-left: 58%;
             width: 42%;
             text-align: left;
-            font-size: 12pt;
+            font-size: 10pt;
             line-height: 1.25;
         }
 
@@ -267,12 +290,12 @@
         }
 
         .sig-space {
-            height: 88px;
-            min-height: 88px;
+            height: 65px;
+            min-height: 65px;
         }
 
         .signatory-name {
-            font-size: 12pt;
+            font-size: 10pt;
             font-weight: normal;
             text-decoration: none;
             margin: 0;
@@ -280,7 +303,7 @@
         }
 
         .signatory-nip {
-            font-size: 12pt;
+            font-size: 10pt;
             font-weight: normal;
             margin: 0;
             line-height: 1.25;
@@ -290,7 +313,7 @@
         .blu-footer {
             position: absolute;
             right: 20mm;
-            bottom: 10mm;
+            bottom: 8mm;
             width: 48px;
             height: 48px;
             display: flex;
@@ -326,12 +349,17 @@
         }
 
         @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
             html, body {
                 background: #ffffff !important;
                 padding: 0 !important;
                 margin: 0 !important;
                 width: 210mm !important;
-                height: 297mm !important;
+                height: 100% !important;
+                overflow: hidden !important;
             }
             .editable-field {
                 background: transparent !important;
@@ -341,16 +369,17 @@
             }
             .page {
                 width: 210mm !important;
-                height: 297mm !important;
-                min-height: 297mm !important;
-                max-height: 297mm !important;
+                height: 296mm !important;
+                min-height: 296mm !important;
+                max-height: 296mm !important;
                 border: none !important;
                 box-shadow: none !important;
-                padding: 15mm 20mm 20mm 20mm !important;
+                padding: 12mm 20mm 15mm 20mm !important;
                 margin: 0 !important;
                 overflow: hidden !important;
                 page-break-after: avoid !important;
                 page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
             .no-print {
                 display: none !important;
@@ -358,7 +387,7 @@
             .blu-footer {
                 position: absolute !important;
                 right: 20mm !important;
-                bottom: 10mm !important;
+                bottom: 8mm !important;
             }
         }
     </style>
@@ -369,23 +398,60 @@
         <a href="{{ url()->previous() }}" class="btn btn-secondary">
             &larr; Kembali
         </a>
-        <div style="display: flex; gap: 10px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            @php
+                $docxRoute = (auth()->check() && (auth()->user()->isUniversityStaff() || auth()->user()->isAdmin()))
+                    ? route('admin.permits.letter.docx', $permit->id)
+                    : route('mahasiswa.permits.letter.docx', $permit->id);
+
+                $logoUnsilPath = public_path('images/logo-unsil.png');
+                $logoUnsilBase64 = file_exists($logoUnsilPath)
+                    ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoUnsilPath))
+                    : asset('images/logo-unsil.png');
+
+                $logoBluPath = public_path('images/logo-blu.png');
+                $logoBluBase64 = file_exists($logoBluPath)
+                    ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoBluPath))
+                    : asset('images/logo-blu.png');
+            @endphp
+
+            <a href="{{ $docxRoute }}" class="btn btn-docx" id="btnDownloadDocx" title="Unduh naskah surat dalam format Microsoft Word (.docx)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>Unduh .docx</span>
+            </a>
+
+            <button type="button" onclick="downloadPdf()" class="btn btn-pdf" id="btnDownloadPdf" title="Unduh berkas PDF resmi secara langsung">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Unduh PDF Langsung</span>
+            </button>
+
             @if(auth()->check() && (auth()->user()->isUniversityStaff() || auth()->user()->isAdmin()))
                 <a href="{{ route('admin.permits.letter.edit', $permit->id) }}" class="btn btn-secondary">
                     Edit Template Surat
                 </a>
             @endif
-            <button onclick="window.print()" class="btn btn-primary">
-                Cetak Surat Dinas (PDF)
+
+            <button onclick="window.print()" class="btn btn-primary" title="Buka dialog pencetakan browser">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Dialog Cetak</span>
             </button>
         </div>
     </div>
 
+    @if(request('download') === 'pdf')
+        <div id="pdfDownloadingAlert" class="no-print" style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 10px 16px; margin: 0 auto 15px auto; width: 210mm; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #166534; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #16a34a;"><path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span id="pdfAlertText"><strong>Menyiapkan unduhan PDF...</strong> Berkas PDF resmi Anda sedang dibuat dan akan segera terunduh otomatis.</span>
+            </div>
+            <button onclick="document.getElementById('pdfDownloadingAlert').style.display='none'" style="background: transparent; border: none; font-size: 16px; cursor: pointer; color: #166534;">&times;</button>
+        </div>
+    @endif
+
     <div class="page">
         <!-- Kop Surat Resmi (Sesuai Spesifikasi Teknis) -->
         <div class="kop-container">
-            <img src="{{ asset('images/logo-unsil.png') }}" alt="Logo Universitas Siliwangi" class="kop-logo"
-                 onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/2/29/Logo_Universitas_Siliwangi.png'">
+            <img src="{{ $logoUnsilBase64 }}" alt="Logo Universitas Siliwangi" class="kop-logo">
             <div class="kop-content">
                 <p class="kop-p kop-line-1">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,</p>
                 <p class="kop-p kop-line-2">DAN TEKNOLOGI</p>
@@ -508,11 +574,12 @@
 
         <!-- BLU Logo Emblem (Bottom Right Footer) -->
         <div class="blu-footer">
-            <img src="{{ asset('images/logo-blu.png') }}" alt="Logo BLU SPEED">
+            <img src="{{ $logoBluBase64 }}" alt="Logo BLU SPEED">
         </div>
 
     </div>
 
+    <script src="{{ asset('vendor/html2pdf/html2pdf.bundle.min.js') }}"></script>
     <script>
         const officialStorageKey = 'sik_official_print_{{ $permit->id }}';
 
@@ -537,7 +604,120 @@
             } catch (e) {}
         }
 
-        document.addEventListener('DOMContentLoaded', loadOfficialStored);
+        let isGeneratingPdf = false;
+
+        function downloadPdf() {
+            if (isGeneratingPdf) return;
+            isGeneratingPdf = true;
+
+            const btn = document.getElementById('btnDownloadPdf');
+            const originalBtnHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `
+                    <svg class="animate-spin" style="width: 15px; height: 15px; display: inline-block; vertical-align: middle; margin-right: 6px; animation: spin 1s linear infinite;" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10" stroke-width="4" stroke="currentColor" stroke-dasharray="32" stroke-linecap="round" fill="none"/>
+                    </svg>
+                    <span>Membuat PDF...</span>
+                `;
+            }
+
+            const alertText = document.getElementById('pdfAlertText');
+            if (alertText) {
+                alertText.innerHTML = '<strong>Memproses lembar surat resmi...</strong> Mohon tunggu sejenak, berkas PDF sedang di-render.';
+            }
+
+            const pageElement = document.querySelector('.page');
+            if (!pageElement) {
+                alert('Lembar surat tidak ditemukan.');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtnHtml;
+                }
+                isGeneratingPdf = false;
+                return;
+            }
+
+            if (typeof html2pdf === 'undefined') {
+                alert('Pustaka pembuat PDF sedang dimuat. Silakan gunakan tombol Dialog Cetak untuk Simpan sebagai PDF.');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtnHtml;
+                }
+                isGeneratingPdf = false;
+                return;
+            }
+
+            const rawTitle = "{{ $permit->title }}";
+            const cleanTitle = rawTitle.replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 40);
+            const cleanDate = "{{ $permit->letter_date ? $permit->letter_date->format('Y_m_d') : date('Y_m_d') }}";
+            const filename = `Format_SIK_${cleanTitle}_${cleanDate}.pdf`;
+
+            // Save original styling
+            const originalShadow = pageElement.style.boxShadow;
+            const originalBorder = pageElement.style.border;
+
+            pageElement.style.boxShadow = 'none';
+            pageElement.style.border = 'none';
+
+            const opt = {
+                margin: 0,
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: false,
+                    letterRendering: true,
+                    logging: false,
+                    scrollY: 0,
+                    scrollX: 0
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: 'avoid-all' }
+            };
+
+            html2pdf().from(pageElement).set(opt).toPdf().get('pdf').then((pdf) => {
+                while (pdf.internal.getNumberOfPages() > 1) {
+                    pdf.deletePage(pdf.internal.getNumberOfPages());
+                }
+            }).save()
+                .then(() => {
+                    isGeneratingPdf = false;
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = `
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle; margin-right: 6px;"><path d="M5 13l4 4L19 7"/></svg>
+                            <span>Unduh Lagi (.pdf)</span>
+                        `;
+                    }
+                    if (alertText) {
+                        alertText.innerHTML = '<strong>✓ Berkas PDF berhasil diunduh!</strong> Silakan periksa folder unduhan Anda.';
+                    }
+                })
+                .catch((err) => {
+                    console.error('PDF error:', err);
+                    isGeneratingPdf = false;
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = originalBtnHtml;
+                    }
+                    alert('Gagal membuat PDF otomatis. Silakan gunakan tombol Dialog Cetak.');
+                })
+                .finally(() => {
+                    pageElement.style.boxShadow = originalShadow;
+                    pageElement.style.border = originalBorder;
+                    isGeneratingPdf = false;
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadOfficialStored();
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('download') === 'pdf') {
+                setTimeout(downloadPdf, 600);
+            }
+        });
     </script>
 
 </body>

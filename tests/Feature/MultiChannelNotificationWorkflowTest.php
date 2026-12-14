@@ -74,23 +74,23 @@ class MultiChannelNotificationWorkflowTest extends TestCase
 
         $notif = AppNotification::send(
             user: $this->user,
-            title: 'Jadwal Peminjaman Ruangan Disetujui',
-            message: 'Peminjaman Auditorium Mandala telah disetujui oleh admin Sarpras.',
-            type: 'facility_approved',
-            url: 'http://localhost:8000/mahasiswa/facilities/1',
+            title: 'Pengajuan SIK Kegiatan Disetujui',
+            message: 'Surat Izin Kegiatan Seminar Akbar telah disetujui oleh Kemahasiswaan.',
+            type: 'sik_approved',
+            url: 'http://localhost:8000/mahasiswa/sik',
             channels: ['database', 'mail', 'whatsapp']
         );
 
         $this->assertDatabaseHas('app_notifications', [
             'id' => $notif->id,
             'user_id' => $this->user->id,
-            'title' => 'Jadwal Peminjaman Ruangan Disetujui',
+            'title' => 'Pengajuan SIK Kegiatan Disetujui',
             'is_read' => false,
         ]);
 
         Mail::assertSent(AppNotificationMail::class, function (AppNotificationMail $mail) {
             return $mail->hasTo('fajar@student.unsil.ac.id') &&
-                   $mail->title === 'Jadwal Peminjaman Ruangan Disetujui';
+                   $mail->title === 'Pengajuan SIK Kegiatan Disetujui';
         });
     }
 

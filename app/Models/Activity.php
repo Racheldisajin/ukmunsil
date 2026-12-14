@@ -18,14 +18,27 @@ use Illuminate\Support\Facades\Storage;
     'title',
     'slug',
     'category',
+    'program_type',
     'description',
+    'impact_categories',
+    'impact_description',
     'location',
     'event_date',
     'status',
+    'validation_status',
+    'validated_by',
+    'validated_at',
+    'validation_notes',
+    'created_by',
     'is_paid',
+    'is_trending_event',
+    'hits_count',
+    'achievement_title',
+    'achievement_level',
     'ticket_price',
     'ticket_url',
     'image',
+    'evidence_file',
 ])]
 class Activity extends Model
 {
@@ -39,9 +52,55 @@ class Activity extends Model
 
     public const CATEGORY_PELATIHAN = 'pelatihan';
 
+    public const CATEGORY_WORKSHOP = 'workshop';
+
+    public const CATEGORY_SEMINAR = 'seminar';
+
     public const CATEGORY_PELAKSANAAN_LOMBA = 'pelaksanaan_lomba';
 
+    public const CATEGORY_RUTIN = 'rutin';
+
     public const CATEGORY_LAINNYA = 'lainnya';
+
+    /**
+     * Standalone activity / proker category options (one label per option).
+     *
+     * @var array<string, string>
+     */
+    public const CATEGORY_OPTIONS = [
+        self::CATEGORY_LOMBA => 'Partisipasi Lomba',
+        self::CATEGORY_PELAKSANAAN_LOMBA => 'Penyelenggaraan Lomba',
+        self::CATEGORY_PELATIHAN => 'Pelatihan',
+        self::CATEGORY_WORKSHOP => 'Workshop',
+        self::CATEGORY_SEMINAR => 'Seminar',
+        self::CATEGORY_RUTIN => 'Kegiatan Rutin',
+        self::CATEGORY_LAINNYA => 'Kegiatan Umum',
+    ];
+
+    public const PROGRAM_TYPE_LOMBA = 'lomba';
+
+    public const PROGRAM_TYPE_NON_LOMBA = 'non_lomba';
+
+    public const STATUS_UPCOMING = 'upcoming';
+
+    public const STATUS_ONGOING = 'ongoing';
+
+    public const STATUS_COMPLETED = 'completed';
+
+    public const VALIDATION_DRAFT = 'draft';
+
+    public const VALIDATION_PENDING_PEMBINA = 'pending_pembina';
+
+    public const VALIDATION_APPROVED_PEMBINA = 'approved_pembina';
+
+    public const VALIDATION_REVISION_PEMBINA = 'revision_pembina';
+
+    public const IMPACT_OPTIONS = [
+        'ekonomi' => 'Dampak Ekonomi',
+        'sosial' => 'Dampak Sosial',
+        'lingkungan' => 'Dampak Lingkungan',
+        'kurikulum' => 'Dampak Kurikulum',
+    ];
 
     /**
      * Cast attributes
@@ -53,7 +112,11 @@ class Activity extends Model
         return [
             'event_date' => 'date',
             'is_paid' => 'boolean',
+            'is_trending_event' => 'boolean',
+            'hits_count' => 'integer',
             'ticket_price' => 'integer',
+            'impact_categories' => 'array',
+            'validated_at' => 'datetime',
         ];
     }
 
@@ -98,6 +161,97 @@ class Activity extends Model
     }
 
     /**
+     * Lecturer/advisor who validated this proker.
+     */
+    public function validator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'validated_by');
+    }
+
+    /**
+     * User who designed/created this proker.
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Determine whether this proker is validated and locked by Pembina.
+     */
+    public function isLockedByPembina(): bool
+    {
+        return $this->validation_status === self::VALIDATION_APPROVED_PEMBINA;
+    }
+
+    /**
+     * Determine whether this proker is a competition (Lomba) or Non-Lomba.
+     */
+    public function isLomba(): bool
+    {
+        if ($this->program_type === self::PROGRAM_TYPE_LOMBA) {
+            return true;
+        }
+
+        if ($this->program_type === self::PROGRAM_TYPE_NON_LOMBA) {
+            return in_array($this->category, [self::CATEGORY_LOMBA, self::CATEGORY_PELAKSANAAN_LOMBA], true);
+        }
+
+        return false;
+    }
+
+    /**
+     * Normalized program type label.
+     */
+    public function getProgramTypeLabelAttribute(): string
+    {
+        return $this->isLomba() ? 'Lomba' : 'Non-Lomba';
+    }
+
+    /**
+     * Evidence file URL accessor.
+     */
+    public function getEvidenceUrlAttribute(): ?string
+    {
+        return $this->evidence_file ? Storage::url($this->evidence_file) : null;
+    }
+
+    /**
+     * Validation status badge metadata.
+     *
+     * @return array{label: string, bg: string, text: string, border: string}
+     */
+    public function getValidationBadgeAttribute(): array
+    {
+        return match ($this->validation_status) {
+            self::VALIDATION_APPROVED_PEMBINA => [
+                'label' => 'Tervalidasi Pembina (Terkunci)',
+                'bg' => 'bg-emerald-50',
+                'text' => 'text-emerald-800',
+                'border' => 'border-emerald-200',
+            ],
+            self::VALIDATION_REVISION_PEMBINA => [
+                'label' => 'Revisi Pembina',
+                'bg' => 'bg-amber-50',
+                'text' => 'text-amber-800',
+                'border' => 'border-amber-200',
+            ],
+            self::VALIDATION_DRAFT => [
+                'label' => 'Rancangan Pembina',
+                'bg' => 'bg-indigo-50',
+                'text' => 'text-indigo-800',
+                'border' => 'border-indigo-200',
+            ],
+            default => [
+                'label' => 'Menunggu Validasi Pembina',
+                'bg' => 'bg-sky-50',
+                'text' => 'text-sky-800',
+                'border' => 'border-sky-200',
+            ],
+        };
+    }
+
+    /**
      * Category badge metadata
      *
      * @return array{label: string, short_label: string, bg: string, text: string, border: string, dot: string, icon: string}
@@ -106,7 +260,7 @@ class Activity extends Model
     {
         return match ($this->category) {
             self::CATEGORY_LOMBA => [
-                'label' => 'Lomba (Partisipasi Kompetisi)',
+                'label' => 'Partisipasi Lomba',
                 'short_label' => 'Lomba',
                 'bg' => 'bg-amber-50',
                 'text' => 'text-amber-800',
@@ -115,7 +269,7 @@ class Activity extends Model
                 'icon' => 'trophy',
             ],
             self::CATEGORY_PELATIHAN => [
-                'label' => 'Pelatihan / Workshop / Seminar',
+                'label' => 'Pelatihan',
                 'short_label' => 'Pelatihan',
                 'bg' => 'bg-sky-50',
                 'text' => 'text-sky-800',
@@ -123,17 +277,44 @@ class Activity extends Model
                 'dot' => 'bg-sky-500',
                 'icon' => 'academic-cap',
             ],
+            self::CATEGORY_WORKSHOP => [
+                'label' => 'Workshop',
+                'short_label' => 'Workshop',
+                'bg' => 'bg-indigo-50',
+                'text' => 'text-indigo-800',
+                'border' => 'border-indigo-200',
+                'dot' => 'bg-indigo-500',
+                'icon' => 'academic-cap',
+            ],
+            self::CATEGORY_SEMINAR => [
+                'label' => 'Seminar',
+                'short_label' => 'Seminar',
+                'bg' => 'bg-teal-50',
+                'text' => 'text-teal-800',
+                'border' => 'border-teal-200',
+                'dot' => 'bg-teal-500',
+                'icon' => 'academic-cap',
+            ],
             self::CATEGORY_PELAKSANAAN_LOMBA => [
-                'label' => 'Pelaksanaan Lomba (Penyelenggara Turnamen)',
-                'short_label' => 'Pelaksanaan Lomba',
+                'label' => 'Penyelenggaraan Lomba',
+                'short_label' => 'Penyelenggara',
                 'bg' => 'bg-emerald-50',
                 'text' => 'text-emerald-800',
                 'border' => 'border-emerald-200',
                 'dot' => 'bg-emerald-600',
                 'icon' => 'sparkles',
             ],
+            self::CATEGORY_RUTIN => [
+                'label' => 'Kegiatan Rutin',
+                'short_label' => 'Rutin',
+                'bg' => 'bg-slate-50',
+                'text' => 'text-slate-700',
+                'border' => 'border-slate-200',
+                'dot' => 'bg-slate-500',
+                'icon' => 'calendar',
+            ],
             default => [
-                'label' => 'Kegiatan Umum / Rutin',
+                'label' => 'Kegiatan Umum',
                 'short_label' => 'Umum',
                 'bg' => 'bg-slate-50',
                 'text' => 'text-slate-700',

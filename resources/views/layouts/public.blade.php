@@ -1,150 +1,172 @@
 @extends('layouts.app')
 
 @section('body')
-<div class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+<div x-data="{ mobileMenuOpen: false, scrolled: false }"
+     @scroll.window="scrolled = window.scrollY > 12"
+     @keydown.escape.window="mobileMenuOpen = false"
+     class="min-h-screen flex flex-col bg-[#f7faf8] text-slate-800">
     <!-- Navbar -->
-    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs transition duration-200">
+    <header :class="scrolled ? 'bg-white/95 backdrop-blur-md shadow-md shadow-emerald-950/5 border-slate-200' : 'bg-white border-slate-200/80'"
+            class="sticky top-0 z-50 border-b transition-all duration-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20 gap-4">
                 <!-- Brand Logo -->
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5 sm:gap-3 group shrink-0 min-w-0">
-                    <img src="{{ asset('images/logo-unsil.png') }}" alt="Universitas Siliwangi" class="w-10 h-10 sm:w-12 sm:h-12 object-contain drop-shadow-sm group-hover:scale-105 transition duration-200 shrink-0">
+                    <img src="{{ asset('images/logo-unsil.png') }}" alt="Universitas Siliwangi" width="48" height="48" class="w-10 h-10 sm:w-12 sm:h-12 object-contain group-hover:scale-105 transition-transform duration-200 shrink-0">
                     <div class="min-w-0">
                         <span class="text-base sm:text-xl font-extrabold tracking-tight text-emerald-950 block truncate">Universitas Siliwangi</span>
-                        <span class="text-[10px] sm:text-xs text-emerald-800 font-semibold flex items-center gap-1.5 truncate">
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
-                            <span class="truncate">Portal Profil & Organisasi UKM</span>
+                        <span class="text-[10px] sm:text-xs text-emerald-800 font-semibold block truncate">
+                            Portal Profil &amp; Organisasi UKM
                         </span>
                     </div>
                 </a>
 
                 <!-- Desktop Navigation Links -->
-                <nav class="hidden md:flex items-center gap-5 lg:gap-8 text-sm font-semibold">
+                <nav class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-semibold" aria-label="Navigasi Publik">
                     <a href="{{ route('home') }}" id="nav-link-home"
-                       class="relative py-1 transition {{ request()->routeIs('home') ? 'text-emerald-800 font-bold' : 'text-slate-600 hover:text-emerald-800' }}">
+                       class="relative px-3.5 py-2 rounded-xl transition-colors duration-150 {{ request()->routeIs('home') ? 'text-emerald-900 bg-emerald-50 font-bold' : 'text-slate-600 hover:text-emerald-900 hover:bg-emerald-50/60' }}">
                         <span>Beranda</span>
-                        <span id="nav-indicator-home" class="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-emerald-600 to-amber-500 rounded-full {{ request()->routeIs('home') ? '' : 'hidden' }}"></span>
+                        <span id="nav-indicator-home" class="absolute bottom-1 left-3.5 right-3.5 h-0.5 bg-gradient-to-r from-emerald-700 to-amber-500 rounded-full {{ request()->routeIs('home') ? '' : 'hidden' }}"></span>
                     </a>
                     <a href="{{ route('ukm.index') }}" id="nav-link-ukm"
-                       class="relative py-1 transition {{ request()->routeIs('ukm.*') ? 'text-emerald-800 font-bold' : 'text-slate-600 hover:text-emerald-800' }}">
+                       class="relative px-3.5 py-2 rounded-xl transition-colors duration-150 {{ request()->routeIs('ukm.*') ? 'text-emerald-900 bg-emerald-50 font-bold' : 'text-slate-600 hover:text-emerald-900 hover:bg-emerald-50/60' }}">
                         <span>UKM</span>
                         @if(request()->routeIs('ukm.*'))
-                            <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-emerald-600 to-amber-500 rounded-full"></span>
+                            <span class="absolute bottom-1 left-3.5 right-3.5 h-0.5 bg-gradient-to-r from-emerald-700 to-amber-500 rounded-full"></span>
                         @endif
                     </a>
-                    <!-- Event Kampus (Direct Link, No Popup/Dropdown) -->
                     <a href="{{ route('events.index') }}" id="nav-link-activities"
-                       class="relative py-1 transition {{ (request()->routeIs('activities.*') || request()->routeIs('events.*')) ? 'text-emerald-800 font-bold' : 'text-slate-600 hover:text-emerald-800' }}">
-                        <span>Event Kampus</span>
+                       class="relative px-3.5 py-2 rounded-xl transition-colors duration-150 {{ (request()->routeIs('activities.*') || request()->routeIs('events.*')) ? 'text-emerald-900 bg-emerald-50 font-bold' : 'text-slate-600 hover:text-emerald-900 hover:bg-emerald-50/60' }}">
+                        <span>Event Hits</span>
                         @if(request()->routeIs('activities.*') || request()->routeIs('events.*'))
-                            <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-emerald-600 to-amber-500 rounded-full"></span>
+                            <span class="absolute bottom-1 left-3.5 right-3.5 h-0.5 bg-gradient-to-r from-emerald-700 to-amber-500 rounded-full"></span>
                         @endif
                     </a>
-                    <a href="{{ route('sik.verify') }}" id="nav-link-sik"
-                       class="relative py-1 transition {{ request()->routeIs('sik.*') ? 'text-emerald-800 font-bold' : 'text-slate-600 hover:text-emerald-800' }}">
-                        <span>Verifikasi SIK</span>
-                        @if(request()->routeIs('sik.*'))
-                            <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-emerald-600 to-amber-500 rounded-full"></span>
+                    <a href="{{ route('prokers.index') }}" id="nav-link-prokers"
+                       class="relative px-3.5 py-2 rounded-xl transition-colors duration-150 {{ request()->routeIs('prokers.*') ? 'text-emerald-900 bg-emerald-50 font-bold' : 'text-slate-600 hover:text-emerald-900 hover:bg-emerald-50/60' }}">
+                        <span>Proker UKM</span>
+                        @if(request()->routeIs('prokers.*'))
+                            <span class="absolute bottom-1 left-3.5 right-3.5 h-0.5 bg-gradient-to-r from-emerald-700 to-amber-500 rounded-full"></span>
+                        @endif
+                    </a>
+                    <a href="{{ route('news.index') }}" id="nav-link-news"
+                       class="relative px-3.5 py-2 rounded-xl transition-colors duration-150 {{ request()->routeIs('news.*') ? 'text-emerald-900 bg-emerald-50 font-bold' : 'text-slate-600 hover:text-emerald-900 hover:bg-emerald-50/60' }}">
+                        <span>Berita</span>
+                        @if(request()->routeIs('news.*'))
+                            <span class="absolute bottom-1 left-3.5 right-3.5 h-0.5 bg-gradient-to-r from-emerald-700 to-amber-500 rounded-full"></span>
                         @endif
                     </a>
                     <a href="{{ route('oprec.index') }}" id="nav-link-oprec"
-                       class="relative py-1 transition {{ request()->routeIs('oprec.*') ? 'text-emerald-800 font-bold' : 'text-slate-600 hover:text-emerald-800' }}">
-                        <span class="inline-flex items-center gap-1.5">
-                            <span>Oprec UKM</span>
-                            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                        </span>
+                       class="relative px-3.5 py-2 rounded-xl transition-colors duration-150 {{ request()->routeIs('oprec.*') ? 'text-emerald-900 bg-emerald-50 font-bold' : 'text-slate-600 hover:text-emerald-900 hover:bg-emerald-50/60' }}">
+                        <span>Oprec UKM</span>
                         @if(request()->routeIs('oprec.*'))
-                            <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-emerald-600 to-amber-500 rounded-full"></span>
+                            <span class="absolute bottom-1 left-3.5 right-3.5 h-0.5 bg-gradient-to-r from-emerald-700 to-amber-500 rounded-full"></span>
                         @endif
                     </a>
                     <a href="{{ route('home') }}#kontak-layanan" id="nav-link-kontak"
-                       class="relative py-1 transition text-slate-600 hover:text-emerald-800">
-                        <span>Kontak & Layanan</span>
-                        <span id="nav-indicator-kontak" class="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-emerald-600 to-amber-500 rounded-full hidden"></span>
+                       class="relative px-3.5 py-2 rounded-xl transition-colors duration-150 text-slate-600 hover:text-emerald-900 hover:bg-emerald-50/60">
+                        <span>Kontak &amp; Layanan</span>
+                        <span id="nav-indicator-kontak" class="absolute bottom-1 left-3.5 right-3.5 h-0.5 bg-gradient-to-r from-emerald-700 to-amber-500 rounded-full hidden"></span>
                     </a>
                 </nav>
 
-                <!-- Auth Action Button (Desktop) & Mobile Hamburger Button -->
+                <!-- Auth Action Button (Desktop) & Mobile Menu Button -->
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                     <div class="hidden sm:flex items-center gap-3">
                         @auth
                             @php
                                 $dashboardRoute = match(auth()->user()->role) {
-                                    'admin' => route('admin.dashboard'),
-                                    'dosen' => route('dosen.dashboard'),
+                                    'admin', 'operator', 'bendahara_univ', 'katim_kemahasiswaan', 'wr_3' => route('admin.dashboard'),
+                                    'dosen', 'pembina' => route('dosen.dashboard'),
                                     default => route('mahasiswa.dashboard'),
                                 };
                             @endphp
-                            <a href="{{ $dashboardRoute }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-900 hover:from-emerald-800 hover:to-emerald-950 text-white text-xs sm:text-sm font-semibold shadow-md shadow-emerald-950/20 transition">
-                                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                            <a href="{{ $dashboardRoute }}" class="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-900 hover:from-emerald-800 hover:to-emerald-950 text-white text-xs sm:text-sm font-semibold shadow-md shadow-emerald-950/15 transition">
+                                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                                 <span>Dashboard</span>
                             </a>
                         @else
-                            <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 hover:from-emerald-800 hover:to-emerald-950 text-white text-sm font-bold shadow-md shadow-emerald-900/25 transition transform hover:-translate-y-0.5">
-                                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                            <a href="{{ route('login') }}" class="btn-tactile inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-900 hover:from-emerald-800 hover:to-emerald-950 text-white text-sm font-bold shadow-md shadow-emerald-900/20 transition transform hover:-translate-y-0.5">
+                                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
                                 <span>Masuk Portal</span>
                             </a>
                         @endauth
                     </div>
 
-                    <!-- Mobile Menu Hamburger Button -->
+                    <!-- Mobile Menu Button (with visible label + >=44px tap target) -->
                     <button type="button" id="mobile-menu-btn"
-                            class="md:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 hover:text-emerald-700 border border-slate-200 transition focus:outline-none"
-                            aria-label="Buka Menu Navigasi">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" id="hamburger-icon">
+                            @click="mobileMenuOpen = !mobileMenuOpen"
+                            :aria-expanded="mobileMenuOpen.toString()"
+                            aria-controls="mobile-menu"
+                            class="md:hidden inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 border border-slate-200 transition"
+                            aria-label="Buka atau Tutup Menu Navigasi">
+                        <svg x-show="!mobileMenuOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
-                        <svg class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" id="close-icon">
+                        <svg x-show="mobileMenuOpen" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
+                        <span class="text-xs font-bold" x-text="mobileMenuOpen ? 'Tutup' : 'Menu'">Menu</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Mobile Drawer Menu: Smooth, Elevated & Beautiful -->
-            <div id="mobile-menu" class="hidden md:hidden py-3 border-t border-slate-200/80 space-y-1">
-                <a href="{{ route('home') }}" id="mobile-nav-link-home" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition {{ request()->routeIs('home') ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/70 shadow-2xs font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">
-                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <!-- Mobile Drawer Menu: Smooth Alpine Reveal -->
+            <div id="mobile-menu"
+                 x-show="mobileMenuOpen"
+                 x-cloak
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 -translate-y-2"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 translate-y-0"
+                 x-transition:leave-end="opacity-0 -translate-y-2"
+                 class="md:hidden py-3 border-t border-slate-200/80 space-y-1.5">
+                <a href="{{ route('home') }}" id="mobile-nav-link-home" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm transition {{ request()->routeIs('home') ? 'bg-emerald-50 text-emerald-900 border border-emerald-200/70 shadow-2xs font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">
+                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                     <span>Beranda</span>
                 </a>
-                <a href="{{ route('ukm.index') }}" id="mobile-nav-link-ukm" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition {{ request()->routeIs('ukm.*') ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/70 shadow-2xs' : 'text-slate-700 hover:bg-slate-50' }}">
-                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                <a href="{{ route('ukm.index') }}" id="mobile-nav-link-ukm" class="flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-bold transition {{ request()->routeIs('ukm.*') ? 'bg-emerald-50 text-emerald-900 border border-emerald-200/70 shadow-2xs' : 'text-slate-700 hover:bg-slate-50' }}">
+                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                     <span>UKM</span>
                 </a>
-                <!-- Mobile Event Link (Direct, No Sub-menu) -->
-                <a href="{{ route('events.index') }}" id="mobile-nav-link-events" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition {{ (request()->routeIs('activities.*') || request()->routeIs('events.*')) ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/70 shadow-2xs' : 'text-slate-700 hover:bg-slate-50' }}">
-                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <span>Event Kampus</span>
+                <a href="{{ route('events.index') }}" id="mobile-nav-link-events" class="flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-bold transition {{ (request()->routeIs('activities.*') || request()->routeIs('events.*')) ? 'bg-emerald-50 text-emerald-900 border border-emerald-200/70 shadow-2xs' : 'text-slate-700 hover:bg-slate-50' }}">
+                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>Event Hits</span>
                 </a>
-                <a href="{{ route('sik.verify') }}" id="mobile-nav-link-sik" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition {{ request()->routeIs('sik.*') ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/70 shadow-2xs' : 'text-slate-700 hover:bg-slate-50' }}">
-                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    <span>Verifikasi SIK Resmi</span>
+                <a href="{{ route('prokers.index') }}" id="mobile-nav-link-prokers" class="flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-bold transition {{ request()->routeIs('prokers.*') ? 'bg-emerald-50 text-emerald-900 border border-emerald-200/70 shadow-2xs' : 'text-slate-700 hover:bg-slate-50' }}">
+                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    <span>Proker UKM</span>
                 </a>
-                <a href="{{ route('oprec.index') }}" id="mobile-nav-link-oprec" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition {{ request()->routeIs('oprec.*') ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/70 shadow-2xs' : 'text-slate-700 hover:bg-slate-50' }}">
-                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                <a href="{{ route('news.index') }}" id="mobile-nav-link-news" class="flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-bold transition {{ request()->routeIs('news.*') ? 'bg-emerald-50 text-emerald-900 border border-emerald-200/70 shadow-2xs' : 'text-slate-700 hover:bg-slate-50' }}">
+                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                    <span>Berita</span>
+                </a>
+                <a href="{{ route('oprec.index') }}" id="mobile-nav-link-oprec" class="flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-bold transition {{ request()->routeIs('oprec.*') ? 'bg-emerald-50 text-emerald-900 border border-emerald-200/70 shadow-2xs' : 'text-slate-700 hover:bg-slate-50' }}">
+                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
                     <span>Oprec UKM (Pendaftaran Baru)</span>
                 </a>
-                <a href="{{ route('home') }}#kontak-layanan" id="mobile-nav-link-kontak" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-700 hover:bg-slate-50">
-                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                    <span>Kontak & Layanan</span>
+                <a href="{{ route('home') }}#kontak-layanan" id="mobile-nav-link-kontak" @click="mobileMenuOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold transition text-slate-700 hover:bg-slate-50">
+                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                    <span>Kontak &amp; Layanan</span>
                 </a>
 
                 <div class="pt-3 border-t border-slate-200">
                     @auth
                         @php
                             $dashboardRoute = match(auth()->user()->role) {
-                                'admin' => route('admin.dashboard'),
-                                'dosen' => route('dosen.dashboard'),
+                                'admin', 'operator', 'bendahara_univ', 'katim_kemahasiswaan', 'wr_3' => route('admin.dashboard'),
+                                'dosen', 'pembina' => route('dosen.dashboard'),
                                 default => route('mahasiswa.dashboard'),
                             };
                         @endphp
-                        <a href="{{ $dashboardRoute }}" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-900 text-white text-sm font-bold shadow-md shadow-emerald-950/20">
-                            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                        <a href="{{ $dashboardRoute }}" class="w-full flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-900 text-white text-sm font-bold shadow-md shadow-emerald-950/20">
+                            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                             <span>Dashboard ({{ ucfirst(auth()->user()->role) }})</span>
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-900 text-white text-sm font-bold shadow-md shadow-emerald-900/25">
-                            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                        <a href="{{ route('login') }}" class="w-full flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-900 text-white text-sm font-bold shadow-md shadow-emerald-900/20">
+                            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
                             <span>Masuk ke Portal UKM</span>
                         </a>
                     @endauth
@@ -183,7 +205,6 @@
                 <!-- Col 2: Kontak & Layanan Kampus -->
                 <div class="space-y-2.5 text-xs sm:text-sm text-emerald-100/85">
                     <h3 class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <span class="w-1.5 h-3 bg-amber-400 rounded-full"></span>
                         Biro Kemahasiswaan & Layanan Kampus
                     </h3>
                     <p class="flex items-start gap-2.5">
@@ -215,27 +236,6 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // Mobile Drawer Toggle
-        const menuBtn = document.getElementById('mobile-menu-btn');
-        const mobileMenu = document.getElementById('mobile-menu');
-        const hamburgerIcon = document.getElementById('hamburger-icon');
-        const closeIcon = document.getElementById('close-icon');
-
-        if (menuBtn && mobileMenu) {
-            menuBtn.addEventListener('click', function () {
-                const isHidden = mobileMenu.classList.contains('hidden');
-                if (isHidden) {
-                    mobileMenu.classList.remove('hidden');
-                    hamburgerIcon?.classList.add('hidden');
-                    closeIcon?.classList.remove('hidden');
-                } else {
-                    mobileMenu.classList.add('hidden');
-                    hamburgerIcon?.classList.remove('hidden');
-                    closeIcon?.classList.add('hidden');
-                }
-            });
-        }
-
         // Active State Synchronization between Beranda & Kontak Layanan
         const isHome = {{ request()->routeIs('home') ? 'true' : 'false' }};
         const navLinkHome = document.getElementById('nav-link-home');
@@ -247,57 +247,52 @@
         const mobileLinkKontak = document.getElementById('mobile-nav-link-kontak');
 
         function setKontakActive() {
-            // Desktop
             if (navLinkHome) {
-                navLinkHome.classList.remove('text-emerald-800', 'font-bold');
+                navLinkHome.classList.remove('text-emerald-900', 'bg-emerald-50', 'font-bold');
                 navLinkHome.classList.add('text-slate-600');
             }
             if (navIndicatorHome) navIndicatorHome.classList.add('hidden');
 
             if (navLinkKontak) {
                 navLinkKontak.classList.remove('text-slate-600');
-                navLinkKontak.classList.add('text-emerald-800', 'font-bold');
+                navLinkKontak.classList.add('text-emerald-900', 'bg-emerald-50', 'font-bold');
             }
             if (navIndicatorKontak) navIndicatorKontak.classList.remove('hidden');
 
-            // Mobile
             if (mobileLinkHome) {
-                mobileLinkHome.classList.remove('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200/70', 'shadow-2xs', 'font-bold');
+                mobileLinkHome.classList.remove('bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200/70', 'shadow-2xs', 'font-bold');
                 mobileLinkHome.classList.add('text-slate-700', 'hover:bg-slate-50', 'font-semibold');
             }
             if (mobileLinkKontak) {
                 mobileLinkKontak.classList.remove('text-slate-700', 'hover:bg-slate-50', 'font-semibold');
-                mobileLinkKontak.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200/70', 'shadow-2xs', 'font-bold');
+                mobileLinkKontak.classList.add('bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200/70', 'shadow-2xs', 'font-bold');
             }
         }
 
         function setHomeActive() {
             if (!isHome) return;
-            // Desktop
             if (navLinkHome) {
                 navLinkHome.classList.remove('text-slate-600');
-                navLinkHome.classList.add('text-emerald-800', 'font-bold');
+                navLinkHome.classList.add('text-emerald-900', 'bg-emerald-50', 'font-bold');
             }
             if (navIndicatorHome) navIndicatorHome.classList.remove('hidden');
 
             if (navLinkKontak) {
-                navLinkKontak.classList.remove('text-emerald-800', 'font-bold');
+                navLinkKontak.classList.remove('text-emerald-900', 'bg-emerald-50', 'font-bold');
                 navLinkKontak.classList.add('text-slate-600');
             }
             if (navIndicatorKontak) navIndicatorKontak.classList.add('hidden');
 
-            // Mobile
             if (mobileLinkHome) {
                 mobileLinkHome.classList.remove('text-slate-700', 'hover:bg-slate-50', 'font-semibold');
-                mobileLinkHome.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200/70', 'shadow-2xs', 'font-bold');
+                mobileLinkHome.classList.add('bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200/70', 'shadow-2xs', 'font-bold');
             }
             if (mobileLinkKontak) {
-                mobileLinkKontak.classList.remove('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200/70', 'shadow-2xs', 'font-bold');
+                mobileLinkKontak.classList.remove('bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200/70', 'shadow-2xs', 'font-bold');
                 mobileLinkKontak.classList.add('text-slate-700', 'hover:bg-slate-50', 'font-semibold');
             }
         }
 
-        // Check hash upon page load
         if (window.location.hash === '#kontak-layanan') {
             setKontakActive();
         }
@@ -310,7 +305,6 @@
             }
         });
 
-        // Click Handler for Kontak & Layanan
         const onKontakClick = function (e) {
             if (isHome) {
                 e.preventDefault();
@@ -320,11 +314,6 @@
                     section.scrollIntoView({ behavior: 'smooth' });
                     history.pushState(null, null, '#kontak-layanan');
                 }
-                if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
-                    mobileMenu.classList.add('hidden');
-                    hamburgerIcon?.classList.remove('hidden');
-                    closeIcon?.classList.add('hidden');
-                }
             } else {
                 setKontakActive();
             }
@@ -333,25 +322,18 @@
         navLinkKontak?.addEventListener('click', onKontakClick);
         mobileLinkKontak?.addEventListener('click', onKontakClick);
 
-        // Click Handler for Beranda
         const onHomeClick = function (e) {
             if (isHome) {
                 e.preventDefault();
                 setHomeActive();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 history.pushState(null, null, window.location.pathname);
-                if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
-                    mobileMenu.classList.add('hidden');
-                    hamburgerIcon?.classList.remove('hidden');
-                    closeIcon?.classList.add('hidden');
-                }
             }
         };
 
         navLinkHome?.addEventListener('click', onHomeClick);
         mobileLinkHome?.addEventListener('click', onHomeClick);
 
-        // Scroll spy on Home page
         if (isHome) {
             const footerEl = document.getElementById('kontak-layanan');
             if (footerEl) {

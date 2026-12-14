@@ -51,11 +51,18 @@ class ActivityPhotoTest extends TestCase
             'email' => 'ahmad@unsil.ac.id',
         ]);
 
+        $advisor = User::factory()->create([
+            'name' => 'Pembina UKM',
+            'role' => User::ROLE_DOSEN,
+            'email' => 'pembina@unsil.ac.id',
+        ]);
+
         $this->ukm = Ukm::create([
             'name' => 'UKM Taekwondo Siliwangi',
             'slug' => 'ukm-taekwondo',
             'category_id' => $this->category->id,
             'leader_id' => $this->leader->id,
+            'advisor_id' => $advisor->id,
             'status' => Ukm::STATUS_PUBLISHED,
         ]);
 
@@ -95,20 +102,31 @@ class ActivityPhotoTest extends TestCase
         Storage::disk('public')->assertExists($photo->photo_path);
     }
 
-    public function test_authorized_student_can_delete_documentation_photo(): void
+    public function test_authorized_student_cannot_delete_documentation_photo_only_pembina_can(): void
     {
         $file = UploadedFile::fake()->image('foto-hapus.jpg');
         $path = $file->store('activity_photos', 'public');
 
         $photo = $this->activity->photos()->create([
             'photo_path' => $path,
-            'caption' => 'Foto untuk dihapus',
+            'caption' => 'Foto dokumentasi versi 1',
+            'version' => 1,
         ]);
 
         Storage::disk('public')->assertExists($path);
 
-        $response = $this->actingAs($this->leader)
-            ->delete(route('mahasiswa.activities.photos.destroy', [$this->activity->id, $photo->id]));
+        // Mahasiswa/Pengurus is forbidden from deleting documentation photos
+        $this->actingAs($this->leader)
+            ->delete(route('mahasiswa.activities.photos.destroy', [$this->activity->id, $photo->id]))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('activity_photos', ['id' => $photo->id]);
+        Storage::disk('public')->assertExists($path);
+
+        // Pembina deletes documentation photo successfully
+        $advisor = User::findOrFail($this->ukm->advisor_id);
+        $response = $this->actingAs($advisor)
+            ->delete(route('dosen.prokers.photos.destroy', [$this->activity->id, $photo->id]));
 
         $response->assertRedirect();
         $response->assertSessionHas('success');

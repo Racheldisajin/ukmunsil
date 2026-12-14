@@ -735,6 +735,17 @@ class ActivityPermitManagementController extends Controller
     }
 
     /**
+     * Direct PDF download for official response letter.
+     */
+    public function downloadPdf(ActivityPermit $permit): View
+    {
+        $permit->load(['ukm.category', 'ukm.leader', 'user', 'activity', 'reviewer']);
+        request()->merge(['download' => 'pdf']);
+
+        return view('admin.permits.official-letter-print', compact('permit'));
+    }
+
+    /**
      * Download official response letter as .docx Word document.
      */
     public function downloadDocx(Request $request, ActivityPermit $permit, SikDocxService $docxService): BinaryFileResponse|RedirectResponse

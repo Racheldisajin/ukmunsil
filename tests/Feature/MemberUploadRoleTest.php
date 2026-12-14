@@ -253,6 +253,8 @@ class MemberUploadRoleTest extends TestCase
                 'title' => 'Pementasan Akbar Teater 2026',
                 'period_id' => $this->period->id,
                 'description' => 'Pementasan lakon tahunan di Gedung Kesenian.',
+                'impact_categories' => ['sosial'],
+                'impact_description' => 'Apresiasi seni peran untuk mahasiswa dan masyarakat Tasikmalaya.',
                 'location' => 'Gedung Kesenian Tasikmalaya',
                 'event_date' => '2026-05-15',
                 'status' => 'upcoming',
@@ -436,6 +438,8 @@ class MemberUploadRoleTest extends TestCase
                 'period_id' => $this->period->id,
                 'event_date' => '2026-06-01',
                 'status' => 'upcoming',
+                'impact_categories' => ['sosial'],
+                'impact_description' => 'Pengembangan kreativitas seni mahasiswa.',
                 'image' => $image,
             ])
             ->assertRedirect(route('mahasiswa.activities.index'))

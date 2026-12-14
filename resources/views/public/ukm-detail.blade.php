@@ -219,21 +219,59 @@
                 @endif
             </div>
 
-            <!-- Open Recruitment Box in Sidebar -->
-            <div class="bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 rounded-3xl p-6 text-white shadow-md relative overflow-hidden">
-                <div class="absolute -right-4 -bottom-4 w-28 h-28 bg-emerald-500/20 rounded-full blur-xl pointer-events-none"></div>
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 mb-2">
-                    Open Recruitment
-                </span>
-                <h3 class="text-base font-extrabold text-white">Bergabung dengan {{ $ukm->name }}</h3>
-                <p class="text-xs text-emerald-100/80 mt-1.5 leading-relaxed">
-                    Kembangkan bakat, kepemimpinan, dan jejaring berharga bersama kami di Universitas Siliwangi.
-                </p>
-                <button type="button" onclick="document.getElementById('modal-register-member').classList.remove('hidden')"
-                        class="w-full mt-4 py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition flex items-center justify-center gap-2 shadow-xs cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                    <span>Daftar Calon Anggota</span>
-                </button>
+            <!-- Event Hits UKM Berdasarkan Bulan (Menggantikan Container Hijau Open Recruitment) -->
+            @php
+                $monthNames = [
+                    1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                    5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                    9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+                ];
+                $activeMonthNum = $selectedMonth ?? (int) now()->month;
+            @endphp
+            <div class="bg-white rounded-3xl border border-emerald-200 p-6 shadow-xs space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-200 mb-1">
+                            Event Hits UKM
+                        </span>
+                        <h3 class="text-base font-extrabold text-slate-900">Agenda Hits Bulan {{ $monthNames[$activeMonthNum] ?? '' }}</h3>
+                    </div>
+                    <form action="{{ route('ukm.show', $ukm->slug) }}" method="GET">
+                        <select name="month" onchange="this.form.submit()" aria-label="Pilih bulan agenda UKM"
+                                class="text-[11px] font-bold py-1.5 px-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            @foreach($monthNames as $mNum => $mLabel)
+                                <option value="{{ $mNum }}" {{ $activeMonthNum === $mNum ? 'selected' : '' }}>{{ $mLabel }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                </div>
+
+                <div class="space-y-2.5">
+                    @forelse($monthlyEvents ?? collect() as $mEvent)
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-extrabold text-emerald-800 uppercase">
+                                    {{ $mEvent->event_date ? $mEvent->event_date->translatedFormat('j M Y') : 'Bulan Ini' }}
+                                </span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200">
+                                    {{ $mEvent->formatted_price }}
+                                </span>
+                            </div>
+                            <p class="text-xs font-bold text-slate-900 line-clamp-1">{{ $mEvent->title }}</p>
+                            <p class="text-[11px] text-slate-500 truncate">{{ $mEvent->location ?? 'Kampus UNSIL' }}</p>
+                        </div>
+                    @empty
+                        <p class="text-xs text-slate-500 italic py-2">
+                            Belum ada event hits pada bulan {{ $monthNames[$activeMonthNum] ?? 'ini' }}.
+                        </p>
+                    @endforelse
+                </div>
+
+                <a href="{{ route('events.index', ['month' => $activeMonthNum]) }}"
+                   class="w-full py-2.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-2xs">
+                    <span>Jelajahi Event Hits Kampus</span>
+                    <span>&rarr;</span>
+                </a>
             </div>
         </div>
     </section>
@@ -351,15 +389,30 @@
         @endif
     </section>
 
-    <!-- Section 3: Program Kerja & Kegiatan -->
+    <!-- Section 3: Program Kerja & Kegiatan Beserta Bukti Kegiatan -->
     <section id="kegiatan" class="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-xs scroll-mt-24">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
             <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3.5 py-1 rounded-full border border-emerald-200">
-                    Dokumentasi & Program
+                    Dokumentasi &amp; Program
                 </span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Kegiatan & Program Kerja</h2>
-                <p class="text-sm text-slate-500 mt-1">Daftar agenda resmi yang diselenggarakan oleh {{ $ukm->name }}.</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Program Kerja &amp; Bukti Kegiatan</h2>
+                <p class="text-sm text-slate-500 mt-1">Daftar program kerja tervalidasi beserta bukti kegiatan, capaian dampak, dan versi dokumentasi {{ $ukm->name }}.</p>
+            </div>
+
+            <div class="flex items-center gap-1.5 text-xs">
+                <a href="{{ route('ukm.show', $ukm->slug) }}#kegiatan"
+                   class="px-3 py-1.5 rounded-xl font-bold border {{ ($programType ?? 'all') === 'all' ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50' }}">
+                    Semua
+                </a>
+                <a href="{{ route('ukm.show', [$ukm->slug, 'program_type' => 'lomba']) }}#kegiatan"
+                   class="px-3 py-1.5 rounded-xl font-bold border {{ ($programType ?? 'all') === 'lomba' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50' }}">
+                    Lomba
+                </a>
+                <a href="{{ route('ukm.show', [$ukm->slug, 'program_type' => 'non_lomba']) }}#kegiatan"
+                   class="px-3 py-1.5 rounded-xl font-bold border {{ ($programType ?? 'all') === 'non_lomba' ? 'bg-sky-700 text-white border-sky-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50' }}">
+                    Non-Lomba
+                </a>
             </div>
         </div>
 
@@ -369,9 +422,9 @@
                     <div class="h-44 max-h-44 shrink-0 relative overflow-hidden bg-slate-800" style="height: 11rem;">
                         <img src="{{ $act->image_url }}" alt="{{ $act->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                         @if($act->photos->count() > 0)
+                            @php $maxVersion = (int) ($act->photos->max('version') ?? 1); @endphp
                             <span class="absolute top-3 left-3 px-2 py-0.5 rounded-lg bg-slate-950/80 backdrop-blur-md text-[10px] font-bold text-white flex items-center gap-1 shadow-xs border border-white/20">
-                                <svg class="w-3 h-3 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                <span>{{ $act->photos->count() }} Foto Dokumentasi</span>
+                                <span>{{ $act->photos->count() }} Bukti Foto (v{{ $maxVersion }})</span>
                             </span>
                         @endif
                         <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-bold {{ $act->status_badge['bg'] }} {{ $act->status_badge['text'] }} shadow-xs">
@@ -381,47 +434,103 @@
                             {{ $act->event_date ? $act->event_date->translatedFormat('j F Y') : 'Jadwal Segera' }}
                         </div>
                     </div>
-                    <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
                         <div>
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold {{ $act->isLomba() ? 'bg-amber-100 text-amber-900' : 'bg-sky-100 text-sky-900' }}">
+                                    {{ $act->program_type_label }}
+                                </span>
+                                @if($act->achievement_title)
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-900">
+                                        Prestasi: {{ $act->achievement_title }}
+                                    </span>
+                                @endif
+                            </div>
                             <h4 class="font-bold text-slate-900 text-base group-hover:text-emerald-700 transition">{{ $act->title }}</h4>
-                            <p class="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">
+                            <p class="text-xs text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">
                                 {{ $act->description ?? 'Kegiatan organisasi mahasiswa universitas.' }}
                             </p>
+                            @if(!empty($act->impact_categories))
+                                <div class="flex flex-wrap gap-1 mt-2">
+                                    @foreach($act->impact_categories as $imp)
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                            {{ \App\Models\Activity::IMPACT_OPTIONS[$imp] ?? ucfirst($imp) }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
-                        <div class="mt-4 pt-3 border-t border-slate-200/80 flex items-center gap-1.5 text-xs text-slate-500">
-                            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2 text-xs text-slate-500">
                             <span class="truncate">{{ $act->location ?? 'Kampus Utama' }}</span>
+                            @if($act->evidence_url)
+                                <a href="{{ $act->evidence_url }}" target="_blank" class="text-[11px] font-bold text-emerald-700 hover:underline shrink-0">
+                                    Bukti Kegiatan
+                                </a>
+                            @endif
                         </div>
                     </div>
                 </div>
             @empty
                 <div class="col-span-3 text-center py-12 text-slate-500 text-sm">
-                    Belum ada kegiatan yang dipublikasikan untuk UKM ini.
+                    Belum ada kegiatan yang dipublikasikan untuk filter ini.
                 </div>
             @endforelse
         </div>
     </section>
 
+    <!-- Section 4: Mitra UKM -->
+    @if(($partners ?? collect())->isNotEmpty())
+        <section id="mitra" class="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-xs scroll-mt-24">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3.5 py-1 rounded-full border border-emerald-200">
+                    Jejaring Kerja Sama
+                </span>
+                <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Mitra {{ $ukm->name }}</h2>
+                <p class="text-sm text-slate-500 mt-1">Instansi, komunitas, dan mitra strategis yang berkolaborasi mendukung program kerja UKM.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                @foreach($partners as $partner)
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-start gap-3.5">
+                        <img src="{{ $partner->logo_url }}" alt="{{ $partner->name }}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 bg-white shrink-0">
+                        <div class="min-w-0">
+                            <h4 class="text-sm font-bold text-slate-900 truncate">{{ $partner->name }}</h4>
+                            <p class="text-[11px] font-semibold text-emerald-800">{{ $partner->partner_type }}</p>
+                            @if($partner->cooperation_field)
+                                <p class="text-[11px] text-slate-600 mt-1">{{ $partner->cooperation_field }}</p>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
 </div>
 
 <!-- Modal Pendaftaran Calon Anggota Baru (Open Recruitment) -->
-<div id="modal-register-member" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 backdrop-blur-xs hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
+<div id="modal-register-member"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="modal-register-title"
+     onclick="if (event.target === this) this.classList.add('hidden')"
+     class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/65 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative border border-slate-200">
         <!-- Close button -->
         <button type="button" onclick="document.getElementById('modal-register-member').classList.add('hidden')"
-                class="absolute top-6 right-6 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                aria-label="Tutup formulir pendaftaran"
+                class="absolute top-6 right-6 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
 
         <div class="flex items-center gap-3 mb-4">
             <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
             </div>
             <div>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300">
+                <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300">
                     Formulir Online
                 </span>
-                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Pendaftaran Anggota Baru</h3>
+                <h3 id="modal-register-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Pendaftaran Anggota Baru</h3>
                 <p class="text-xs text-slate-500">{{ $ukm->name }} &bull; Periode {{ $activePeriod?->name ?? 'Aktif' }}</p>
             </div>
         </div>
@@ -431,72 +540,79 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
-                    <input type="text" name="name" required placeholder="Contoh: Rian Pratama"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs">
+                    <label for="oprec-name" class="block font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
+                    <input id="oprec-name" type="text" name="name" required placeholder="Contoh: Rian Pratama"
+                           class="ui-control w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-slate-300 text-xs">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Nomor Induk Mahasiswa (NIM) <span class="text-rose-500">*</span></label>
-                    <input type="text" name="nim" required placeholder="Contoh: 230102030"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs">
+                    <label for="oprec-nim" class="block font-bold text-slate-700 mb-1">Nomor Induk Mahasiswa (NIM) <span class="text-rose-500">*</span></label>
+                    <input id="oprec-nim" type="text" name="nim" required placeholder="Contoh: 230102030"
+                           class="ui-control w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-slate-300 text-xs">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Email Mahasiswa / Aktif <span class="text-rose-500">*</span></label>
-                    <input type="email" name="email" required placeholder="rian@student.unsil.ac.id"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs">
+                    <label for="oprec-email" class="block font-bold text-slate-700 mb-1">Email Mahasiswa / Aktif <span class="text-rose-500">*</span></label>
+                    <input id="oprec-email" type="email" name="email" required placeholder="rian@student.unsil.ac.id"
+                           class="ui-control w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-slate-300 text-xs">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">No. WhatsApp / Telepon <span class="text-rose-500">*</span></label>
-                    <input type="text" name="phone" required placeholder="081234567890"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs">
+                    <label for="oprec-phone" class="block font-bold text-slate-700 mb-1">No. WhatsApp / Telepon <span class="text-rose-500">*</span></label>
+                    <input id="oprec-phone" type="text" name="phone" required placeholder="081234567890"
+                           class="ui-control w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-slate-300 text-xs">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Fakultas</label>
-                    <input type="text" name="faculty" placeholder="Teknik / FKIP"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs">
+                    <label for="oprec-faculty" class="block font-bold text-slate-700 mb-1">Fakultas</label>
+                    <input id="oprec-faculty" type="text" name="faculty" placeholder="Teknik / FKIP"
+                           class="ui-control w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-slate-300 text-xs">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Program Studi / Jurusan</label>
-                    <input type="text" name="department" placeholder="Informatika"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs">
+                    <label for="oprec-dept" class="block font-bold text-slate-700 mb-1">Program Studi / Jurusan</label>
+                    <input id="oprec-dept" type="text" name="department" placeholder="Informatika"
+                           class="ui-control w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-slate-300 text-xs">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Semester</label>
-                    <input type="number" name="semester" min="1" max="14" placeholder="1"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs">
+                    <label for="oprec-semester" class="block font-bold text-slate-700 mb-1">Semester</label>
+                    <input id="oprec-semester" type="number" name="semester" min="1" max="14" placeholder="1"
+                           class="ui-control w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-slate-300 text-xs">
                 </div>
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Pilihan Divisi / Minat</label>
-                <input type="text" name="division_preference" placeholder="Contoh: Humas / Media / Perlengkapan / Kaderisasi"
-                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs">
+                <label for="oprec-division" class="block font-bold text-slate-700 mb-1">Pilihan Divisi / Minat</label>
+                <input id="oprec-division" type="text" name="division_preference" placeholder="Contoh: Humas / Media / Perlengkapan / Kaderisasi"
+                       class="ui-control w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-slate-300 text-xs">
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Alasan / Motivasi Bergabung</label>
-                <textarea name="reason" rows="3" placeholder="Ceritakan motivasi dan apa yang ingin Anda kembangkan di UKM ini..."
-                          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs leading-relaxed"></textarea>
+                <label for="oprec-reason" class="block font-bold text-slate-700 mb-1">Alasan / Motivasi Bergabung</label>
+                <textarea id="oprec-reason" name="reason" rows="3" placeholder="Ceritakan motivasi dan apa yang ingin Anda kembangkan di UKM ini..."
+                          class="ui-control w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs leading-relaxed"></textarea>
             </div>
 
             <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
                 <button type="button" onclick="document.getElementById('modal-register-member').classList.add('hidden')"
-                        class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-50 transition">
+                        class="px-4 py-2.5 min-h-[42px] rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-50 transition">
                     Batal
                 </button>
                 <button type="submit"
-                        class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold shadow-md shadow-emerald-700/20 transition flex items-center gap-2">
-                    <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        class="btn-tactile px-5 py-2.5 min-h-[42px] rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-900 hover:from-emerald-800 hover:to-emerald-950 text-white font-bold shadow-md shadow-emerald-900/15 transition flex items-center gap-2">
+                    <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                     <span>Kirim Formulir Pendaftaran</span>
                 </button>
             </div>
         </form>
     </div>
 </div>
+<script>
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        document.getElementById('modal-register-member')?.classList.add('hidden');
+    }
+});
+</script>
 @endsection
