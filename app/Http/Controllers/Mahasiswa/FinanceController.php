@@ -113,11 +113,6 @@ class FinanceController extends Controller
             ->where('period_id', $activePeriod?->id)
             ->first();
 
-        $virtualAccounts = $ukm->virtualAccounts()
-            ->with(['creator', 'period'])
-            ->latest()
-            ->get();
-
         return view('mahasiswa.finance.index', compact(
             'ukm',
             'activePeriod',
@@ -129,8 +124,7 @@ class FinanceController extends Controller
             'duesStats',
             'activeMembers',
             'disbursedProposals',
-            'periodReport',
-            'virtualAccounts'
+            'periodReport'
         ));
     }
 

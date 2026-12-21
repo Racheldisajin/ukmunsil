@@ -416,7 +416,7 @@
                 </table>
             </div>
             <div class="p-4 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between">
-                <span class="text-xs text-slate-600 font-semibold">Pantau proker berjalan, dana cair, prestasi{{ config('services.rectorate_va.enabled') ? ', dan VA Rektorat' : '' }} lebih lengkap.</span>
+                <span class="text-xs text-slate-600 font-semibold">Pantau proker berjalan, dana cair, dan prestasi lebih lengkap.</span>
                 <a href="{{ route('admin.monitoring') }}" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
                     Buka Monitoring Detail WR 3 &rarr;
                 </a>
@@ -478,7 +478,7 @@
             <div class="p-5 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h3 class="text-sm font-extrabold text-slate-900">Monitoring Detail WR 3: Status Proker Berjalan &amp; Dana Cair</h3>
-                    <p class="text-[11px] text-slate-500">Ringkasan cepat status pelaksanaan proker, pencairan dana, dan capaian prestasi{{ config('services.rectorate_va.enabled') ? ', serta VA Rektorat' : '' }} tiap UKM.</p>
+                    <p class="text-[11px] text-slate-500">Ringkasan cepat status pelaksanaan proker, pencairan dana, dan capaian prestasi tiap UKM.</p>
                 </div>
                 <a href="{{ route('admin.monitoring') }}" class="text-xs font-bold text-emerald-800 hover:underline">Lihat Semua &rarr;</a>
             </div>
@@ -490,9 +490,6 @@
                             <th class="py-3 px-3 text-center">Proker Berjalan</th>
                             <th class="py-3 px-4 text-right">Dana Cair</th>
                             <th class="py-3 px-3 text-center">Prestasi</th>
-                            @if(config('services.rectorate_va.enabled'))
-                                <th class="py-3 px-4 text-right">VA Masuk Rektorat</th>
-                            @endif
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -502,13 +499,10 @@
                                 <td class="py-3 px-3 text-center">{{ $mu->ongoing_activities_count }} / {{ $mu->activities_count }}</td>
                                 <td class="py-3 px-4 text-right font-mono font-bold text-purple-900">Rp {{ number_format($mu->disbursed_amount, 0, ',', '.') }}</td>
                                 <td class="py-3 px-3 text-center font-bold text-amber-700">{{ $mu->achievements_count }}</td>
-                                @if(config('services.rectorate_va.enabled'))
-                                    <td class="py-3 px-4 text-right font-mono font-bold text-emerald-800">Rp {{ number_format($mu->va_paid_total, 0, ',', '.') }}</td>
-                                @endif
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="{{ config('services.rectorate_va.enabled') ? 5 : 4 }}" class="py-6 text-center text-slate-400">Belum ada data monitoring.</td>
+                                <td colspan="4" class="py-6 text-center text-slate-400">Belum ada data monitoring.</td>
                             </tr>
                         @endforelse
                     </tbody>

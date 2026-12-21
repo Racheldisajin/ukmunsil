@@ -11,7 +11,6 @@ use App\Models\FundingProposal;
 use App\Models\FundingReceipt;
 use App\Models\Period;
 use App\Models\Ukm;
-use App\Models\UkmVirtualAccount;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -66,7 +65,6 @@ class DashboardController extends Controller
             'total_achievements' => Activity::whereNotNull('achievement_title')->where('achievement_title', '!=', '')->count(),
             'ongoing_prokers' => Activity::where('status', Activity::STATUS_ONGOING)->count(),
             'unproposed_prokers' => Activity::whereDoesntHave('fundingProposals')->count(),
-            'total_rector_va_paid' => (int) UkmVirtualAccount::sum('paid_amount'),
         ];
 
         // Submissions waiting for admin final validation
@@ -164,7 +162,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Full-page detailed WR3 monitoring dashboard (proker berjalan, dana cair, prestasi, LPJ, VA).
+     * Full-page detailed WR3 monitoring dashboard (proker berjalan, dana cair, prestasi, LPJ).
      */
     public function monitoring(Request $request): View
     {
@@ -199,7 +197,6 @@ class DashboardController extends Controller
         $ukms = Ukm::with([
             'category',
             'advisor',
-            'virtualAccounts',
             'periodReports',
             'fundingProposals' => fn ($q) => $q->withSum(['receipts' => fn ($rq) => $rq->where('status', 'verified')], 'amount'),
         ])
@@ -218,7 +215,6 @@ class DashboardController extends Controller
                 ]);
                 $ukm->disbursed_amount = (int) $approvedProposals->sum('amount_approved');
                 $ukm->lpj_realized_amount = (int) $approvedProposals->sum('receipts_sum_amount');
-                $ukm->va_paid_total = (int) $ukm->virtualAccounts->sum('paid_amount');
                 $ukm->latest_period_report = $ukm->periodReports->sortByDesc('id')->first();
 
                 return $ukm;

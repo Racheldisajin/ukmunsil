@@ -240,14 +240,6 @@ class Ukm extends Model
     }
 
     /**
-     * Get UKM rectorate virtual accounts managed by Pembina
-     */
-    public function virtualAccounts(): HasMany
-    {
-        return $this->hasMany(UkmVirtualAccount::class)->latest();
-    }
-
-    /**
      * Get single-file period reports (with IGU income)
      */
     public function periodReports(): HasMany

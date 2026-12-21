@@ -8,7 +8,7 @@
     <!-- Filter Bar -->
     <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-            <h2 class="text-base font-extrabold text-slate-900">Pemantauan Proker Berjalan, Dana Cair &amp; Prestasi UKM{{ config('services.rectorate_va.enabled') ? ' & VA Rektorat' : '' }}</h2>
+            <h2 class="text-base font-extrabold text-slate-900">Pemantauan Proker Berjalan, Dana Cair &amp; Prestasi UKM</h2>
             <p class="text-xs text-slate-500 mt-0.5">UKM yang dinilai paling aktif diurutkan berdasarkan jumlah program kerja terbanyak. WR 3 memantau proker berjalan dan proker belum diusulkan pendanaannya.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
@@ -37,7 +37,7 @@
                         <th class="py-3.5 px-4 text-right">Dana Cair</th>
                         <th class="py-3.5 px-4 text-right">LPJ Terverifikasi</th>
                         <th class="py-3.5 px-3 text-center">Prestasi</th>
-                        <th class="py-3.5 px-4 text-right">{{ config('services.rectorate_va.enabled') ? 'VA Masuk Rektorat & IGU' : 'IGU & Presentasi Laporan' }}</th>
+                        <th class="py-3.5 px-4 text-right">IGU &amp; Presentasi Laporan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -66,12 +66,9 @@
                             </td>
                             <td class="py-4 px-3 text-center font-bold text-amber-700">{{ $u->achievements_count }}</td>
                             <td class="py-4 px-4 text-right text-[11px]">
-                                @if(config('services.rectorate_va.enabled'))
-                                    <p class="font-mono font-bold text-slate-800">VA: Rp {{ number_format($u->va_paid_total, 0, ',', '.') }}</p>
-                                @endif
                                 @if($u->latest_period_report)
                                     <p class="text-emerald-700 font-semibold">IGU: Rp {{ number_format((int) $u->latest_period_report->igu_amount, 0, ',', '.') }} ({{ $u->latest_period_report->presentation_percent ?? 0 }}%)</p>
-                                @elseif(!config('services.rectorate_va.enabled'))
+                                @else
                                     <span class="text-slate-400">-</span>
                                 @endif
                             </td>

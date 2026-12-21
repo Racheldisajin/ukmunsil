@@ -19,7 +19,6 @@ use App\Models\UkmFinancialTransaction;
 use App\Models\UkmMemberDue;
 use App\Models\UkmPartner;
 use App\Models\UkmPeriodReport;
-use App\Models\UkmVirtualAccount;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -1345,7 +1344,7 @@ class DatabaseSeeder extends Seeder
                 }
             }
 
-            // 10. Seed Landing Slides (Duta Kampus), News, Partners, Virtual Account & 1-File Period Report
+            // 10. Seed Landing Slides (Duta Kampus), News, Partners & 1-File Period Report
             LandingSlide::create([
                 'badge' => 'DUTA KAMPUS UNIVERSITAS SILIWANGI',
                 'title' => 'Pemilihan & Kiprah Duta Kampus Siliwangi',
@@ -1377,20 +1376,6 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Dukungan pembinaan event kompetisi dan workshop kepemimpinan.',
                 'start_date' => now()->subMonths(2)->toDateString(),
                 'is_active' => true,
-            ]);
-
-            UkmVirtualAccount::create([
-                'ukm_id' => $sampleUkm->id,
-                'period_id' => $activePeriod?->id,
-                'created_by' => $dosen1->id,
-                'va_number' => UkmVirtualAccount::generateVaNumber($sampleUkm),
-                'bank_name' => 'Bank BSI Rektorat',
-                'account_name' => 'Rektorat Universitas Siliwangi',
-                'purpose' => 'Setoran IGU Sponsorship & Registrasi Turnamen',
-                'target_amount' => 3000000,
-                'paid_amount' => 1500000,
-                'status' => UkmVirtualAccount::STATUS_PAID,
-                'paid_at' => now()->subDay(),
             ]);
 
             UkmPeriodReport::create([

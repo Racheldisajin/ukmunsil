@@ -582,18 +582,6 @@
         </div>
     </a>
 
-    @if(config('services.rectorate_va.enabled'))
-        <a href="{{ route('dosen.virtual-accounts.index') }}"
-           title="Virtual Account Rektorat"
-           @if($collapsible) :class="sidebarCollapsed ? 'justify-center px-2.5' : 'px-3.5 justify-between gap-2'" @endif
-           class="{{ $navLinkBase }} {{ $collapsible ? '' : 'px-3.5 justify-between gap-2' }} {{ request()->routeIs('dosen.virtual-accounts.*') ? $navActive : $navIdle }}">
-            <div class="flex items-center gap-3 min-w-0">
-                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('dosen.virtual-accounts.*') ? $iconActive : $iconIdle }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                <span class="truncate" @if($collapsible) x-show="!sidebarCollapsed" x-cloak @endif>Virtual Account Rektorat</span>
-            </div>
-        </a>
-    @endif
-
 @else
     <div class="px-3 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between gap-2"
          @if($collapsible) x-show="!sidebarCollapsed" x-cloak @endif>

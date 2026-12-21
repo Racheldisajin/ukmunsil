@@ -411,88 +411,6 @@
                 </div>
             @endif
 
-            @if(config('services.rectorate_va.enabled'))
-            <!-- Virtual Account Rektorat Terintegrasi -->
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-900">Virtual Account ke Rekening Rektorat (Terintegrasi)</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Nomor VA diterbitkan Dosen Pembina. Pelunasan otomatis tercatat pada Buku Kas Bendahara Khusus, IGU, dan Monitoring WR 3.</p>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold shrink-0">
-                        {{ isset($virtualAccounts) ? $virtualAccounts->count() : 0 }} Akun VA
-                    </span>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-xs text-left">
-                        <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] border-b border-slate-200">
-                            <tr>
-                                <th class="py-3 px-5">Nomor VA &amp; Bank</th>
-                                <th class="py-3 px-4">Keperluan &amp; Rekening Tujuan</th>
-                                <th class="py-3 px-4 text-right">Target Nominal</th>
-                                <th class="py-3 px-4 text-right">Sudah Masuk</th>
-                                <th class="py-3 px-5 text-center">Status Sinkron</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            @forelse($virtualAccounts ?? collect() as $va)
-                                <tr class="hover:bg-slate-50/70">
-                                    <td class="py-3.5 px-5">
-                                        <div class="flex items-center gap-2">
-                                            <span class="font-mono font-black text-sm text-emerald-900">{{ $va->va_number }}</span>
-                                            <button type="button"
-                                                    onclick="navigator.clipboard?.writeText('{{ $va->va_number }}'); this.textContent='Tersalin'; setTimeout(() => this.textContent='Salin', 1500);"
-                                                    class="px-2 py-0.5 rounded bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-800 border border-slate-200 text-[10px] font-bold transition">
-                                                Salin
-                                            </button>
-                                        </div>
-                                        <p class="text-[11px] text-slate-500 mt-0.5">{{ $va->bank_name }}</p>
-                                    </td>
-                                    <td class="py-3.5 px-4">
-                                        <p class="font-bold text-slate-900">{{ $va->purpose }}</p>
-                                        <p class="text-[11px] text-slate-500">{{ $va->account_name }}</p>
-                                    </td>
-                                    <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-700">Rp {{ number_format($va->target_amount, 0, ',', '.') }}</td>
-                                    <td class="py-3.5 px-4 text-right font-mono font-bold text-emerald-800">Rp {{ number_format($va->paid_amount, 0, ',', '.') }}</td>
-                                    <td class="py-3.5 px-5 text-center space-y-1.5">
-                                        @php
-                                            $vaPayload = [
-                                                'id' => $va->id,
-                                                'va_number' => $va->va_number,
-                                                'ukm_name' => $ukm->name,
-                                                'bank_name' => $va->bank_name,
-                                                'account_name' => $va->account_name,
-                                                'purpose' => $va->purpose,
-                                                'target_amount' => $va->target_amount,
-                                                'status' => $va->status,
-                                                'qris_svg' => $va->qris_svg,
-                                                'qris_payload' => $va->qris_payload,
-                                                'qris_download_url' => route('virtual-accounts.qris', $va),
-                                            ];
-                                        @endphp
-                                        @if($va->status === 'paid')
-                                            <span class="block px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold">Lunas &amp; Tersinkron</span>
-                                        @else
-                                            <span class="block px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-extrabold">Menunggu Pembayaran</span>
-                                        @endif
-                                        <button type="button"
-                                                onclick="openVaPaymentModal({{ \Illuminate\Support\Js::from($vaPayload) }})"
-                                                class="px-3 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold transition">
-                                            Bayar / Lihat VA &amp; QRIS
-                                        </button>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="py-8 text-center text-slate-400">Belum ada Virtual Account Rektorat yang diterbitkan oleh Dosen Pembina untuk UKM ini.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            @endif
-
             <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-100">
                     <h3 class="text-sm font-extrabold text-slate-900">Rincian Disposisi Dana Bantuan Universitas</h3>
@@ -797,9 +715,5 @@
         document.getElementById('modal-pay').classList.add('hidden');
     }
 </script>
-
-@if(config('services.rectorate_va.enabled'))
-    <x-va-payment-modal :can-settle="false" />
-@endif
 @endsection
 

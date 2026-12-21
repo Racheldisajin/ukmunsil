@@ -12,7 +12,6 @@ use App\Models\Ukm;
 use App\Models\UkmDocument;
 use App\Models\UkmPartner;
 use App\Models\UkmPeriodReport;
-use App\Models\UkmVirtualAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -197,14 +196,10 @@ class TwentyPointRevisionTest extends TestCase
             'amount_requested' => 3500000,
         ]);
 
-        // Pembina pages render cleanly without Blade compile errors (VA hidden when disabled)
+        // Pembina proker page renders cleanly without Blade compile errors
         $this->actingAs($this->pembina)
             ->get(route('dosen.prokers.index'))
-            ->assertOk()
-            ->assertDontSee('Virtual Account Rektorat');
-        $this->actingAs($this->pembina)
-            ->get(route('dosen.virtual-accounts.index'))
-            ->assertRedirect(route('dosen.dashboard'));
+            ->assertOk();
 
         // Pembina evaluates & locks proker
         $this->actingAs($this->pembina)
@@ -257,7 +252,7 @@ class TwentyPointRevisionTest extends TestCase
         $this->assertDatabaseMissing('activity_photos', ['id' => $photo->id]);
     }
 
-    public function test_official_ukm_documents_bendahara_khusus_va_and_single_report_with_igu(): void
+    public function test_official_ukm_documents_bendahara_khusus_and_single_report_with_igu(): void
     {
         $this->assertSame(
             ['sk_kepengurusan', 'foto_pengurus', 'mou', 'pks'],
@@ -275,111 +270,13 @@ class TwentyPointRevisionTest extends TestCase
             ->assertRedirect();
         $this->assertDatabaseHas('ukm_partners', ['name' => 'Mitra Industri Maju']);
 
-        // Bendahara Khusus UI renders disposition details and hides VA UI while RECTORATE_VA_ENABLED=false
+        // Bendahara Khusus UI renders disposition details without Virtual Account UI
         $this->actingAs($this->student)
             ->get(route('mahasiswa.finance.index'))
             ->assertOk()
             ->assertSee('Bendahara (Khusus)')
             ->assertSee('Detail Disposisi Dana Bantuan')
             ->assertDontSee('Virtual Account ke Rekening Rektorat');
-
-        // Enable Rectorate VA feature flag to test full bank/QRIS integration
-        config(['services.rectorate_va.enabled' => true]);
-        $this->actingAs($this->pembina)->get(route('dosen.virtual-accounts.index'))->assertOk();
-
-        // Pembina creates & confirms Virtual Account into Rectorate
-        $this->actingAs($this->pembina)
-            ->post(route('dosen.virtual-accounts.store'), [
-                'ukm_id' => $this->ukm->id,
-                'bank_name' => 'Bank BSI Rektorat',
-                'account_name' => 'Rektorat Universitas',
-                'purpose' => 'Setoran IGU',
-                'target_amount' => '2.000.000',
-            ])
-            ->assertRedirect();
-
-        $va = UkmVirtualAccount::where('ukm_id', $this->ukm->id)->firstOrFail();
-
-        // VA automatically appears inside Mahasiswa Bendahara (Khusus) along with QRIS & payment channels
-        $this->actingAs($this->student)
-            ->get(route('mahasiswa.finance.index'))
-            ->assertOk()
-            ->assertSee($va->va_number)
-            ->assertSee('Virtual Account ke Rekening Rektorat (Terintegrasi)')
-            ->assertSee('Bayar / Lihat VA &amp; QRIS', false)
-            ->assertSee('QRIS (All App)');
-
-        // QRIS SVG endpoint returns valid EMVCo QRIS SVG
-        $this->assertStringStartsWith('000201010212', $va->qris_payload);
-        $this->assertStringContainsString('5802ID', $va->qris_payload);
-        $this->actingAs($this->student)
-            ->get(route('virtual-accounts.qris', $va))
-            ->assertOk()
-            ->assertHeader('Content-Type', 'image/svg+xml; charset=UTF-8')
-            ->assertSee('<svg', false);
-
-        $this->actingAs($this->pembina)
-            ->post(route('dosen.virtual-accounts.mark-paid', $va), [
-                'paid_amount' => '2.000.000',
-            ])
-            ->assertRedirect();
-        $this->assertSame(2000000, $va->fresh()->paid_amount);
-
-        // Settlement automatically synchronizes UKM Period Report (IGU) and Bendahara Khusus transaction ledger
-        $this->assertDatabaseHas('ukm_period_reports', [
-            'ukm_id' => $this->ukm->id,
-            'period_id' => $this->period->id,
-            'igu_amount' => 2000000,
-        ]);
-        $this->assertDatabaseHas('ukm_financial_transactions', [
-            'ukm_id' => $this->ukm->id,
-            'transaction_code' => 'VA-'.$va->va_number,
-            'amount' => 2000000,
-        ]);
-
-        // Second VA settled directly via Bank / Payment Gateway Webhook Callback API
-        $this->actingAs($this->pembina)
-            ->post(route('dosen.virtual-accounts.store'), [
-                'ukm_id' => $this->ukm->id,
-                'bank_name' => 'Bank Mandiri Rektorat',
-                'account_name' => 'Rektorat Universitas',
-                'purpose' => 'Setoran IGU Sponsorship',
-                'target_amount' => '1.000.000',
-            ])
-            ->assertRedirect();
-
-        $va2 = UkmVirtualAccount::where('ukm_id', $this->ukm->id)->where('id', '!=', $va->id)->firstOrFail();
-        config(['services.rectorate_va.webhook_secret' => 'test-va-secret']);
-
-        $payload = json_encode([
-            'va_number' => $va2->va_number,
-            'paid_amount' => 1000000,
-            'notes' => 'Auto-settled by bank webhook',
-        ], JSON_THROW_ON_ERROR);
-
-        $this->withHeaders(['X-Signature' => 'invalid-signature'])
-            ->postJson(route('api.virtual-accounts.callback'), json_decode($payload, true))
-            ->assertStatus(401);
-
-        $validSig = hash_hmac('sha256', $payload, 'test-va-secret');
-        $this->call(
-            'POST',
-            route('api.virtual-accounts.callback'),
-            [],
-            [],
-            [],
-            ['HTTP_X_SIGNATURE' => $validSig, 'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'],
-            $payload
-        )->assertOk()
-            ->assertJsonPath('data.status', UkmVirtualAccount::STATUS_PAID)
-            ->assertJsonPath('data.paid_amount', 1000000);
-
-        // Accumulated IGU now equals 2.000.000 + 1.000.000 = 3.000.000
-        $this->assertDatabaseHas('ukm_period_reports', [
-            'ukm_id' => $this->ukm->id,
-            'period_id' => $this->period->id,
-            'igu_amount' => 3000000,
-        ]);
 
         // Admin/Bendahara uploads 1 consolidated UKM report with presentation % + IGU
         $reportFile = UploadedFile::fake()->create('laporan-resmi.pdf', 200, 'application/pdf');

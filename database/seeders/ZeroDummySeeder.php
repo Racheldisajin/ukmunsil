@@ -21,8 +21,9 @@ use App\Models\UkmMemberDue;
 use App\Models\UkmPartner;
 use App\Models\UkmPeriodReport;
 use App\Models\UkmPeriodRepresentative;
-use App\Models\UkmVirtualAccount;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class ZeroDummySeeder extends Seeder
 {
@@ -47,7 +48,9 @@ class ZeroDummySeeder extends Seeder
         UkmFinancialTransaction::query()->delete();
         UkmMemberDue::query()->delete();
         UkmPartner::query()->delete();
-        UkmVirtualAccount::query()->delete();
+        if (Schema::hasTable('ukm_virtual_accounts')) {
+            DB::table('ukm_virtual_accounts')->delete();
+        }
         UkmPeriodReport::query()->delete();
         News::query()->delete();
         LandingSlide::query()->delete();

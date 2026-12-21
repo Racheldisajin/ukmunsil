@@ -18,7 +18,6 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dosen\ProkerController as DosenProkerController;
 use App\Http\Controllers\Dosen\ReviewController as DosenReviewController;
-use App\Http\Controllers\Dosen\VirtualAccountController as DosenVirtualAccountController;
 use App\Http\Controllers\Mahasiswa\ActivityController as MahasiswaActivityController;
 use App\Http\Controllers\Mahasiswa\ActivityPermitController as MahasiswaPermitController;
 use App\Http\Controllers\Mahasiswa\ApplicantController as MahasiswaApplicantController;
@@ -31,7 +30,6 @@ use App\Http\Controllers\Mahasiswa\StructureController as MahasiswaStructureCont
 use App\Http\Controllers\Mahasiswa\UkmController as MahasiswaUkmController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicController;
-use App\Http\Controllers\VirtualAccountQrisController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -84,7 +82,6 @@ Route::middleware('auth')->group(function () {
 
     // Shared Access to Official UKM Documents (Admin, Dosen, Mahasiswa)
     Route::get('/documents/{document}/download', [MahasiswaDocumentController::class, 'download'])->name('documents.download');
-    Route::get('/virtual-accounts/{virtualAccount}/qris', VirtualAccountQrisController::class)->name('virtual-accounts.qris');
 });
 
 /*
@@ -199,12 +196,6 @@ Route::middleware(['auth', 'role:dosen'])
         Route::post('/prokers/{activity}/evaluate', [DosenProkerController::class, 'evaluate'])->name('prokers.evaluate');
         Route::delete('/prokers/{activity}', [DosenProkerController::class, 'destroy'])->name('prokers.destroy');
         Route::delete('/prokers/{activity}/photos/{photo}', [DosenProkerController::class, 'destroyPhoto'])->name('prokers.photos.destroy');
-
-        // Virtual Account Rektorat dikelola Pembina UKM
-        Route::get('/virtual-accounts', [DosenVirtualAccountController::class, 'index'])->name('virtual-accounts.index');
-        Route::post('/virtual-accounts', [DosenVirtualAccountController::class, 'store'])->name('virtual-accounts.store');
-        Route::post('/virtual-accounts/{virtualAccount}/mark-paid', [DosenVirtualAccountController::class, 'markPaid'])->name('virtual-accounts.mark-paid');
-        Route::delete('/virtual-accounts/{virtualAccount}', [DosenVirtualAccountController::class, 'destroy'])->name('virtual-accounts.destroy');
     });
 
 /*
